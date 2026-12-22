@@ -80,19 +80,19 @@ export default definePlayground({
   code: ({ type, description, action }, formatProps) => {
     const call = type === 'default' ? 'toast' : `toast.${type}`;
     const options = [
-      ...(description ? [`        description: '${DESCRIPTION}',`] : []),
+      ...(description ? [`      description: '${DESCRIPTION}',`] : []),
       ...(action
         ? [
-            '        action: (',
-            '          <Button variant="ghost" size="icon-sm" aria-label="More" className="ml-auto" onClick={() => {}}>',
-            '            <EllipsisVerticalIcon />',
-            '          </Button>',
-            '        ),',
+            '      action: (',
+            '        <Button variant="ghost" size="icon-sm" aria-label="More" className="ml-auto" onClick={() => {}}>',
+            '          <EllipsisVerticalIcon />',
+            '        </Button>',
+            '      ),',
           ]
         : []),
     ];
     const toastCall =
-      options.length > 0 ? [`      ${call}('${MESSAGE}', {`, ...options, '      })'] : [`      ${call}('${MESSAGE}')`];
+      options.length > 0 ? [`    ${call}('${MESSAGE}', {`, ...options, '    });'] : [`    ${call}('${MESSAGE}');`];
 
     return [
       ...(action ? [`import { EllipsisVerticalIcon } from 'lucide-react';`] : []),
@@ -100,18 +100,22 @@ export default definePlayground({
       `import { Button } from '@/components/ui/button';`,
       `import { Toaster } from '@/components/ui/sonner';`,
       '',
-      '{/* 앱 최상단(레이아웃)에 한 번만 배치 */}',
-      `<Toaster${formatProps(['position', 'closeButton', 'richColors'])} />`,
-      '',
-      '{/* 토스트를 띄우고 싶은 곳에서 toast() 호출 */}',
-      '<Button',
-      '  variant="outline"',
-      '  onClick={() =>',
+      'export const SonnerDemo = () => {',
+      '  /* 토스트를 띄우고 싶은 곳에서 toast() 호출 */',
+      '  const showToast = () => {',
       ...toastCall,
-      '  }',
-      '>',
-      '  Show Toast',
-      '</Button>',
+      '  };',
+      '',
+      '  return (',
+      '    <>',
+      '      <Button variant="outline" onClick={showToast}>',
+      '        Show Toast',
+      '      </Button>',
+      '      {/* 실제 프로젝트에서는 앱 최상단(레이아웃)에 한 번만 배치 */}',
+      `      <Toaster${formatProps(['position', 'closeButton', 'richColors'])} />`,
+      '    </>',
+      '  );',
+      '};',
     ].join('\n');
   },
 });

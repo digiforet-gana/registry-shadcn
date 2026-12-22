@@ -66,20 +66,20 @@ export default definePlayground({
     longMessages: { type: 'boolean', defaultValue: false },
   },
   render: (props) => <ChatDemo {...props} />,
-  code: () => `import { type FormEvent, useState } from 'react';
+  code: ({ longMessages }) => `import { type FormEvent, useState } from 'react';
+import { cn } from 'cn';
 import { Button } from '@/components/ui/button';
 import { Chat, ChatHeader, ChatInput, ChatMessages } from '@/components/ui/chat';
 import { Input } from '@/components/ui/input';
-import { cn } from '@/lib/utils';
 
 type Message = { id: number; text: string; mine: boolean };
 
-/* 메시지는 오래된 메시지 → 최신 메시지 순서 */
-const INITIAL_MESSAGES: Message[] = [
-  { id: 1, text: '안녕하세요. 무엇을 도와드릴까요?', mine: false },
-  { id: 2, text: '주문한 상품의 배송 상태를 확인하고 싶어요.', mine: true },
-  { id: 3, text: '주문 번호를 알려주시면 확인해드리겠습니다.', mine: false },
-];
+/* 메시지는 오래된 메시지 → 최신 메시지 순서 (홀수는 상대방 / 짝수는 내 메시지) */
+const INITIAL_MESSAGES: Message[] = Array.from({ length: ${longMessages ? 30 : 3} }, (_, index) => ({
+  id: index + 1,
+  text: \`Message \${index + 1}\`,
+  mine: index % 2 === 1,
+}));
 
 export const ChatPanel = () => {
   const [messages, setMessages] = useState(INITIAL_MESSAGES);
@@ -99,8 +99,8 @@ export const ChatPanel = () => {
      * 화면 전체를 채팅 화면으로 사용하는 경우 높이 대신 fitVisualViewport 지정 (모바일 키보드가 올라와도 입력 영역이 가려지지 않음)
      * 이 경우 index.html의 viewport meta에 viewport-fit=cover, interactive-widget=resizes-content 추가 권장
      */
-    <Chat className="h-150 rounded-lg border">
-      <ChatHeader className="border-b p-4 font-medium">고객센터</ChatHeader>
+    <Chat className="h-120 w-full max-w-md rounded-lg border">
+      <ChatHeader className="border-b p-4 text-center">Header</ChatHeader>
 
       {/* 처음부터 맨 아래(최신 메시지)에서 시작 */}
       <ChatMessages>

@@ -71,7 +71,7 @@ export default definePlayground({
       ...(icon !== 'none' ? [`import { ${icons} } from 'lucide-react';`] : []),
       `import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';`,
       '',
-      `<Tabs defaultValue="account"${formatProps(['orientation'])}>`,
+      `<Tabs defaultValue="account"${formatProps(['orientation'])} className="w-full max-w-sm">`,
       `  <TabsList${formatProps(['variant'])}>`,
       ...triggers,
       '  </TabsList>',

@@ -28,7 +28,7 @@ export default definePlayground({
       </LayoutBottomBar>
     </HeaderBottomBarLayout>
   ),
-  code: ({ hideOnDesktop }, formatProps) => `import {
+  code: ({ hideOnDesktop, longContent }, formatProps) => `import {
   HeaderBottomBarLayout,
   LayoutBottomBar,
   LayoutHeader,
@@ -39,19 +39,14 @@ export default definePlayground({
 /* <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" /> */
 
 <HeaderBottomBarLayout>
-  <LayoutHeader${formatProps(['sticky'])} className="border-b bg-background">
-    {/* 헤더 내용 */}
-  </LayoutHeader>
+  <LayoutHeader${formatProps(['sticky'])} className="border-b bg-background p-4 text-center">Header</LayoutHeader>
 
-  <LayoutMain>
-    {/* 본문 내용 */}
-  </LayoutMain>
+  {/* 본문 내용${longContent ? ' (예시: 스크롤이 생기도록 높이만 늘림)' : ''} */}
+  <LayoutMain${longContent ? ' className="min-h-[200svh]"' : ''} />
 
   {/* 높이, 여백은 안쪽 요소에 지정 */}
   <LayoutBottomBar className="border-t bg-background${hideOnDesktop ? ' md:hidden' : ''}">
-    <nav className="flex h-16 items-center justify-around">
-      {/* 하단 메뉴 */}
-    </nav>
+    <div className="p-4 text-center">Bottom Bar</div>
   </LayoutBottomBar>
 </HeaderBottomBarLayout>`,
 });

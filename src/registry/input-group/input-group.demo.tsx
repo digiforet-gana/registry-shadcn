@@ -82,7 +82,7 @@ export default definePlayground({
       ...(icons.length > 0 ? [`import { ${icons.join(', ')} } from 'lucide-react';`] : []),
       `import { ${components.join(', ')} } from '@/components/ui/input-group';`,
       '',
-      '<InputGroup>',
+      '<InputGroup className="max-w-sm">',
       `  <${controlName} placeholder="${placeholder}"${disabled ? ' disabled' : ''}${ariaInvalid ? ' aria-invalid' : ''} />`,
       ...addon(isTextarea ? 'block-start' : 'inline-start', startContent),
       ...addon(isTextarea ? 'block-end' : 'inline-end', endContent),

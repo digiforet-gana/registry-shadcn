@@ -72,7 +72,7 @@ export default definePlayground({
 
   /* variant는 공식 예제처럼 outline을 기본으로 보여 주므로, 컴포넌트 기본값(default)과 비교해 직접 출력 */
   code: ({ variant, size, media, mediaVariant, title, description, action, link }) => {
-    const attrs = `${variant === 'default' ? '' : ` variant="${variant}"`}${size === 'default' ? '' : ` size="${size}"`}${link ? ' asChild' : ''}`;
+    const attrs = `${variant === 'default' ? '' : ` variant="${variant}"`}${size === 'default' ? '' : ` size="${size}"`} className="max-w-md"${link ? ' asChild' : ''}`;
     const components = [
       'Item',
       ...(action ? ['ItemActions'] : []),

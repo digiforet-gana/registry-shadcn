@@ -82,9 +82,15 @@ export default definePlayground({
       </LayoutBody>
     </HeaderSidebarLayout>
   ),
-  code: (_, formatProps) => `import type { ReactNode } from 'react';
-import { Link, useLocation } from 'react-router';
+  code: ({ longContent, longSidebar }, formatProps) => `import { type ReactNode, useSyncExternalStore } from 'react';
 import { DotIcon } from 'lucide-react';
+import {
+  HeaderSidebarLayout,
+  LayoutBody,
+  LayoutHeader,
+  LayoutMain,
+  LayoutSidebar,
+} from '@/components/ui/header-sidebar-layout';
 import {
   SidebarContent,
   SidebarGroup,
@@ -94,35 +100,50 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import {
-  HeaderSidebarLayout,
-  LayoutBody,
-  LayoutHeader,
-  LayoutMain,
-  LayoutSidebar,
-} from '@/components/ui/header-sidebar-layout';
 
-const MENU_ITEMS = [
-  { title: 'Menu 1', href: '/menu-1' },
-  { title: 'Menu 2', href: '/menu-2' },
-  { title: 'Menu 3', href: '/menu-3' },
-];
+${
+  longSidebar
+    ? `/* 메뉴 30개 (예시: 사이드바 내부 스크롤 확인용) */
+const MENU_ITEMS = Array.from({ length: 30 }, (_, index) => ({
+  title: \`Menu \${index + 1}\`,
+  href: \`#menu-\${index + 1}\`,
+}));`
+    : `const MENU_ITEMS = [
+  { title: 'Menu 1', href: '#menu-1' },
+  { title: 'Menu 2', href: '#menu-2' },
+  { title: 'Menu 3', href: '#menu-3' },
+];`
+}
 
-export const PageLayout = ({ children }: { children: ReactNode }) => {
-  const { pathname } = useLocation();
+/*
+ * 현재 URL의 해시 값 (해시 링크로 이동하면 갱신)
+ * 예시에서는 해시 링크로 선택한 메뉴를 판단 (라우터를 사용하는 경우 현재 경로로 판단, 예: react-router의 useLocation().pathname)
+ */
+const subscribe = (onChange: () => void) => {
+  window.addEventListener('hashchange', onChange);
+  return () => window.removeEventListener('hashchange', onChange);
+};
+
+const useLocationHash = () => useSyncExternalStore(subscribe, () => window.location.hash);
+
+export const PageLayout = ({ children }: { children?: ReactNode }) => {
+  /* 선택한 메뉴는 현재 해시로 판단 (해시가 없으면 첫 번째 메뉴) */
+  const activeHash = useLocationHash() || MENU_ITEMS[0].href;
 
   return (
-    /* SidebarMenuButton의 tooltip 사용 시 필요 */
-    <TooltipProvider>
-      <HeaderSidebarLayout>
-        <LayoutHeader className="flex h-14 items-center gap-2 border-b bg-background px-4">
-          {/* 사이드바 열기/닫기 (모바일에서는 시트로 열림) */}
-          <SidebarTrigger />
-          {/* 헤더 내용 */}
-        </LayoutHeader>
+    <HeaderSidebarLayout>
+      <LayoutHeader className="flex items-center border-b bg-background p-2">
+        {/* 사이드바 열기/닫기 (모바일에서는 시트로 열림) */}
+        <SidebarTrigger />
+        <span className="flex-1 text-center">Header</span>
+        {/* 가운데 정렬을 위해 SidebarTrigger와 같은 너비 확보 */}
+        <span className="size-7" />
+      </LayoutHeader>
 
-        <LayoutBody>
-          <LayoutSidebar${formatProps(['variant', 'collapsible'])}>
+      <LayoutBody>
+        <LayoutSidebar${formatProps(['variant', 'collapsible'])}>
+          {/* SidebarMenuButton의 tooltip 사용 시 필요 */}
+          <TooltipProvider>
             {/* 메뉴가 많으면 SidebarContent 안에서 스크롤 */}
             <SidebarContent>
               <SidebarGroup>
@@ -130,23 +151,23 @@ export const PageLayout = ({ children }: { children: ReactNode }) => {
                   {MENU_ITEMS.map((item) => (
                     <SidebarMenuItem key={item.href}>
                       {/* tooltip : icon으로 접힌 경우 메뉴명 표시 */}
-                      <SidebarMenuButton tooltip={item.title} isActive={pathname === item.href} asChild>
-                        <Link to={item.href}>
+                      <SidebarMenuButton tooltip={item.title} isActive={activeHash === item.href} asChild>
+                        <a href={item.href}>
                           <DotIcon />
                           <span>{item.title}</span>
-                        </Link>
+                        </a>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   ))}
                 </SidebarMenu>
               </SidebarGroup>
             </SidebarContent>
-          </LayoutSidebar>
+          </TooltipProvider>
+        </LayoutSidebar>
 
-          <LayoutMain>{children}</LayoutMain>
-        </LayoutBody>
-      </HeaderSidebarLayout>
-    </TooltipProvider>
+        ${longContent ? `{/* 예시: 스크롤이 생기도록 본문 높이만 늘림 */}\n        <LayoutMain className="min-h-[200svh]">{children}</LayoutMain>` : '<LayoutMain>{children}</LayoutMain>'}
+      </LayoutBody>
+    </HeaderSidebarLayout>
   );
 };`,
 });

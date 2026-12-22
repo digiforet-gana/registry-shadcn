@@ -47,7 +47,7 @@ export default definePlayground({
       `import { ${components.join(', ')} } from '@/components/ui/alert';`,
       ...(action ? [`import { Button } from '@/components/ui/button';`] : []),
       '',
-      `<Alert${formatProps(['variant'])}>`,
+      `<Alert${formatProps(['variant'])} className="max-w-md">`,
       ...(icon ? [`  <${iconName} />`] : []),
       `  <AlertTitle>${title}</AlertTitle>`,
       `  <AlertDescription>${description}</AlertDescription>`,

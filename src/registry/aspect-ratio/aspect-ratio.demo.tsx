@@ -39,8 +39,8 @@ export default definePlayground({
       `import { AspectRatio } from '@/components/ui/aspect-ratio';`,
       '',
       '<div className="w-64">',
-      `  <AspectRatio ratio={${x} / ${y}} className="rounded-lg bg-muted">`,
-      '    <img src="..." alt="Photo" className="size-full rounded-lg object-cover" />',
+      `  <AspectRatio ratio={${x} / ${y}} className="flex items-center justify-center rounded-lg bg-muted">`,
+      `    <span className="text-sm font-medium text-muted-foreground">${ratio}</span>`,
       '  </AspectRatio>',
       '</div>',
     ].join('\n');

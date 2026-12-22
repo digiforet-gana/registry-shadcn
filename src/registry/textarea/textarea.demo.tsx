@@ -16,7 +16,7 @@ export default definePlayground({
 
   code: ({ placeholder }, formatProps) => {
     /* placeholder는 기본값이어도 사용 예시로 항상 표시 */
-    const props = ` placeholder="${placeholder}"${formatProps(['disabled', 'aria-invalid'])}`;
+    const props = ` className="max-w-sm" placeholder="${placeholder}"${formatProps(['disabled', 'aria-invalid'])}`;
 
     return `import { Textarea } from '@/components/ui/textarea';\n\n<Textarea${props} />`;
   },

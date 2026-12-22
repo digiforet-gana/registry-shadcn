@@ -52,7 +52,7 @@ export default definePlayground({
     return [
       importCode,
       '',
-      '<div className="flex flex-col gap-4 text-sm">',
+      '<div className="flex w-full max-w-sm flex-col gap-4 text-sm">',
       '  <span>Content Above</span>',
       '  <Separator />',
       '  <span>Content Below</span>',

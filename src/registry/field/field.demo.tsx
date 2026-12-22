@@ -107,7 +107,13 @@ export default definePlayground({
           '    </FieldContent>',
           `    ${inputLine}`,
         ];
-    const group = ['<FieldGroup>', `  <Field${fieldAttrs}>`, ...body, '  </Field>', '</FieldGroup>'];
+    const group = [
+      '<FieldGroup className="max-w-lg">',
+      `  <Field${fieldAttrs}>`,
+      ...body,
+      '  </Field>',
+      '</FieldGroup>',
+    ];
 
     return [
       `import { ${components.join(', ')} } from '@/components/ui/field';`,
@@ -115,7 +121,7 @@ export default definePlayground({
       '',
       ...(hasLegend
         ? [
-            '<FieldSet>',
+            '<FieldSet className="w-full max-w-lg">',
             `  <FieldLegend${formatProps(['legendVariant']).replace('legendVariant', 'variant')}>${LEGEND}</FieldLegend>`,
             ...group.map((line) => `  ${line}`),
             '</FieldSet>',

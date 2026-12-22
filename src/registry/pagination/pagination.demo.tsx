@@ -76,17 +76,22 @@ export default definePlayground({
     const nextAttr = nextText === 'Next' ? '' : ` text="${nextText}"`;
     const pages = getPages(CURRENT_PAGE, Number(totalPages), ellipsis);
     const items = pages.flatMap((page) => {
-      if (page === 'ellipsis') return ['    <PaginationItem>', '      <PaginationEllipsis />', '    </PaginationItem>'];
+      if (page === 'ellipsis') {
+        return ['      <PaginationItem>', '        <PaginationEllipsis />', '      </PaginationItem>'];
+      }
 
       const activeAttr = page === CURRENT_PAGE ? ' isActive' : '';
       return [
-        '    <PaginationItem>',
-        `      <PaginationLink href="#"${activeAttr}>${page}</PaginationLink>`,
-        '    </PaginationItem>',
+        '      <PaginationItem>',
+        `        <PaginationLink href="#"${activeAttr} onClick={preventNavigation}>`,
+        `          ${page}`,
+        '        </PaginationLink>',
+        '      </PaginationItem>',
       ];
     });
 
     return [
+      `import type { MouseEvent } from 'react';`,
       'import {',
       '  Pagination,',
       '  PaginationContent,',
@@ -97,17 +102,22 @@ export default definePlayground({
       '  PaginationPrevious,',
       `} from '@/components/ui/pagination';`,
       '',
-      '<Pagination>',
-      '  <PaginationContent>',
-      '    <PaginationItem>',
-      `      <PaginationPrevious href="#"${previousAttr} />`,
-      '    </PaginationItem>',
+      '/* 예시에서는 링크 이동 방지 (실제로는 href에 페이지 주소를 지정하거나 onClick에서 페이지 변경) */',
+      'const preventNavigation = (event: MouseEvent) => event.preventDefault();',
+      '',
+      'export const PaginationDemo = () => (',
+      '  <Pagination>',
+      '    <PaginationContent>',
+      '      <PaginationItem>',
+      `        <PaginationPrevious href="#"${previousAttr} onClick={preventNavigation} />`,
+      '      </PaginationItem>',
       ...items,
-      '    <PaginationItem>',
-      `      <PaginationNext href="#"${nextAttr} />`,
-      '    </PaginationItem>',
-      '  </PaginationContent>',
-      '</Pagination>',
+      '      <PaginationItem>',
+      `        <PaginationNext href="#"${nextAttr} onClick={preventNavigation} />`,
+      '      </PaginationItem>',
+      '    </PaginationContent>',
+      '  </Pagination>',
+      ');',
     ].join('\n');
   },
 });

@@ -62,8 +62,8 @@ export default definePlayground({
   code: ({ title, description, showCloseButton }, formatProps) => {
     const fields = FIELDS.flatMap((field) => [
       '      <div className="grid gap-2">',
-      `        <Label htmlFor="${field.id}">${field.label}</Label>`,
-      `        <Input id="${field.id}" defaultValue="${field.defaultValue}" />`,
+      `        <Label htmlFor="sheet-${field.id}">${field.label}</Label>`,
+      `        <Input id="sheet-${field.id}" defaultValue="${field.defaultValue}" />`,
       '      </div>',
     ]);
 

@@ -110,6 +110,8 @@ export default definePlayground({
 
   code: ({ inset, shortcut, submenu, checkbox, radio }) => {
     const insetProp = inset ? ' inset' : '';
+    /* 체크 / 라디오 항목은 선택 상태를 관리해야 하므로 컴포넌트 형태로 표시 */
+    const stateful = checkbox || radio;
     const components = [
       'ContextMenu',
       ...(checkbox ? ['ContextMenuCheckboxItem'] : []),
@@ -133,12 +135,7 @@ export default definePlayground({
           ]
         : [`    <ContextMenuItem${props}>${item.label}</ContextMenuItem>`];
     });
-
-    return [
-      `import {`,
-      ...components.map((name) => `  ${name},`),
-      `} from '@/components/ui/context-menu';`,
-      '',
+    const menu = [
       '<ContextMenu>',
       '  <ContextMenuTrigger className="flex h-36 w-72 items-center justify-center rounded-lg border border-dashed text-sm">',
       '    Right click here',
@@ -160,14 +157,18 @@ export default definePlayground({
       ...(checkbox
         ? [
             '    <ContextMenuSeparator />',
-            '    <ContextMenuCheckboxItem checked>Show Bookmarks</ContextMenuCheckboxItem>',
-            '    <ContextMenuCheckboxItem>Show Full URLs</ContextMenuCheckboxItem>',
+            '    <ContextMenuCheckboxItem checked={showBookmarks} onCheckedChange={setShowBookmarks}>',
+            '      Show Bookmarks',
+            '    </ContextMenuCheckboxItem>',
+            '    <ContextMenuCheckboxItem checked={showFullUrls} onCheckedChange={setShowFullUrls}>',
+            '      Show Full URLs',
+            '    </ContextMenuCheckboxItem>',
           ]
         : []),
       ...(radio
         ? [
             '    <ContextMenuSeparator />',
-            `    <ContextMenuRadioGroup value="${PEOPLE[0]}">`,
+            '    <ContextMenuRadioGroup value={person} onValueChange={setPerson}>',
             `      <ContextMenuLabel${insetProp}>People</ContextMenuLabel>`,
             ...PEOPLE.map((name) => `      <ContextMenuRadioItem value="${name}">${name}</ContextMenuRadioItem>`),
             '    </ContextMenuRadioGroup>',
@@ -175,6 +176,31 @@ export default definePlayground({
         : []),
       '  </ContextMenuContent>',
       '</ContextMenu>',
+    ];
+
+    return [
+      ...(stateful ? [`import { useState } from 'react';`] : []),
+      `import {`,
+      ...components.map((name) => `  ${name},`),
+      `} from '@/components/ui/context-menu';`,
+      '',
+      ...(stateful
+        ? [
+            'export const ContextMenuDemo = () => {',
+            ...(checkbox
+              ? [
+                  '  const [showBookmarks, setShowBookmarks] = useState(true);',
+                  '  const [showFullUrls, setShowFullUrls] = useState(false);',
+                ]
+              : []),
+            ...(radio ? [`  const [person, setPerson] = useState('${PEOPLE[0]}');`] : []),
+            '',
+            '  return (',
+            ...menu.map((line) => `    ${line}`),
+            '  );',
+            '};',
+          ]
+        : menu),
     ].join('\n');
   },
 });

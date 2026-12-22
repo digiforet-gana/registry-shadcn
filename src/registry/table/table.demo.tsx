@@ -99,21 +99,8 @@ export default definePlayground({
       (row) =>
         `  { invoice: '${row.invoice}', status: '${row.status}', method: '${row.method}', amount: '${row.amount}' },`,
     );
-
-    return [
-      ...(selectable
-        ? [`import { useState } from 'react';`, `import { Checkbox } from '@/components/ui/checkbox';`]
-        : []),
-      `import {`,
-      ...components.map((name) => `  ${name},`),
-      `} from '@/components/ui/table';`,
-      '',
-      'const invoices = [',
-      ...data,
-      '];',
-      '',
-      ...(selectable ? ['const [selected, setSelected] = useState<string[]>([]);', ''] : []),
-      '<Table>',
+    const table = [
+      '<Table className="min-w-md">',
       ...(caption ? ['  <TableCaption>A list of your recent invoices.</TableCaption>'] : []),
       '  <TableHeader>',
       '    <TableRow>',
@@ -135,11 +122,7 @@ export default definePlayground({
             '        <TableCell>',
             '          <Checkbox',
             '            checked={selected.includes(invoice.invoice)}',
-            '            onCheckedChange={(checked) =>',
-            '              setSelected((prev) =>',
-            '                checked ? [...prev, invoice.invoice] : prev.filter((id) => id !== invoice.invoice),',
-            '              )',
-            '            }',
+            '            onCheckedChange={(checked) => toggleRow(invoice.invoice, checked === true)}',
             '            aria-label={`Select ${invoice.invoice}`}',
             '          />',
             '        </TableCell>',
@@ -163,6 +146,35 @@ export default definePlayground({
           ]
         : []),
       '</Table>',
+    ];
+
+    return [
+      ...(selectable
+        ? [`import { useState } from 'react';`, `import { Checkbox } from '@/components/ui/checkbox';`]
+        : []),
+      `import {`,
+      ...components.map((name) => `  ${name},`),
+      `} from '@/components/ui/table';`,
+      '',
+      'const invoices = [',
+      ...data,
+      '];',
+      '',
+      /* 행 선택은 상태가 필요하므로 바로 동작하는 컴포넌트 형태로 표시 */
+      ...(selectable
+        ? [
+            'export const TableDemo = () => {',
+            '  const [selected, setSelected] = useState<string[]>([]);',
+            '',
+            '  const toggleRow = (invoice: string, checked: boolean) =>',
+            '    setSelected((prev) => (checked ? [...prev, invoice] : prev.filter((id) => id !== invoice)));',
+            '',
+            '  return (',
+            ...table.map((line) => `    ${line}`),
+            '  );',
+            '};',
+          ]
+        : table),
     ].join('\n');
   },
 });

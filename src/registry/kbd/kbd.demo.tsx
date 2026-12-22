@@ -34,7 +34,8 @@ export default definePlayground({
 
   code: ({ keys, plus }) => {
     const list = toKeys(keys);
-    const isGroup = list.length > 1;
+    /* 키가 1개일 때만 Kbd 단독, 그 외(0개 포함)는 미리보기와 같이 KbdGroup으로 묶음 */
+    const isGroup = list.length !== 1;
     const items = list.flatMap((key, index) => [
       ...(plus && index > 0 ? ['  <span>+</span>'] : []),
       `  <Kbd>${key}</Kbd>`,
@@ -43,7 +44,11 @@ export default definePlayground({
     return [
       `import { ${isGroup ? 'Kbd, KbdGroup' : 'Kbd'} } from '@/components/ui/kbd';`,
       '',
-      ...(isGroup ? ['<KbdGroup>', ...items, '</KbdGroup>'] : list.map((key) => `<Kbd>${key}</Kbd>`)),
+      ...(!isGroup
+        ? [`<Kbd>${list[0]}</Kbd>`]
+        : items.length
+          ? ['<KbdGroup>', ...items, '</KbdGroup>']
+          : ['<KbdGroup />']),
     ].join('\n');
   },
 });

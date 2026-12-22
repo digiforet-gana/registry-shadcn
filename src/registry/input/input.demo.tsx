@@ -23,7 +23,7 @@ export default definePlayground({
   code: ({ type, placeholder }, formatProps) => {
     /* placeholder는 기본값이어도 사용 예시로 항상 표시 (file 타입은 placeholder가 표시되지 않으므로 제외) */
     const placeholderProp = type === 'file' ? '' : ` placeholder="${placeholder}"`;
-    const props = `${formatProps(['type'])}${placeholderProp}${formatProps(['disabled', 'aria-invalid'])}`;
+    const props = `${formatProps(['type'])} className="max-w-sm"${placeholderProp}${formatProps(['disabled', 'aria-invalid'])}`;
 
     return `import { Input } from '@/components/ui/input';\n\n<Input${props} />`;
   },

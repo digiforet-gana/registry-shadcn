@@ -118,7 +118,7 @@ export default definePlayground({
 
   code: ({ mode, placeholder, shortcut }, formatProps) => {
     const isDialog = mode === 'dialog';
-    const indent = isDialog ? '    ' : '';
+    const indent = isDialog ? '        ' : '';
     const icons = GROUPS.flatMap((group) => group.items.map((item) => item.iconName)).sort();
     const components = [
       'Command',
@@ -144,7 +144,7 @@ export default definePlayground({
       '    </CommandGroup>',
     ]);
     const command = [
-      isDialog ? '<Command>' : '<Command className="rounded-lg border">',
+      isDialog ? '<Command>' : '<Command className="max-w-sm rounded-lg border">',
       `  <CommandInput placeholder="${placeholder}" />`,
       '  <CommandList>',
       '    <CommandEmpty>No results found.</CommandEmpty>',
@@ -163,16 +163,21 @@ export default definePlayground({
       '',
       ...(isDialog
         ? [
-            'const [open, setOpen] = useState(false);',
+            /* 열림 상태를 관리하므로 컴포넌트 형태로 표시 */
+            'export const CommandDialogDemo = () => {',
+            '  const [open, setOpen] = useState(false);',
             '',
-            '<>',
-            '  <Button variant="outline" onClick={() => setOpen(true)}>',
-            '    Open Command',
-            '  </Button>',
-            `  <CommandDialog open={open} onOpenChange={setOpen}${formatProps(['showCloseButton'])}>`,
+            '  return (',
+            '    <>',
+            '      <Button variant="outline" onClick={() => setOpen(true)}>',
+            '        Open Command',
+            '      </Button>',
+            `      <CommandDialog open={open} onOpenChange={setOpen}${formatProps(['showCloseButton'])}>`,
             ...command,
-            '  </CommandDialog>',
-            '</>',
+            '      </CommandDialog>',
+            '    </>',
+            '  );',
+            '};',
           ]
         : command),
     ].join('\n');

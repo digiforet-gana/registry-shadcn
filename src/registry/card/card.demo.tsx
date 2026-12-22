@@ -52,7 +52,7 @@ export default definePlayground({
     if (footer) components.push('CardFooter');
 
     const lines = [
-      `<Card${formatProps(['size'])}>`,
+      `<Card${formatProps(['size'])} className="w-full max-w-sm">`,
       ...(image ? [`  <img src="${IMAGE_SRC}" alt="Cover" className="aspect-video w-full object-cover" />`] : []),
       '  <CardHeader>',
       `    <CardTitle>${title}</CardTitle>`,

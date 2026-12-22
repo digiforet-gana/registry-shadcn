@@ -138,7 +138,7 @@ export default definePlayground({
       `  mobile: { label: 'Mobile', color: 'var(--chart-2)' },`,
       '} satisfies ChartConfig;',
       '',
-      '<ChartContainer config={chartConfig} className="min-h-50 w-full">',
+      '<ChartContainer config={chartConfig} className="min-h-50 w-full max-w-lg">',
       `  <${chartName} accessibilityLayer data={chartData}>`,
       ...(grid ? ['    <CartesianGrid vertical={false} />'] : []),
       '    <XAxis',
@@ -146,7 +146,7 @@ export default definePlayground({
       '      tickLine={false}',
       '      axisLine={false}',
       '      tickMargin={10}',
-      '      tickFormatter={(value) => value.slice(0, 3)}',
+      '      tickFormatter={(value: string) => value.slice(0, 3)}',
       '    />',
       ...(tooltip
         ? [

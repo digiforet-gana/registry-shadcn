@@ -3,6 +3,7 @@ import { useParams } from 'react-router';
 import { ExternalLinkIcon, MonitorIcon, SmartphoneIcon, TabletIcon } from 'lucide-react';
 import { PlaygroundControls } from '@/components/playground/PlaygroundControls';
 import { InstallationCode } from '@/components/registry/InstallationCode';
+import { UsageCode } from '@/components/registry/UsageCode';
 import { Button } from '@/components/ui/button';
 import { loadPlayground } from '@/lib/demos';
 import {
@@ -153,9 +154,7 @@ const LayoutContent = ({ item, playground }: { item: RegistryItem; playground?: 
       {playground && (
         <section className="flex flex-col gap-4">
           <h2 className="text-xl font-semibold">Usage</h2>
-          <pre className="overflow-x-auto rounded-lg bg-muted p-4 text-sm">
-            <code>{getUsageCode(playground, values)}</code>
-          </pre>
+          <UsageCode code={getUsageCode(playground, values)} />
         </section>
       )}
     </div>

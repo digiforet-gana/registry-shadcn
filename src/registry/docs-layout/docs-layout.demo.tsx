@@ -112,17 +112,13 @@ export default definePlayground({
       </LayoutBody>
     </DocsLayout>
   ),
-  code: ({ tocBreakpoint }) => `import type { ReactNode } from 'react';
-import { Link, useLocation } from 'react-router';
+  code: ({
+    tocBreakpoint,
+    longContent,
+    longSidebar,
+  }) => `import { type ReactNode, useState, useSyncExternalStore } from 'react';
+import { cn } from 'cn';
 import { DotIcon } from 'lucide-react';
-import {
-  SidebarContent,
-  SidebarGroup,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarTrigger,
-} from '@/components/ui/sidebar';
 import {
   DocsLayout,
   LayoutBody,
@@ -131,29 +127,60 @@ import {
   LayoutSidebar,
   LayoutToc,
 } from '@/components/ui/docs-layout';
+import {
+  SidebarContent,
+  SidebarGroup,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarTrigger,
+} from '@/components/ui/sidebar';
 
-const MENU_ITEMS = [
-  { title: 'Menu 1', href: '/menu-1' },
-  { title: 'Menu 2', href: '/menu-2' },
-  { title: 'Menu 3', href: '/menu-3' },
-];
+${
+  longSidebar
+    ? `/* 메뉴 30개 (예시: 사이드바 내부 스크롤 확인용) */
+const MENU_ITEMS = Array.from({ length: 30 }, (_, index) => ({
+  title: \`Menu \${index + 1}\`,
+  href: \`#menu-\${index + 1}\`,
+}));`
+    : `const MENU_ITEMS = [
+  { title: 'Menu 1', href: '#menu-1' },
+  { title: 'Menu 2', href: '#menu-2' },
+  { title: 'Menu 3', href: '#menu-3' },
+];`
+}
 
-/* 본문 제목의 id와 연결 (제목에 scroll-mt-(--layout-header-height)를 지정하면 이동 시 고정 헤더에 가려지지 않음) */
-const TOC_ITEMS = [
-  { title: 'Section 1', href: '#section-1' },
-  { title: 'Section 2', href: '#section-2' },
-  { title: 'Section 3', href: '#section-3' },
-];
+/*
+ * 목차 항목 (예시에서는 선택 상태만 표시)
+ * 실제 사용 시 본문 제목의 id와 연결된 링크로 작성 (제목에 scroll-mt-(--layout-header-height)를 지정하면 이동 시 고정 헤더에 가려지지 않음)
+ */
+const TOC_ITEMS = ['Section 1', 'Section 2', 'Section 3'];
 
-export const DocsPageLayout = ({ children }: { children: ReactNode }) => {
-  const { pathname } = useLocation();
+/*
+ * 현재 URL의 해시 값 (해시 링크로 이동하면 갱신)
+ * 예시에서는 해시 링크로 선택한 메뉴를 판단 (라우터를 사용하는 경우 현재 경로로 판단, 예: react-router의 useLocation().pathname)
+ */
+const subscribe = (onChange: () => void) => {
+  window.addEventListener('hashchange', onChange);
+  return () => window.removeEventListener('hashchange', onChange);
+};
+
+const useLocationHash = () => useSyncExternalStore(subscribe, () => window.location.hash);
+
+export const DocsPageLayout = ({ children }: { children?: ReactNode }) => {
+  /* 선택한 메뉴는 현재 해시로 판단 (해시가 없으면 첫 번째 메뉴) */
+  const activeHash = useLocationHash() || MENU_ITEMS[0].href;
+  /* 목차에서 선택한 항목 */
+  const [activeSection, setActiveSection] = useState(TOC_ITEMS[0]);
 
   return (
     <DocsLayout>
-      <LayoutHeader className="flex h-14 items-center gap-2 border-b bg-background px-4">
+      <LayoutHeader className="flex items-center border-b bg-background p-2">
         {/* 사이드바 열기/닫기 (모바일에서는 시트로 열림) */}
         <SidebarTrigger />
-        {/* 헤더 내용 */}
+        <span className="flex-1 text-center">Header</span>
+        {/* 가운데 정렬을 위해 SidebarTrigger와 같은 너비 확보 */}
+        <span className="size-7" />
       </LayoutHeader>
 
       <LayoutBody>
@@ -164,11 +191,11 @@ export const DocsPageLayout = ({ children }: { children: ReactNode }) => {
               <SidebarMenu>
                 {MENU_ITEMS.map((item) => (
                   <SidebarMenuItem key={item.href}>
-                    <SidebarMenuButton isActive={pathname === item.href} asChild>
-                      <Link to={item.href}>
+                    <SidebarMenuButton isActive={activeHash === item.href} asChild>
+                      <a href={item.href}>
                         <DotIcon />
                         <span>{item.title}</span>
-                      </Link>
+                      </a>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
@@ -177,20 +204,24 @@ export const DocsPageLayout = ({ children }: { children: ReactNode }) => {
           </SidebarContent>
         </LayoutSidebar>
 
-        <LayoutMain>{children}</LayoutMain>
+        ${longContent ? `{/* 예시: 스크롤이 생기도록 본문 높이만 늘림 */}\n        <LayoutMain className="min-h-[200svh]">{children}</LayoutMain>` : '<LayoutMain>{children}</LayoutMain>'}
 
         {/* ${tocBreakpoint === 'xl' ? '화면 너비 xl 미만에서는 숨겨짐' : `기본값은 xl 미만에서 숨겨짐 (${TOC_BREAKPOINT_CLASS[tocBreakpoint]}로 표시 기준 변경)`} */}
         <LayoutToc className="w-56 border-l p-4${tocBreakpoint === 'xl' ? '' : ` ${TOC_BREAKPOINT_CLASS[tocBreakpoint]}`}">
           <nav aria-label="목차" className="flex flex-col gap-2 text-sm">
             <p className="font-medium">On This Page</p>
             {TOC_ITEMS.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="text-muted-foreground transition-colors hover:text-foreground"
+              <button
+                key={item}
+                type="button"
+                onClick={() => setActiveSection(item)}
+                className={cn(
+                  'text-left text-muted-foreground transition-colors hover:text-foreground',
+                  activeSection === item && 'text-foreground',
+                )}
               >
-                {item.title}
-              </a>
+                {item}
+              </button>
             ))}
           </nav>
         </LayoutToc>

@@ -69,7 +69,7 @@ export default definePlayground({
     <CalendarPreview key={mode} mode={mode} numberOfMonths={Number(numberOfMonths)} {...props} />
   ),
 
-  code: ({ mode, numberOfMonths, locale, disableWeekends }, formatProps) => {
+  code: ({ mode, captionLayout, numberOfMonths, locale, disableWeekends }, formatProps) => {
     const state = {
       single: 'const [date, setDate] = useState<Date | undefined>(new Date());',
       multiple: 'const [dates, setDates] = useState<Date[] | undefined>([]);',
@@ -80,29 +80,39 @@ export default definePlayground({
       multiple: ['dates', 'setDates'],
       range: ['range', 'setRange'],
     }[mode];
+    /*
+     * en은 react-day-picker 기본 언어라 생략 가능하지만,
+     * 월 선택 상자는 locale이 없으면 브라우저 언어로 표시되므로 이 경우에만 enUS 지정
+     */
+    const localeName =
+      locale === 'ko' ? 'ko' : captionLayout === 'dropdown' || captionLayout === 'dropdown-months' ? 'enUS' : undefined;
 
     return [
       `import { useState } from 'react';`,
       ...(mode === 'range' ? [`import type { DateRange } from 'react-day-picker';`] : []),
-      ...(locale === 'ko' ? [`import { ko } from 'react-day-picker/locale';`] : []),
+      ...(localeName ? [`import { ${localeName} } from 'react-day-picker/locale';`] : []),
       `import { Calendar } from '@/components/ui/calendar';`,
       '',
-      state,
+      'export const CalendarDemo = () => {',
+      `  ${state}`,
       '',
-      '<Calendar',
-      `  mode="${mode}"`,
-      `  selected={${value}}`,
-      `  onSelect={${setter}}`,
+      '  return (',
+      '    <Calendar',
+      `      mode="${mode}"`,
+      `      selected={${value}}`,
+      `      onSelect={${setter}}`,
       /* 기본값과 다른 prop만 한 줄씩 표시 */
       ...(['captionLayout', 'showOutsideDays', 'fixedWeeks', 'showWeekNumber', 'buttonVariant'] as const)
         .map((key) => formatProps([key]).trim())
         .filter(Boolean)
-        .map((prop) => `  ${prop}`),
-      ...(numberOfMonths === '1' ? [] : [`  numberOfMonths={${numberOfMonths}}`]),
-      ...(locale === 'ko' ? ['  locale={ko}'] : []),
-      ...(disableWeekends ? ['  disabled={{ dayOfWeek: [0, 6] }}'] : []),
-      '  className="rounded-lg border"',
-      '/>',
+        .map((prop) => `      ${prop}`),
+      ...(numberOfMonths === '1' ? [] : [`      numberOfMonths={${numberOfMonths}}`]),
+      ...(localeName ? [`      locale={${localeName}}`] : []),
+      ...(disableWeekends ? ['      disabled={{ dayOfWeek: [0, 6] }}'] : []),
+      '      className="rounded-lg border"',
+      '    />',
+      '  );',
+      '};',
     ].join('\n');
   },
 });

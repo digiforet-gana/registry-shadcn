@@ -92,7 +92,7 @@ export default definePlayground({
             '    </div>',
             '  </EmptyContent>',
             '  <Button variant="link" asChild className="text-muted-foreground" size="sm">',
-            '    <a href="#">',
+            '    <a href="#" onClick={(event) => event.preventDefault()}>',
             '      Learn More <ArrowUpRightIcon />',
             '    </a>',
             '  </Button>',

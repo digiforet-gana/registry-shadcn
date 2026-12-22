@@ -67,7 +67,7 @@ export default definePlayground({
     return [
       `import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';`,
       '',
-      `<Accordion${rootProps}>`,
+      `<Accordion${rootProps} className="max-w-md">`,
       ...items,
       '</Accordion>',
     ].join('\n');

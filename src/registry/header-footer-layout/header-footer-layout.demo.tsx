@@ -23,7 +23,7 @@ export default definePlayground({
       <LayoutFooter className="border-t p-4 text-center">Footer</LayoutFooter>
     </HeaderFooterLayout>
   ),
-  code: (_, formatProps) => `import {
+  code: ({ longContent }, formatProps) => `import {
   HeaderFooterLayout,
   LayoutFooter,
   LayoutHeader,
@@ -31,16 +31,11 @@ export default definePlayground({
 } from '@/components/ui/header-footer-layout';
 
 <HeaderFooterLayout>
-  <LayoutHeader${formatProps(['sticky'])} className="border-b bg-background">
-    {/* 헤더 내용 */}
-  </LayoutHeader>
+  <LayoutHeader${formatProps(['sticky'])} className="border-b bg-background p-4 text-center">Header</LayoutHeader>
 
-  <LayoutMain>
-    {/* 본문 내용 */}
-  </LayoutMain>
+  {/* 본문 내용${longContent ? ' (예시: 스크롤이 생기도록 높이만 늘림)' : ''} */}
+  <LayoutMain${longContent ? ' className="min-h-[200svh]"' : ''} />
 
-  <LayoutFooter className="border-t">
-    {/* 푸터 내용 */}
-  </LayoutFooter>
+  <LayoutFooter className="border-t p-4 text-center">Footer</LayoutFooter>
 </HeaderFooterLayout>`,
 });

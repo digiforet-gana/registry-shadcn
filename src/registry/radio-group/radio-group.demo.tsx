@@ -49,7 +49,7 @@ export default definePlayground({
       `import { Label } from '@/components/ui/label';`,
       `import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';`,
       '',
-      `<RadioGroup defaultValue="comfortable"${formatProps(['orientation', 'disabled'])}${isHorizontal ? ' className="flex gap-4"' : ''}>`,
+      `<RadioGroup defaultValue="comfortable"${formatProps(['orientation', 'disabled'])} className="${isHorizontal ? 'flex w-fit gap-4' : 'w-fit'}">`,
       ...items,
       '</RadioGroup>',
     ].join('\n');

@@ -2,6 +2,7 @@ import { use, useState } from 'react';
 import { useParams } from 'react-router';
 import { PlaygroundControls } from '@/components/playground/PlaygroundControls';
 import { InstallationCode } from '@/components/registry/InstallationCode';
+import { UsageCode } from '@/components/registry/UsageCode';
 import { loadPlayground } from '@/lib/demos';
 import { type Playground, getDefaultValues, getUsageCode } from '@/lib/playground';
 import { type RegistryItem, getComponentItem } from '@/lib/registry';
@@ -66,9 +67,7 @@ const ComponentContent = ({ item, playground }: { item: RegistryItem; playground
       {playground && (
         <section className="flex flex-col gap-4">
           <h2 className="text-xl font-semibold">Usage</h2>
-          <pre className="overflow-x-auto rounded-lg bg-muted p-4 text-sm">
-            <code>{getUsageCode(playground, values)}</code>
-          </pre>
+          <UsageCode code={getUsageCode(playground, values)} />
         </section>
       )}
     </div>

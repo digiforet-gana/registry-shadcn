@@ -33,22 +33,21 @@ export default definePlayground({
 
   code: ({ value, label }) => {
     const percent = toPercent(value);
-    const progress = `<Progress value={${percent}} />`;
 
     return [
       `import { Progress } from '@/components/ui/progress';`,
       '',
+      '<div className="grid w-full max-w-sm gap-2">',
       ...(label
         ? [
-            '<div className="grid w-full max-w-sm gap-2">',
             '  <div className="flex items-center justify-between text-sm">',
             '    <span className="font-medium">Upload progress</span>',
             `    <span className="text-muted-foreground">${percent}%</span>`,
             '  </div>',
-            `  ${progress}`,
-            '</div>',
           ]
-        : [progress]),
+        : []),
+      `  <Progress value={${percent}} />`,
+      '</div>',
     ].join('\n');
   },
 });

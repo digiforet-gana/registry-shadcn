@@ -44,14 +44,26 @@ export default definePlayground({
     />
   ),
 
-  code: ({ range, step }, formatProps) => {
-    const defaultValue = range ? '[25, 75]' : '[50]';
+  /* 미리보기와 같이 현재 값을 함께 표시하므로 상태를 가진 컴포넌트 형태로 표시 */
+  code: ({ range, step, orientation }, formatProps) => {
+    const initialValue = range ? '[25, 75]' : '[50]';
     const stepAttr = step === '1' ? '' : ` step={${step}}`;
+    const wrapperClass = orientation === 'vertical' ? 'flex h-40 items-center gap-4' : 'grid w-full max-w-xs gap-3';
 
     return [
+      `import { useState } from 'react';`,
       `import { Slider } from '@/components/ui/slider';`,
       '',
-      `<Slider defaultValue={${defaultValue}} max={100}${stepAttr}${formatProps(['orientation', 'disabled'])} />`,
+      'const SliderDemo = () => {',
+      `  const [value, setValue] = useState(${initialValue});`,
+      '',
+      '  return (',
+      `    <div className="${wrapperClass}">`,
+      `      <Slider value={value} onValueChange={setValue}${stepAttr}${formatProps(['orientation', 'disabled'])} />`,
+      `      <p className="text-sm text-muted-foreground tabular-nums">{value.join(' ~ ')}</p>`,
+      '    </div>',
+      '  );',
+      '};',
     ].join('\n');
   },
 });

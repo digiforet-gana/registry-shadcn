@@ -39,16 +39,15 @@ export default definePlayground({
       </AuthLayout>
     );
   },
-  code: ({ aside }) => {
-    const layoutAside = `<LayoutAside>
-    {/* 이미지, 브랜드 소개 등 (lg 미만에서는 숨겨짐) */}
-    <img src="/images/auth.jpg" alt="" className="absolute inset-0 size-full object-cover" />
+  code: ({ aside, longContent }) => {
+    const layoutAside = `<LayoutAside className="bg-muted">
+    {/* 이미지, 브랜드 소개 등 (lg 미만에서는 숨겨짐, 내부 배치는 안쪽 요소에 지정) */}
+    <div className="absolute inset-0 flex items-center justify-center">Aside</div>
   </LayoutAside>`;
-    const main = `<LayoutMain className="p-6">
-    {/* 폼 너비는 직접 지정 */}
-    <div className="w-full max-w-sm">
-      {/* 로그인 폼 */}
-    </div>
+    /* longContent인 경우 h-80 대신 min-h-[200svh] (render에서 cn으로 병합한 결과와 동일) */
+    const main = `<LayoutMain className="p-4">
+    {/* 폼 너비는 직접 지정${longContent ? ' (예시: 스크롤이 생기도록 높이만 늘림)' : ''} */}
+    <div className="flex ${longContent ? 'min-h-[200svh]' : 'h-80'} w-full max-w-sm items-center justify-center rounded-lg border">Form</div>
   </LayoutMain>`;
 
     const children = { none: [main], left: [layoutAside, main], right: [main, layoutAside] }[aside];

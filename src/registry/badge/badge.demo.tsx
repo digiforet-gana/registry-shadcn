@@ -59,7 +59,14 @@ export default definePlayground({
 
     let body: string[];
     if (asLink) {
-      body = [`<Badge${props}>`, '  <a href="#">', ...content.map((line) => `    ${line}`), '  </a>', '</Badge>'];
+      /* 미리보기와 동일하게 링크 이동 방지 (실제 사용 시 href를 지정하고 onClick 제거) */
+      body = [
+        `<Badge${props}>`,
+        '  <a href="#" onClick={(event) => event.preventDefault()}>',
+        ...content.map((line) => `    ${line}`),
+        '  </a>',
+        '</Badge>',
+      ];
     } else if (icon === 'none') {
       body = [`<Badge${props}>${children}</Badge>`];
     } else {
