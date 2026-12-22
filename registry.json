@@ -500,6 +500,15 @@
       "dependencies": ["cn"],
       "registryDependencies": ["https://digiforet-gana.github.io/registry-shadcn/r/sidebar.json"],
       "files": [{ "path": "src/registry/header-sidebar-layout/header-sidebar-layout.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "docs-layout",
+      "type": "registry:block",
+      "title": "Docs",
+      "description": "상단 헤더, 왼쪽 메뉴, 본문, 오른쪽 목차로 구성된 문서형 레이아웃 구조입니다. Sidebar 컴포넌트 기반으로, 메뉴와 목차는 헤더 아래에 고정되고 각각 따로 스크롤됩니다.",
+      "dependencies": ["cn"],
+      "registryDependencies": ["https://digiforet-gana.github.io/registry-shadcn/r/sidebar.json"],
+      "files": [{ "path": "src/registry/docs-layout/docs-layout.tsx", "type": "registry:ui" }]
     }
   ]
 }
