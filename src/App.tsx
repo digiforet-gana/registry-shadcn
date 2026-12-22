@@ -1,10 +1,12 @@
 import { BrowserRouter } from 'react-router';
-import { Router } from './router';
+import Router from './router';
 
-export const App = () => {
+const App = () => {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Router />
     </BrowserRouter>
   );
 };
+
+export default App;

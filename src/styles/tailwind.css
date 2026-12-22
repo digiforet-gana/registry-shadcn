@@ -2,5 +2,7 @@
 @import './shadcn.css';
 
 @theme {
-  --font-sans: 'Pretendard', sans-serif;
+  --font-sans:
+    'Pretendard Variable', -apple-system, BlinkMacSystemFont, system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic',
+    sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
 }

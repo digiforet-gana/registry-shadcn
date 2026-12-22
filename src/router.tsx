@@ -1,12 +1,16 @@
 import { Suspense, lazy } from 'react';
 import { Route, Routes } from 'react-router';
 import { PageLayout } from './components/layout/PageLayout';
+import { useReloadOnNewVersion } from './hooks/feature/useReloadOnNewVersion';
 
 const HomePage = lazy(() => import('./pages/Home'));
 const ComponentPage = lazy(() => import('./pages/Component'));
 const NotFoundPage = lazy(() => import('./pages/NotFound'));
 
-export const Router = () => {
+const Router = () => {
+  /* 새 버전 배포가 감지된 경우, 다음 페이지 이동 시 자동 새로고침 */
+  useReloadOnNewVersion();
+
   return (
     <Suspense fallback={null}>
       <Routes>
@@ -21,3 +25,5 @@ export const Router = () => {
     </Suspense>
   );
 };
+
+export default Router;

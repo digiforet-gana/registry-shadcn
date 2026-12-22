@@ -3,6 +3,9 @@
   "editor.defaultFormatter": "esbenp.prettier-vscode",
   "editor.formatOnSave": true,
 
+  // 일정 시간 후 자동 저장(afterDelay)되는 경우 Prettier가 적용되지 않으므로 포커스 이동 시 자동 저장
+  "files.autoSave": "onFocusChange",
+
   // 마크다운 파일의 경우 Prettier 미적용
   "[markdown]": {
     "editor.defaultFormatter": "vscode.markdown-language-features",
