@@ -1,6 +1,6 @@
-import { type ComponentProps, useLayoutEffect, useRef } from 'react';
+import { type ComponentProps, type MouseEvent, useLayoutEffect, useRef } from 'react';
 import { cn } from 'cn';
-import { Sidebar, SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
+import { Sidebar, SidebarInset, SidebarProvider, useSidebar } from '@/components/ui/sidebar';
 
 /*
  * 헤더 + 왼쪽 메뉴(사이드바) + 본문 + 오른쪽 목차 구조만 담당하는 문서형 레이아웃 (shadcn Sidebar 컴포넌트 기반)
@@ -64,13 +64,26 @@ export const LayoutBody = ({ className, ...props }: ComponentProps<'div'>) => {
 /*
  * Sidebar (side, variant, collapsible 사용 가능)
  * 화면 전체 높이로 고정되는 사이드바를 헤더 바로 아래부터 화면 하단까지 차지하도록 조정
+ * 모바일에서 사이드바 안의 링크(react-router의 Link 포함)를 선택하면 시트가 자동으로 닫힘
  */
-export const LayoutSidebar = ({ className, ...props }: ComponentProps<typeof Sidebar>) => {
+export const LayoutSidebar = ({ className, children, ...props }: ComponentProps<typeof Sidebar>) => {
+  const { isMobile, setOpenMobile } = useSidebar();
+
+  /* 모바일에서 사이드바(시트) 안의 링크를 선택하면 시트 닫기 (하위 메뉴 펼치기 등 링크가 아닌 버튼은 제외) */
+  const handleClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (isMobile && event.target instanceof Element && event.target.closest('a[href]')) setOpenMobile(false);
+  };
+
   return (
     <Sidebar
       className={cn('top-(--layout-header-height,0px)! h-[calc(100svh-var(--layout-header-height,0px))]!', className)}
       {...props}
-    />
+    >
+      {/* display: contents로 Sidebar 내부 배치에 영향 없이 클릭만 감지 */}
+      <div className="contents" onClick={handleClick}>
+        {children}
+      </div>
+    </Sidebar>
   );
 };
 

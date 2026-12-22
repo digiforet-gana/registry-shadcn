@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { DotIcon } from 'lucide-react';
+import { useLocationHash } from '@/hooks/useLocationHash';
 import { definePlayground } from '@/lib/playground';
 import { cn } from '@/lib/utils';
 import {
@@ -18,12 +19,16 @@ const createMenuItems = (length: number) => Array.from({ length }, (_, index) =>
 const MENU_ITEMS = createMenuItems(3);
 const LONG_MENU_ITEMS = createMenuItems(30);
 
+/* 메뉴명을 해시 링크로 변환 (예: Menu 1 → #menu-1) */
+const toHash = (item: string) => `#${item.toLowerCase().replace(' ', '-')}`;
+
 /* 목차를 표시할 최소 화면 너비 (기본값 xl, 그 외에는 className으로 변경) */
 const TOC_BREAKPOINT_CLASS = { xl: undefined, lg: 'lg:flex', md: 'md:flex' } as const;
 
-/* 사이드바 메뉴 예시 (선택한 메뉴를 활성 상태로 표시) */
+/* 사이드바 메뉴 예시 (선택한 메뉴를 활성 상태로 표시, 모바일에서 선택 시 시트가 닫힘) */
 const DemoSidebarMenu = ({ long }: { long: boolean }) => {
-  const [activeMenu, setActiveMenu] = useState(MENU_ITEMS[0]);
+  /* 선택한 메뉴는 현재 해시로 판단 (해시가 없으면 첫 번째 메뉴) */
+  const activeHash = useLocationHash() || toHash(MENU_ITEMS[0]);
 
   return (
     <SidebarContent>
@@ -31,9 +36,12 @@ const DemoSidebarMenu = ({ long }: { long: boolean }) => {
         <SidebarMenu>
           {(long ? LONG_MENU_ITEMS : MENU_ITEMS).map((item) => (
             <SidebarMenuItem key={item}>
-              <SidebarMenuButton isActive={activeMenu === item} onClick={() => setActiveMenu(item)}>
-                <DotIcon />
-                <span>{item}</span>
+              <SidebarMenuButton isActive={activeHash === toHash(item)} asChild>
+                {/* 실제 사용과 같이 링크로 작성 (iframe 안에서 페이지 이동하지 않도록 해시 링크 사용) */}
+                <a href={toHash(item)}>
+                  <DotIcon />
+                  <span>{item}</span>
+                </a>
               </SidebarMenuButton>
             </SidebarMenuItem>
           ))}

@@ -517,6 +517,15 @@
       "description": "로그인, 회원가입 등 인증 화면 레이아웃 구조입니다. 가운데 정렬형과 이미지 영역이 있는 좌우 분할형을 지원합니다.",
       "dependencies": ["cn"],
       "files": [{ "path": "src/registry/auth-layout/auth-layout.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "sidebar-layout",
+      "type": "registry:block",
+      "title": "Sidebar",
+      "description": "화면 전체 높이의 사이드바와 헤더가 포함된 본문으로 구성된 앱형 레이아웃 구조입니다. Sidebar 컴포넌트 기반으로, 모바일에서는 사이드바가 시트로 전환됩니다.",
+      "dependencies": ["cn"],
+      "registryDependencies": ["https://digiforet-gana.github.io/registry-shadcn/r/sidebar.json"],
+      "files": [{ "path": "src/registry/sidebar-layout/sidebar-layout.tsx", "type": "registry:ui" }]
     }
   ]
 }
