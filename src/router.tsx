@@ -28,7 +28,8 @@ const Router = () => {
 
         {/* 레이아웃 상세 페이지의 iframe에서 불러오는 미리보기 (사이트 레이아웃 미적용) */}
         <Route element={<PreviewLayout />}>
-          <Route path="/preview/:name" element={<LayoutPreviewPage />} />
+          {/* 레이아웃 데모의 메뉴 경로(/preview/:name/menu-1 등)도 같은 미리보기 페이지에서 처리 */}
+          <Route path="/preview/:name/*" element={<LayoutPreviewPage />} />
         </Route>
       </Routes>
     </Suspense>

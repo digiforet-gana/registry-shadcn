@@ -1,5 +1,6 @@
+import { Link } from 'react-router';
 import { DotIcon } from 'lucide-react';
-import { useLocationHash } from '@/hooks/useLocationHash';
+import { usePreviewPath } from '@/hooks/usePreviewPath';
 import { definePlayground } from '@/lib/playground';
 import {
   SidebarContent,
@@ -18,13 +19,13 @@ const createMenuItems = (length: number) => Array.from({ length }, (_, index) =>
 const MENU_ITEMS = createMenuItems(3);
 const LONG_MENU_ITEMS = createMenuItems(30);
 
-/* 메뉴명을 해시 링크로 변환 (예: Menu 1 → #menu-1) */
-const toHash = (item: string) => `#${item.toLowerCase().replace(' ', '-')}`;
+/* 메뉴명을 경로로 변환 (예: Menu 1 → /menu-1) */
+const toPath = (item: string) => `/${item.toLowerCase().replace(' ', '-')}`;
 
 /* 사이드바 메뉴 예시 (선택한 메뉴를 활성 상태로 표시, 모바일에서 선택 시 시트가 닫힘, icon으로 접힌 경우 툴팁으로 메뉴명 표시) */
 const DemoSidebarMenu = ({ long }: { long: boolean }) => {
-  /* 선택한 메뉴는 현재 해시로 판단 (해시가 없으면 첫 번째 메뉴) */
-  const activeHash = useLocationHash() || toHash(MENU_ITEMS[0]);
+  /* 선택한 메뉴는 현재 경로로 판단 (미리보기 경로 아래의 경로 사용) */
+  const { pathname, toPreviewPath } = usePreviewPath();
 
   return (
     <TooltipProvider>
@@ -33,12 +34,12 @@ const DemoSidebarMenu = ({ long }: { long: boolean }) => {
           <SidebarMenu>
             {(long ? LONG_MENU_ITEMS : MENU_ITEMS).map((item) => (
               <SidebarMenuItem key={item}>
-                <SidebarMenuButton tooltip={item} isActive={activeHash === toHash(item)} asChild>
-                  {/* 실제 사용과 같이 링크로 작성 (iframe 안에서 페이지 이동하지 않도록 해시 링크 사용) */}
-                  <a href={toHash(item)}>
+                <SidebarMenuButton tooltip={item} isActive={pathname === toPath(item)} asChild>
+                  {/* Usage와 같은 경로로 이동 (미리보기 경로 아래로 이동) */}
+                  <Link to={toPreviewPath(toPath(item))}>
                     <DotIcon />
                     <span>{item}</span>
-                  </a>
+                  </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
@@ -82,7 +83,8 @@ export default definePlayground({
       </LayoutMain>
     </SidebarLayout>
   ),
-  code: ({ longContent, longSidebar }, formatProps) => `import { type ReactNode, useSyncExternalStore } from 'react';
+  code: ({ longContent, longSidebar }, formatProps) => `import type { ReactNode } from 'react';
+import { Link, useLocation } from 'react-router';
 import { DotIcon } from 'lucide-react';
 import {
   SidebarContent,
@@ -100,29 +102,18 @@ ${
     ? `/* 메뉴 30개 (예시: 사이드바 내부 스크롤 확인용) */
 const MENU_ITEMS = Array.from({ length: 30 }, (_, index) => ({
   title: \`Menu \${index + 1}\`,
-  href: \`#menu-\${index + 1}\`,
+  url: \`/menu-\${index + 1}\`,
 }));`
     : `const MENU_ITEMS = [
-  { title: 'Menu 1', href: '#menu-1' },
-  { title: 'Menu 2', href: '#menu-2' },
-  { title: 'Menu 3', href: '#menu-3' },
+  { title: 'Menu 1', url: '/menu-1' },
+  { title: 'Menu 2', url: '/menu-2' },
+  { title: 'Menu 3', url: '/menu-3' },
 ];`
 }
 
-/*
- * 현재 URL의 해시 값 (해시 링크로 이동하면 갱신)
- * 예시에서는 해시 링크로 선택한 메뉴를 판단 (라우터를 사용하는 경우 현재 경로로 판단, 예: react-router의 useLocation().pathname)
- */
-const subscribe = (onChange: () => void) => {
-  window.addEventListener('hashchange', onChange);
-  return () => window.removeEventListener('hashchange', onChange);
-};
-
-const useLocationHash = () => useSyncExternalStore(subscribe, () => window.location.hash);
-
 export const PageLayout = ({ children }: { children?: ReactNode }) => {
-  /* 선택한 메뉴는 현재 해시로 판단 (해시가 없으면 첫 번째 메뉴) */
-  const activeHash = useLocationHash() || MENU_ITEMS[0].href;
+  /* 선택한 메뉴는 현재 경로로 판단 */
+  const { pathname } = useLocation();
 
   return (
     <SidebarLayout>
@@ -134,13 +125,13 @@ export const PageLayout = ({ children }: { children?: ReactNode }) => {
             <SidebarGroup>
               <SidebarMenu>
                 {MENU_ITEMS.map((item) => (
-                  <SidebarMenuItem key={item.href}>
+                  <SidebarMenuItem key={item.url}>
                     {/* tooltip : icon으로 접힌 경우 메뉴명 표시 */}
-                    <SidebarMenuButton tooltip={item.title} isActive={activeHash === item.href} asChild>
-                      <a href={item.href}>
+                    <SidebarMenuButton tooltip={item.title} isActive={pathname === item.url} asChild>
+                      <Link to={item.url}>
                         <DotIcon />
                         <span>{item.title}</span>
-                      </a>
+                      </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
