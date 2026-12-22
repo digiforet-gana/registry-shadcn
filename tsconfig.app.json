@@ -34,6 +34,7 @@
       "@/components/ui/input-group": ["./src/registry/input-group/input-group.tsx"],
       "@/components/ui/separator": ["./src/registry/separator/separator.tsx"],
       "@/components/ui/sheet": ["./src/registry/sheet/sheet.tsx"],
+      "@/components/ui/sidebar": ["./src/registry/sidebar/sidebar.tsx"],
       "@/components/ui/skeleton": ["./src/registry/skeleton/skeleton.tsx"],
       "@/components/ui/textarea": ["./src/registry/textarea/textarea.tsx"],
       "@/components/ui/toggle": ["./src/registry/toggle/toggle.tsx"],

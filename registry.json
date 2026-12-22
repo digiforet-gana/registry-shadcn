@@ -491,6 +491,15 @@
       "description": "상단 헤더, 본문, 하단 고정 바로 구성된 모바일 앱형 레이아웃 구조입니다. 본문 끝이 하단 바에 가려지지 않고, 아이폰 하단 안전 영역 여백이 적용됩니다.",
       "dependencies": ["cn"],
       "files": [{ "path": "src/registry/header-bottom-bar-layout/header-bottom-bar-layout.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "header-sidebar-layout",
+      "type": "registry:block",
+      "title": "Header + Sidebar",
+      "description": "상단 헤더, 사이드바, 본문으로 구성된 관리자형 레이아웃 구조입니다. Sidebar 컴포넌트 기반으로, 사이드바는 헤더 아래에 고정되고 모바일에서는 시트로 전환됩니다.",
+      "dependencies": ["cn"],
+      "registryDependencies": ["https://digiforet-gana.github.io/registry-shadcn/r/sidebar.json"],
+      "files": [{ "path": "src/registry/header-sidebar-layout/header-sidebar-layout.tsx", "type": "registry:ui" }]
     }
   ]
 }
