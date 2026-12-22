@@ -1,0 +1,132 @@
+import { type FormEvent, useState } from 'react';
+import { definePlayground } from '@/lib/playground';
+import { cn } from '@/lib/utils';
+import { Button } from '../button/button';
+import { Input } from '../input/input';
+import { Chat, ChatHeader, ChatInput, ChatMessages } from './chat';
+
+/* 메시지 3개 (longMessages인 경우 메시지 목록 스크롤 확인용으로 30개, 홀수는 상대방 / 짝수는 내 메시지) */
+const createMessages = (length: number) =>
+  Array.from({ length }, (_, index) => ({ text: `Message ${index + 1}`, mine: index % 2 === 1 }));
+
+const ChatDemo = ({ longMessages }: { longMessages: boolean }) => {
+  /* 전송한 메시지 (기본 메시지 뒤에 추가) */
+  const [sentMessages, setSentMessages] = useState<string[]>([]);
+  const [text, setText] = useState('');
+
+  const messages = [
+    ...createMessages(longMessages ? 30 : 3),
+    ...sentMessages.map((message) => ({ text: message, mine: true })),
+  ];
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!text.trim()) return;
+
+    setSentMessages((prev) => [...prev, text]);
+    setText('');
+  };
+
+  return (
+    <Chat className="h-120 w-full max-w-md rounded-lg border">
+      <ChatHeader className="border-b p-4 text-center">Header</ChatHeader>
+
+      <ChatMessages>
+        <div className="flex flex-col gap-2 p-4">
+          {messages.map((message, index) => (
+            <p
+              key={index}
+              className={cn(
+                'max-w-[70%] rounded-lg px-3 py-2 text-sm',
+                message.mine ? 'self-end bg-primary text-primary-foreground' : 'self-start bg-muted',
+              )}
+            >
+              {message.text}
+            </p>
+          ))}
+        </div>
+      </ChatMessages>
+
+      <ChatInput className="border-t">
+        <form onSubmit={handleSubmit} className="flex gap-2 p-4">
+          <Input value={text} onChange={(event) => setText(event.target.value)} placeholder="메시지를 입력하세요." />
+          <Button type="submit">전송</Button>
+        </form>
+      </ChatInput>
+    </Chat>
+  );
+};
+
+/* 사이트 플레이그라운드 전용 파일 (registry.json에 등록하지 않으므로 배포되지 않음) */
+export default definePlayground({
+  component: 'Chat',
+  importPath: '@/components/ui/chat',
+  controls: {
+    /* 미리보기 메시지를 많이 표시 (컴포넌트 prop 아님, 메시지 목록 스크롤 동작 확인용) */
+    longMessages: { type: 'boolean', defaultValue: false },
+  },
+  render: (props) => <ChatDemo {...props} />,
+  code: () => `import { type FormEvent, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Chat, ChatHeader, ChatInput, ChatMessages } from '@/components/ui/chat';
+import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
+
+type Message = { id: number; text: string; mine: boolean };
+
+/* 메시지는 오래된 메시지 → 최신 메시지 순서 */
+const INITIAL_MESSAGES: Message[] = [
+  { id: 1, text: '안녕하세요. 무엇을 도와드릴까요?', mine: false },
+  { id: 2, text: '주문한 상품의 배송 상태를 확인하고 싶어요.', mine: true },
+  { id: 3, text: '주문 번호를 알려주시면 확인해드리겠습니다.', mine: false },
+];
+
+export const ChatPanel = () => {
+  const [messages, setMessages] = useState(INITIAL_MESSAGES);
+  const [text, setText] = useState('');
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!text.trim()) return;
+
+    setMessages((prev) => [...prev, { id: Date.now(), text, mine: true }]);
+    setText('');
+  };
+
+  return (
+    /*
+     * 높이는 className으로 지정
+     * 화면 전체를 채팅 화면으로 사용하는 경우 높이 대신 fitVisualViewport 지정 (모바일 키보드가 올라와도 입력 영역이 가려지지 않음)
+     * 이 경우 index.html의 viewport meta에 viewport-fit=cover, interactive-widget=resizes-content 추가 권장
+     */
+    <Chat className="h-150 rounded-lg border">
+      <ChatHeader className="border-b p-4 font-medium">고객센터</ChatHeader>
+
+      {/* 처음부터 맨 아래(최신 메시지)에서 시작 */}
+      <ChatMessages>
+        <div className="flex flex-col gap-2 p-4">
+          {messages.map((message) => (
+            <p
+              key={message.id}
+              className={cn(
+                'max-w-[70%] rounded-lg px-3 py-2 text-sm',
+                message.mine ? 'self-end bg-primary text-primary-foreground' : 'self-start bg-muted',
+              )}
+            >
+              {message.text}
+            </p>
+          ))}
+        </div>
+      </ChatMessages>
+
+      {/* 높이, 여백은 안쪽 요소에 지정 */}
+      <ChatInput className="border-t">
+        <form onSubmit={handleSubmit} className="flex gap-2 p-4">
+          <Input value={text} onChange={(event) => setText(event.target.value)} placeholder="메시지를 입력하세요." />
+          <Button type="submit">전송</Button>
+        </form>
+      </ChatInput>
+    </Chat>
+  );
+};`,
+});

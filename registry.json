@@ -112,6 +112,14 @@
       "files": [{ "path": "src/registry/chart/chart.tsx", "type": "registry:ui" }]
     },
     {
+      "name": "chat",
+      "type": "registry:ui",
+      "title": "Chat",
+      "description": "헤더, 메시지 목록, 입력 영역으로 구성된 채팅 화면입니다. 메시지는 맨 아래부터 표시되고, 모바일 키보드가 올라와도 입력 영역이 가려지지 않습니다.",
+      "dependencies": ["cn"],
+      "files": [{ "path": "src/registry/chat/chat.tsx", "type": "registry:ui" }]
+    },
+    {
       "name": "checkbox",
       "type": "registry:ui",
       "title": "Checkbox",
