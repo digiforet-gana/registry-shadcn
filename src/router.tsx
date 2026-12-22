@@ -3,6 +3,7 @@ import { Route, Routes } from 'react-router';
 import { PageLayout } from './components/layout/PageLayout';
 import { PreviewLayout } from './components/layout/PreviewLayout';
 import { useReloadOnNewVersion } from './hooks/feature/useReloadOnNewVersion';
+import { getWidgetItem } from './lib/registry';
 
 const HomePage = lazy(() => import('./pages/Home'));
 const ComponentPage = lazy(() => import('./pages/Component'));
@@ -20,6 +21,7 @@ const Router = () => {
         <Route element={<PageLayout />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/components/:name" element={<ComponentPage />} />
+          <Route path="/widgets/:name" element={<ComponentPage getItem={getWidgetItem} />} />
           <Route path="/layouts/:name" element={<LayoutPage />} />
 
           {/* 등록되지 않은 경로 접속 시 NotFound 페이지로 이동 */}

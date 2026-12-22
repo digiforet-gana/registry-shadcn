@@ -8,9 +8,10 @@ import { type Playground, getDefaultValues, getUsageCode } from '@/lib/playgroun
 import { type RegistryItem, getComponentItem } from '@/lib/registry';
 import NotFoundPage from './NotFound';
 
-const ComponentPage = () => {
+/* Components, Widgets 상세 페이지 공용 (getItem : 그룹에 맞는 항목 조회 함수) */
+const ComponentPage = ({ getItem = getComponentItem }: { getItem?: (name: string) => RegistryItem | undefined }) => {
   const { name = '' } = useParams();
-  const item = getComponentItem(name);
+  const item = getItem(name);
 
   /* registry.json에 등록되지 않은 컴포넌트인 경우 */
   if (!item) return <NotFoundPage />;

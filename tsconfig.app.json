@@ -30,8 +30,10 @@
        * 레지스트리 컴포넌트가 import하는 다른 컴포넌트 중 src/components/ui에 없는 것
        * (vite.config.ts의 registryComponentResolver와 같은 파일을 가리키도록 타입 검사용으로 연결)
        */
+      "@/components/ui/calendar": ["./src/registry/calendar/calendar.tsx"],
       "@/components/ui/dialog": ["./src/registry/dialog/dialog.tsx"],
       "@/components/ui/input-group": ["./src/registry/input-group/input-group.tsx"],
+      "@/components/ui/popover": ["./src/registry/popover/popover.tsx"],
       "@/components/ui/separator": ["./src/registry/separator/separator.tsx"],
       "@/components/ui/sheet": ["./src/registry/sheet/sheet.tsx"],
       "@/components/ui/sidebar": ["./src/registry/sidebar/sidebar.tsx"],

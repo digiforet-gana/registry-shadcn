@@ -1,8 +1,11 @@
 import * as React from 'react';
-import { type DayButton, DayPicker, type Locale, getDefaultClassNames } from 'react-day-picker';
+/* custom: DropdownProps (연 / 월 선택 상자 교체용) */
+import { type DayButton, DayPicker, type DropdownProps, type Locale, getDefaultClassNames } from 'react-day-picker';
 import { cn } from 'cn';
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
+/* custom: 연 / 월 선택 상자 교체용 */
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 function Calendar({
   className,
@@ -116,6 +119,8 @@ function Calendar({
           return <ChevronDownIcon className={cn('size-4', className)} {...props} />;
         },
         DayButton: ({ ...props }) => <CalendarDayButton locale={locale} {...props} />,
+        /* custom: 연 / 월 선택 상자를 Select 컴포넌트로 교체 */
+        Dropdown: CalendarDropdown,
         WeekNumber: ({ children, ...props }) => {
           return (
             <td {...props}>
@@ -127,6 +132,35 @@ function Calendar({
       }}
       {...props}
     />
+  );
+}
+
+/*
+ * custom: 연 / 월 선택 상자를 Select 컴포넌트로 교체
+ * 달력 상단 연 / 월 선택 상자 (captionLayout이 dropdown인 경우)
+ * 기본 선택 상자는 브라우저 기본 <select>라서 옵션 목록 스타일을 바꿀 수 없으므로 Select 컴포넌트로 교체
+ */
+function CalendarDropdown({ options, value, onChange, disabled, 'aria-label': ariaLabel }: DropdownProps) {
+  /* 달력은 선택 상자의 change 이벤트에서 target.value만 사용 */
+  const handleValueChange = (nextValue: string) => {
+    onChange?.({ target: { value: nextValue } } as React.ChangeEvent<HTMLSelectElement>);
+  };
+
+  return (
+    <Select value={String(value)} onValueChange={handleValueChange} disabled={disabled}>
+      {/* 달력의 이전 / 다음 버튼 영역(nav)이 캡션 위를 덮고 있으므로, 클릭할 수 있도록 relative로 위에 배치 */}
+      <SelectTrigger size="sm" aria-label={ariaLabel} className="relative">
+        <SelectValue />
+      </SelectTrigger>
+      {/* popper : 트리거 아래에 열림 (기본값 item-aligned는 선택된 항목을 트리거 위치에 맞춰서 위로 열리는 것처럼 보임) */}
+      <SelectContent position="popper" className="max-h-72 min-w-0">
+        {options?.map((option) => (
+          <SelectItem key={option.value} value={String(option.value)} disabled={option.disabled}>
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
 

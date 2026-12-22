@@ -83,7 +83,10 @@
       "title": "Calendar",
       "description": "날짜를 확인하고 선택할 수 있는 달력입니다.",
       "dependencies": ["cn", "lucide-react", "react-day-picker"],
-      "registryDependencies": ["https://digiforet-gana.github.io/registry-shadcn/r/button.json"],
+      "registryDependencies": [
+        "https://digiforet-gana.github.io/registry-shadcn/r/button.json",
+        "https://digiforet-gana.github.io/registry-shadcn/r/select.json"
+      ],
       "files": [{ "path": "src/registry/calendar/calendar.tsx", "type": "registry:ui" }]
     },
     {
@@ -113,7 +116,7 @@
     },
     {
       "name": "chat",
-      "type": "registry:ui",
+      "type": "registry:component",
       "title": "Chat",
       "description": "헤더, 메시지 목록, 입력 영역으로 구성된 채팅 화면입니다. 메시지는 맨 아래부터 표시되고, 모바일 키보드가 올라와도 입력 영역이 가려지지 않습니다.",
       "dependencies": ["cn"],
@@ -166,6 +169,19 @@
       "description": "마우스 오른쪽 버튼을 누르거나 길게 눌러 표시되는 동작 메뉴입니다.",
       "dependencies": ["cn", "lucide-react", "radix-ui"],
       "files": [{ "path": "src/registry/context-menu/context-menu.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:component",
+      "title": "Date Picker",
+      "description": "버튼을 누르면 달력이 열리고, 날짜 하나를 선택할 수 있습니다.",
+      "dependencies": ["cn", "lucide-react", "react-day-picker"],
+      "registryDependencies": [
+        "https://digiforet-gana.github.io/registry-shadcn/r/button.json",
+        "https://digiforet-gana.github.io/registry-shadcn/r/calendar.json",
+        "https://digiforet-gana.github.io/registry-shadcn/r/popover.json"
+      ],
+      "files": [{ "path": "src/registry/date-picker/date-picker.tsx", "type": "registry:ui" }]
     },
     {
       "name": "dialog",
