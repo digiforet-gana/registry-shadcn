@@ -29,10 +29,15 @@ export default definePlayground({
     description: { type: 'text', defaultValue: "Make changes to your profile here. Click save when you're done." },
     /* SheetContent 우측 상단 X 버튼 */
     showCloseButton: { type: 'boolean', defaultValue: true },
+    /* 처음부터 열린 상태로 시작 */
+    defaultOpen: { type: 'boolean', defaultValue: false },
+    /* true면 열려 있는 동안 바깥 요소와 상호작용 불가 (false면 배경 오버레이도 표시하지 않음) */
+    modal: { type: 'boolean', defaultValue: true },
   },
 
-  render: ({ side, title, description, showCloseButton }) => (
-    <Sheet>
+  render: ({ side, title, description, showCloseButton, defaultOpen, modal }) => (
+    /* defaultOpen은 처음 렌더링할 때만 적용되므로 바뀌면 다시 생성 */
+    <Sheet key={String(defaultOpen)} defaultOpen={defaultOpen} modal={modal}>
       <SheetTrigger asChild>
         <Button variant="outline">Open Sheet</Button>
       </SheetTrigger>
@@ -82,7 +87,7 @@ export default definePlayground({
       `  SheetTrigger,`,
       `} from '@/components/ui/sheet';`,
       '',
-      '<Sheet>',
+      `<Sheet${formatProps(['defaultOpen', 'modal'])}>`,
       '  <SheetTrigger asChild>',
       '    <Button variant="outline">Open Sheet</Button>',
       '  </SheetTrigger>',

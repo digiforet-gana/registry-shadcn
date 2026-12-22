@@ -1,4 +1,4 @@
-import { SearchIcon } from 'lucide-react';
+import { ArrowRightIcon, SearchIcon } from 'lucide-react';
 import { definePlayground } from '@/lib/playground';
 import {
   InputGroup,
@@ -20,14 +20,23 @@ export default definePlayground({
     start: { type: 'select', options: ['none', 'icon', 'text'], defaultValue: 'icon' },
     /* 뒤쪽 요소 (InputGroupAddon align="inline-end" / "block-end") */
     end: { type: 'select', options: ['none', 'text', 'button'], defaultValue: 'button' },
+    /* end가 button일 때 InputGroupButton의 variant (컴포넌트 기본값은 ghost, 예시는 secondary로 시작) */
+    buttonVariant: {
+      type: 'select',
+      options: ['default', 'outline', 'secondary', 'ghost', 'destructive', 'link'],
+      defaultValue: 'secondary',
+    },
+    /* end가 button일 때 InputGroupButton의 size (icon 계열은 아이콘만 표시) */
+    buttonSize: { type: 'select', options: ['xs', 'sm', 'icon-xs', 'icon-sm'], defaultValue: 'xs' },
     placeholder: { type: 'text', defaultValue: 'Search...' },
     disabled: { type: 'boolean', defaultValue: false },
     /* 폼 검증 실패 등 오류 상태 표시 */
     'aria-invalid': { type: 'boolean', defaultValue: false },
   },
 
-  render: ({ control, start, end, placeholder, disabled, 'aria-invalid': ariaInvalid }) => {
+  render: ({ control, start, end, buttonVariant, buttonSize, placeholder, disabled, 'aria-invalid': ariaInvalid }) => {
     const isTextarea = control === 'textarea';
+    const isIconButton = buttonSize.startsWith('icon');
     const Control = isTextarea ? InputGroupTextarea : InputGroupInput;
 
     return (
@@ -41,21 +50,30 @@ export default definePlayground({
         {end !== 'none' && (
           <InputGroupAddon align={isTextarea ? 'block-end' : 'inline-end'}>
             {end === 'text' && <InputGroupText>.com</InputGroupText>}
-            {end === 'button' && (
-              <InputGroupButton variant="secondary" onClick={() => {}}>
-                Search
-              </InputGroupButton>
-            )}
+            {/* icon 계열 size는 아이콘만 표시하고, 텍스트는 접근성을 위한 aria-label로 사용 */}
+            {end === 'button' &&
+              (isIconButton ? (
+                <InputGroupButton variant={buttonVariant} size={buttonSize} aria-label="Search" onClick={() => {}}>
+                  <ArrowRightIcon />
+                </InputGroupButton>
+              ) : (
+                <InputGroupButton variant={buttonVariant} size={buttonSize} onClick={() => {}}>
+                  Search
+                </InputGroupButton>
+              ))}
           </InputGroupAddon>
         )}
       </InputGroup>
     );
   },
 
-  code: ({ control, start, end, placeholder, disabled, 'aria-invalid': ariaInvalid }) => {
+  code: ({ control, start, end, buttonVariant, buttonSize, placeholder, disabled, 'aria-invalid': ariaInvalid }) => {
     const isTextarea = control === 'textarea';
+    const isIconButton = end === 'button' && buttonSize.startsWith('icon');
     const controlName = isTextarea ? 'InputGroupTextarea' : 'InputGroupInput';
-    const icons = start === 'icon' ? ['SearchIcon'] : [];
+    const icons = [...(isIconButton ? ['ArrowRightIcon'] : []), ...(start === 'icon' ? ['SearchIcon'] : [])];
+    /* InputGroupButton의 variant 기본값은 ghost, size 기본값은 xs */
+    const buttonProps = `${buttonVariant === 'ghost' ? '' : ` variant="${buttonVariant}"`}${buttonSize === 'xs' ? '' : ` size="${buttonSize}"`}`;
     const components = [
       'InputGroup',
       ...(start !== 'none' || end !== 'none' ? ['InputGroupAddon'] : []),
@@ -71,7 +89,13 @@ export default definePlayground({
     const endContent = {
       none: [],
       text: ['<InputGroupText>.com</InputGroupText>'],
-      button: ['<InputGroupButton variant="secondary" onClick={() => {}}>Search</InputGroupButton>'],
+      button: isIconButton
+        ? [
+            `<InputGroupButton${buttonProps} aria-label="Search" onClick={() => {}}>`,
+            '  <ArrowRightIcon />',
+            '</InputGroupButton>',
+          ]
+        : [`<InputGroupButton${buttonProps} onClick={() => {}}>Search</InputGroupButton>`],
     }[end];
     const addon = (align: string, content: string[]) =>
       content.length > 0

@@ -1,3 +1,5 @@
+'use client';
+
 import { CircleCheckIcon, InfoIcon, Loader2Icon, OctagonXIcon, TriangleAlertIcon } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { Toaster as Sonner, type ToasterProps } from 'sonner';
@@ -27,7 +29,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       toastOptions={{
         classNames: {
           toast: 'cn-toast',
-          /* sonner는 설명 글자색을 자체 테마(next-themes 기준)로 고정하므로, 프로젝트 테마 색을 따르도록 덮어씀 */
+          /* custom: sonner는 설명 글자색을 자체 테마(next-themes 기준)로 고정하므로, 프로젝트 테마 색을 따르도록 덮어씀 */
           description: 'text-muted-foreground!',
         },
       }}

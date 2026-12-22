@@ -49,7 +49,6 @@ const ComponentContent = ({ item, playground }: { item: RegistryItem; playground
           <div className="grid overflow-hidden rounded-lg border lg:grid-cols-[1fr_16rem]">
             <div className="flex min-h-80 items-center justify-center p-8">{playground.render(values)}</div>
             <div className="border-t p-4 lg:border-t-0 lg:border-l">
-              <p className="mb-4 text-sm font-semibold">Props</p>
               <PlaygroundControls controls={playground.controls} values={values} onChange={handleChangeValue} />
             </div>
           </div>

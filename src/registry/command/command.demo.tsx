@@ -71,10 +71,17 @@ const CommandContent = ({ placeholder, shortcut }: { placeholder: string; shortc
 const CommandDialogPreview = ({
   placeholder,
   shortcut,
-  showCloseButton,
+  loop,
+  shouldFilter,
+  ...dialogProps
 }: {
   placeholder: string;
   shortcut: boolean;
+  loop: boolean;
+  shouldFilter: boolean;
+  title: string;
+  description: string;
+  modal: boolean;
   showCloseButton: boolean;
 }) => {
   const [open, setOpen] = useState(false);
@@ -84,8 +91,8 @@ const CommandDialogPreview = ({
       <Button variant="outline" onClick={() => setOpen(true)}>
         Open Command
       </Button>
-      <CommandDialog open={open} onOpenChange={setOpen} showCloseButton={showCloseButton}>
-        <Command>
+      <CommandDialog open={open} onOpenChange={setOpen} {...dialogProps}>
+        <Command loop={loop} shouldFilter={shouldFilter}>
           <CommandContent placeholder={placeholder} shortcut={shortcut} />
         </Command>
       </CommandDialog>
@@ -103,20 +110,36 @@ export default definePlayground({
     placeholder: { type: 'text', defaultValue: 'Type a command or search...' },
     /* 항목 우측 단축키 표시 (CommandShortcut) */
     shortcut: { type: 'boolean', defaultValue: true },
+    /* 키보드 방향키로 마지막 항목에서 처음 항목으로 순환 이동 (Command의 loop) */
+    loop: { type: 'boolean', defaultValue: false },
+    /* 입력한 검색어로 항목 자동 필터링 (끄면 모든 항목이 그대로 표시됨, 서버 검색 등 직접 필터링할 때 사용) */
+    shouldFilter: { type: 'boolean', defaultValue: true },
+    /* 화면 낭독기용 제목 / 설명 (화면에는 보이지 않음, dialog 모드일 때만 적용) */
+    title: { type: 'text', defaultValue: 'Command Palette' },
+    description: { type: 'text', defaultValue: 'Search for a command to run...' },
+    /* 열려 있는 동안 바깥 요소와 상호작용 차단 (dialog 모드일 때만 적용) */
+    modal: { type: 'boolean', defaultValue: true },
     /* CommandDialog 우측 상단 X 버튼 (dialog 모드일 때만 적용, 기본값 false) */
     showCloseButton: { type: 'boolean', defaultValue: false },
   },
 
-  render: ({ mode, placeholder, shortcut, showCloseButton }) =>
+  render: ({ mode, placeholder, shortcut, loop, shouldFilter, ...dialogProps }) =>
     mode === 'dialog' ? (
-      <CommandDialogPreview placeholder={placeholder} shortcut={shortcut} showCloseButton={showCloseButton} />
+      <CommandDialogPreview
+        placeholder={placeholder}
+        shortcut={shortcut}
+        loop={loop}
+        shouldFilter={shouldFilter}
+        {...dialogProps}
+      />
     ) : (
-      <Command className="max-w-sm rounded-lg border">
+      <Command loop={loop} shouldFilter={shouldFilter} className="max-w-sm rounded-lg border">
         <CommandContent placeholder={placeholder} shortcut={shortcut} />
       </Command>
     ),
 
   code: ({ mode, placeholder, shortcut }, formatProps) => {
+    const commandProps = formatProps(['loop', 'shouldFilter']);
     const isDialog = mode === 'dialog';
     const indent = isDialog ? '        ' : '';
     const icons = GROUPS.flatMap((group) => group.items.map((item) => item.iconName)).sort();
@@ -144,7 +167,7 @@ export default definePlayground({
       '    </CommandGroup>',
     ]);
     const command = [
-      isDialog ? '<Command>' : '<Command className="max-w-sm rounded-lg border">',
+      isDialog ? `<Command${commandProps}>` : `<Command${commandProps} className="max-w-sm rounded-lg border">`,
       `  <CommandInput placeholder="${placeholder}" />`,
       '  <CommandList>',
       '    <CommandEmpty>No results found.</CommandEmpty>',
@@ -172,7 +195,7 @@ export default definePlayground({
             '      <Button variant="outline" onClick={() => setOpen(true)}>',
             '        Open Command',
             '      </Button>',
-            `      <CommandDialog open={open} onOpenChange={setOpen}${formatProps(['showCloseButton'])}>`,
+            `      <CommandDialog open={open} onOpenChange={setOpen}${formatProps(['title', 'description', 'modal', 'showCloseButton'])}>`,
             ...command,
             '      </CommandDialog>',
             '    </>',

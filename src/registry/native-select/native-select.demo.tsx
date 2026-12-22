@@ -25,12 +25,20 @@ export default definePlayground({
     /* 옵션을 그룹으로 묶어 표시 (NativeSelectOptGroup) */
     group: { type: 'boolean', defaultValue: false },
     disabled: { type: 'boolean', defaultValue: false },
+    /* 폼 제출 시 값을 선택했는지 브라우저가 검사 (첫 옵션 value가 빈 문자열이므로 선택 전에는 제출 불가) */
+    required: { type: 'boolean', defaultValue: false },
     /* 폼 검증 실패 등 오류 상태 표시 */
     'aria-invalid': { type: 'boolean', defaultValue: false },
   },
 
-  render: ({ size, group, disabled, 'aria-invalid': ariaInvalid }) => (
-    <NativeSelect key={String(group)} size={size} disabled={disabled} aria-invalid={ariaInvalid || undefined}>
+  render: ({ size, group, disabled, required, 'aria-invalid': ariaInvalid }) => (
+    <NativeSelect
+      key={String(group)}
+      size={size}
+      disabled={disabled}
+      required={required}
+      aria-invalid={ariaInvalid || undefined}
+    >
       <NativeSelectOption value="">{group ? 'Select a food' : 'Select status'}</NativeSelectOption>
       {group
         ? GROUPS.map((item) => (
@@ -65,7 +73,7 @@ export default definePlayground({
     return [
       `import { ${components.join(', ')} } from '@/components/ui/native-select';`,
       '',
-      `<NativeSelect${formatProps(['size', 'disabled'])}${ariaInvalid ? ' aria-invalid' : ''}>`,
+      `<NativeSelect${formatProps(['size', 'disabled', 'required'])}${ariaInvalid ? ' aria-invalid' : ''}>`,
       `  <NativeSelectOption value="">${group ? 'Select a food' : 'Select status'}</NativeSelectOption>`,
       ...options,
       '</NativeSelect>',

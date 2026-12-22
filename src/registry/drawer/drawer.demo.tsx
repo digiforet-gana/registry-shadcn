@@ -19,12 +19,17 @@ export default definePlayground({
   controls: {
     /* 서랍이 나오는 화면 가장자리 (bottom이면 위쪽에 끌기 손잡이 표시) */
     direction: { type: 'select', options: ['bottom', 'top', 'right', 'left'], defaultValue: 'bottom' },
+    /* 처음 렌더링될 때 열린 상태로 시작 */
+    defaultOpen: { type: 'boolean', defaultValue: false },
+    /* true면 바깥 요소와 상호작용 차단, false면 서랍이 열린 상태에서도 바깥 요소 사용 가능 */
+    modal: { type: 'boolean', defaultValue: true },
     title: { type: 'text', defaultValue: 'Move Goal' },
     description: { type: 'text', defaultValue: 'Set your daily activity goal.' },
   },
 
-  render: ({ direction, title, description }) => (
-    <Drawer key={direction} direction={direction}>
+  render: ({ direction, defaultOpen, modal, title, description }) => (
+    /* direction / defaultOpen / modal은 처음 렌더링될 때의 값으로 동작하므로 key로 다시 생성 */
+    <Drawer key={`${direction}-${defaultOpen}-${modal}`} direction={direction} defaultOpen={defaultOpen} modal={modal}>
       <DrawerTrigger asChild>
         <Button variant="outline">Open Drawer</Button>
       </DrawerTrigger>
@@ -84,7 +89,7 @@ export default definePlayground({
       `  DrawerTrigger,`,
       `} from '@/components/ui/drawer';`,
       '',
-      `<Drawer${formatProps(['direction'])}>`,
+      `<Drawer${formatProps(['direction', 'defaultOpen', 'modal'])}>`,
       '  <DrawerTrigger asChild>',
       '    <Button variant="outline">Open Drawer</Button>',
       '  </DrawerTrigger>',

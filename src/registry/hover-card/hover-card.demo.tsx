@@ -8,20 +8,37 @@ export default definePlayground({
   component: 'HoverCard',
   importPath: '@/components/ui/hover-card',
   controls: {
+    /* 처음 렌더링될 때 열린 상태로 시작 */
+    defaultOpen: { type: 'boolean', defaultValue: false },
     /* 카드가 나타나는 방향 / 정렬 */
     side: { type: 'select', options: ['top', 'right', 'bottom', 'left'], defaultValue: 'bottom' },
     align: { type: 'select', options: ['start', 'center', 'end'], defaultValue: 'center' },
+    /* 트리거와 카드 사이 간격 / align 방향 이동 거리 (px) */
+    sideOffset: { type: 'select', options: ['0', '4', '8', '16'], defaultValue: '4' },
+    alignOffset: { type: 'select', options: ['0', '4', '8', '16'], defaultValue: '0' },
     /* 마우스를 올린 뒤 열리기까지 / 벗어난 뒤 닫히기까지 대기 시간 (ms) */
     openDelay: { type: 'select', options: ['0', '300', '700'], defaultValue: '700' },
     closeDelay: { type: 'select', options: ['0', '300', '700'], defaultValue: '300' },
   },
 
-  render: ({ side, align, openDelay, closeDelay }) => (
-    <HoverCard openDelay={Number(openDelay)} closeDelay={Number(closeDelay)}>
+  render: ({ defaultOpen, side, align, sideOffset, alignOffset, openDelay, closeDelay }) => (
+    /* defaultOpen은 처음 렌더링될 때만 적용되므로 key로 다시 생성 */
+    <HoverCard
+      key={String(defaultOpen)}
+      defaultOpen={defaultOpen}
+      openDelay={Number(openDelay)}
+      closeDelay={Number(closeDelay)}
+    >
       <HoverCardTrigger asChild>
         <Button variant="link">@nextjs</Button>
       </HoverCardTrigger>
-      <HoverCardContent side={side} align={align} className="w-80">
+      <HoverCardContent
+        side={side}
+        align={align}
+        sideOffset={Number(sideOffset)}
+        alignOffset={Number(alignOffset)}
+        className="w-80"
+      >
         <div className="flex justify-between gap-4">
           <Avatar>
             <AvatarImage src="https://github.com/vercel.png" />
@@ -37,20 +54,22 @@ export default definePlayground({
     </HoverCard>
   ),
 
-  code: ({ openDelay, closeDelay }, formatProps) => {
+  code: ({ openDelay, closeDelay, sideOffset, alignOffset }, formatProps) => {
     /* openDelay / closeDelay는 숫자 prop이므로 직접 출력 (기본값 700 / 300) */
     const delayAttrs = `${openDelay === '700' ? '' : ` openDelay={${openDelay}}`}${closeDelay === '300' ? '' : ` closeDelay={${closeDelay}}`}`;
+    /* sideOffset / alignOffset도 숫자 prop이므로 직접 출력 (기본값 4 / 0) */
+    const offsetAttrs = `${sideOffset === '4' ? '' : ` sideOffset={${sideOffset}}`}${alignOffset === '0' ? '' : ` alignOffset={${alignOffset}}`}`;
 
     return [
       `import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';`,
       `import { Button } from '@/components/ui/button';`,
       `import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';`,
       '',
-      `<HoverCard${delayAttrs}>`,
+      `<HoverCard${formatProps(['defaultOpen'])}${delayAttrs}>`,
       '  <HoverCardTrigger asChild>',
       '    <Button variant="link">@nextjs</Button>',
       '  </HoverCardTrigger>',
-      `  <HoverCardContent${formatProps(['side', 'align'])} className="w-80">`,
+      `  <HoverCardContent${formatProps(['side', 'align'])}${offsetAttrs} className="w-80">`,
       '    <div className="flex justify-between gap-4">',
       '      <Avatar>',
       '        <AvatarImage src="https://github.com/vercel.png" />',

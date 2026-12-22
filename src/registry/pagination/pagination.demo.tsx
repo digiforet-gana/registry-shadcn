@@ -42,9 +42,15 @@ export default definePlayground({
     /* 이전 / 다음 버튼 문구 (좁은 화면에서는 숨겨지고 화살표만 표시) */
     previousText: { type: 'text', defaultValue: 'Previous' },
     nextText: { type: 'text', defaultValue: 'Next' },
+    /* 페이지 번호 링크(PaginationLink)의 버튼 크기 (기본값 icon, 이전 / 다음 버튼은 항상 default) */
+    size: {
+      type: 'select',
+      options: ['default', 'xs', 'sm', 'lg', 'icon', 'icon-xs', 'icon-sm', 'icon-lg'],
+      defaultValue: 'icon',
+    },
   },
 
-  render: ({ totalPages, ellipsis, previousText, nextText }) => (
+  render: ({ totalPages, ellipsis, previousText, nextText, size }) => (
     <Pagination>
       <PaginationContent>
         <PaginationItem>
@@ -58,7 +64,7 @@ export default definePlayground({
           ) : (
             <PaginationItem key={page}>
               {/* isActive: 현재 페이지 표시 */}
-              <PaginationLink href="#" isActive={page === CURRENT_PAGE} onClick={preventNavigation}>
+              <PaginationLink href="#" isActive={page === CURRENT_PAGE} size={size} onClick={preventNavigation}>
                 {page}
               </PaginationLink>
             </PaginationItem>
@@ -71,7 +77,8 @@ export default definePlayground({
     </Pagination>
   ),
 
-  code: ({ totalPages, ellipsis, previousText, nextText }) => {
+  code: ({ totalPages, ellipsis, previousText, nextText }, formatProps) => {
+    const sizeAttr = formatProps(['size']);
     const previousAttr = previousText === 'Previous' ? '' : ` text="${previousText}"`;
     const nextAttr = nextText === 'Next' ? '' : ` text="${nextText}"`;
     const pages = getPages(CURRENT_PAGE, Number(totalPages), ellipsis);
@@ -83,7 +90,7 @@ export default definePlayground({
       const activeAttr = page === CURRENT_PAGE ? ' isActive' : '';
       return [
         '      <PaginationItem>',
-        `        <PaginationLink href="#"${activeAttr} onClick={preventNavigation}>`,
+        `        <PaginationLink href="#"${activeAttr}${sizeAttr} onClick={preventNavigation}>`,
         `          ${page}`,
         '        </PaginationLink>',
         '      </PaginationItem>',

@@ -33,8 +33,12 @@ export default definePlayground({
   controls: {
     /* 차트 종류 (recharts의 BarChart / LineChart / AreaChart) */
     type: { type: 'select', options: ['bar', 'line', 'area'], defaultValue: 'bar' },
+    /* 선 / 영역의 곡선 형태 (Line / Area의 type, line / area 차트일 때만 적용) */
+    curve: { type: 'select', options: ['natural', 'linear', 'monotone', 'step'], defaultValue: 'natural' },
     /* 마우스를 올리면 값 표시 (ChartTooltip) */
     tooltip: { type: 'boolean', defaultValue: true },
+    /* 마우스를 올린 위치에 표시되는 배경 / 세로선 강조 (ChartTooltip의 cursor) */
+    cursor: { type: 'boolean', defaultValue: true },
     /* 툴팁 항목 앞 색상 표시 모양 (ChartTooltipContent의 indicator) */
     indicator: { type: 'select', options: ['dot', 'line', 'dashed'], defaultValue: 'dot' },
     /* 툴팁 상단 라벨(월) 숨김 (ChartTooltipContent의 hideLabel) */
@@ -49,7 +53,7 @@ export default definePlayground({
     grid: { type: 'boolean', defaultValue: true },
   },
 
-  render: ({ type, tooltip, indicator, hideLabel, hideIndicator, legend, legendAlign, grid }) => {
+  render: ({ type, curve, tooltip, cursor, indicator, hideLabel, hideIndicator, legend, legendAlign, grid }) => {
     /* 차트 종류와 상관없이 공통으로 들어가는 축 / 격자 / 툴팁 / 범례 */
     const common = (
       <>
@@ -63,6 +67,7 @@ export default definePlayground({
         />
         {tooltip && (
           <ChartTooltip
+            cursor={cursor}
             content={<ChartTooltipContent indicator={indicator} hideLabel={hideLabel} hideIndicator={hideIndicator} />}
           />
         )}
@@ -76,7 +81,7 @@ export default definePlayground({
           <LineChart accessibilityLayer data={DATA}>
             {common}
             {KEYS.map((key) => (
-              <Line key={key} dataKey={key} type="natural" stroke={`var(--color-${key})`} strokeWidth={2} dot={false} />
+              <Line key={key} dataKey={key} type={curve} stroke={`var(--color-${key})`} strokeWidth={2} dot={false} />
             ))}
           </LineChart>
         ) : type === 'area' ? (
@@ -86,7 +91,7 @@ export default definePlayground({
               <Area
                 key={key}
                 dataKey={key}
-                type="natural"
+                type={curve}
                 fill={`var(--color-${key})`}
                 fillOpacity={0.4}
                 stroke={`var(--color-${key})`}
@@ -106,15 +111,15 @@ export default definePlayground({
     );
   },
 
-  code: ({ type, tooltip, legend, legendAlign, grid }, formatProps) => {
+  code: ({ type, curve, tooltip, cursor, legend, legendAlign, grid }, formatProps) => {
     const chartName = { bar: 'BarChart', line: 'LineChart', area: 'AreaChart' }[type];
     const seriesName = { bar: 'Bar', line: 'Line', area: 'Area' }[type];
     const series = KEYS.map(
       (key) =>
         ({
           bar: `    <Bar dataKey="${key}" fill="var(--color-${key})" radius={4} />`,
-          line: `    <Line dataKey="${key}" type="natural" stroke="var(--color-${key})" strokeWidth={2} dot={false} />`,
-          area: `    <Area dataKey="${key}" type="natural" fill="var(--color-${key})" fillOpacity={0.4} stroke="var(--color-${key})" stackId="a" />`,
+          line: `    <Line dataKey="${key}" type="${curve}" stroke="var(--color-${key})" strokeWidth={2} dot={false} />`,
+          area: `    <Area dataKey="${key}" type="${curve}" fill="var(--color-${key})" fillOpacity={0.4} stroke="var(--color-${key})" stackId="a" />`,
         })[type],
     );
     const rechartsImports = [seriesName, chartName, ...(grid ? ['CartesianGrid'] : []), 'XAxis'];
@@ -150,7 +155,7 @@ export default definePlayground({
       '    />',
       ...(tooltip
         ? [
-            `    <ChartTooltip content={<ChartTooltipContent${formatProps(['indicator', 'hideLabel', 'hideIndicator'])} />} />`,
+            `    <ChartTooltip${cursor ? '' : ' cursor={false}'} content={<ChartTooltipContent${formatProps(['indicator', 'hideLabel', 'hideIndicator'])} />} />`,
           ]
         : []),
       ...(legend

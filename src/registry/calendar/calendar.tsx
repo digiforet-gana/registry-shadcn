@@ -1,3 +1,5 @@
+'use client';
+
 import * as React from 'react';
 /* custom: DropdownProps (연 / 월 선택 상자 교체용) */
 import { type DayButton, DayPicker, type DropdownProps, type Locale, getDefaultClassNames } from 'react-day-picker';

@@ -13,16 +13,23 @@ export default definePlayground({
     align: { type: 'select', options: ['start', 'center', 'end'], defaultValue: 'center' },
     /* 트리거와 팝오버 사이 간격 (px, 기본값 4) */
     sideOffset: { type: 'select', options: ['0', '4', '8', '16'], defaultValue: '4' },
+    /* align 방향으로 이동할 거리 (px, 기본값 0, align이 center이면 효과 없음) */
+    alignOffset: { type: 'select', options: ['-8', '-4', '0', '4', '8'], defaultValue: '0' },
+    /* true: 열려 있는 동안 바깥 요소와 상호작용 차단 (스크롤 잠금, 포커스 가둠) */
+    modal: { type: 'boolean', defaultValue: false },
+    /* 처음부터 열린 상태로 표시 */
+    defaultOpen: { type: 'boolean', defaultValue: false },
     title: { type: 'text', defaultValue: 'Popover Title' },
     description: { type: 'text', defaultValue: 'Popover Description' },
   },
 
-  render: ({ side, align, sideOffset, title, description }) => (
-    <Popover>
+  /* defaultOpen은 처음 한 번만 적용되므로 값이 바뀌면 다시 마운트 */
+  render: ({ side, align, sideOffset, alignOffset, modal, defaultOpen, title, description }) => (
+    <Popover key={String(defaultOpen)} modal={modal} defaultOpen={defaultOpen}>
       <PopoverTrigger asChild>
         <Button variant="outline">Open Popover</Button>
       </PopoverTrigger>
-      <PopoverContent side={side} align={align} sideOffset={Number(sideOffset)}>
+      <PopoverContent side={side} align={align} sideOffset={Number(sideOffset)} alignOffset={Number(alignOffset)}>
         <PopoverHeader>
           <PopoverTitle>{title}</PopoverTitle>
           <PopoverDescription>{description}</PopoverDescription>
@@ -31,9 +38,10 @@ export default definePlayground({
     </Popover>
   ),
 
-  code: ({ sideOffset, title, description }, formatProps) => {
-    /* sideOffset은 숫자이므로 중괄호로 표시 (기본값이면 생략) */
+  code: ({ sideOffset, alignOffset, title, description }, formatProps) => {
+    /* sideOffset / alignOffset은 숫자이므로 중괄호로 표시 (기본값이면 생략) */
     const sideOffsetAttr = sideOffset === '4' ? '' : ` sideOffset={${sideOffset}}`;
+    const alignOffsetAttr = alignOffset === '0' ? '' : ` alignOffset={${alignOffset}}`;
 
     return [
       `import { Button } from '@/components/ui/button';`,
@@ -46,11 +54,11 @@ export default definePlayground({
       `  PopoverTrigger,`,
       `} from '@/components/ui/popover';`,
       '',
-      '<Popover>',
+      `<Popover${formatProps(['modal', 'defaultOpen'])}>`,
       '  <PopoverTrigger asChild>',
       '    <Button variant="outline">Open Popover</Button>',
       '  </PopoverTrigger>',
-      `  <PopoverContent${formatProps(['side', 'align'])}${sideOffsetAttr}>`,
+      `  <PopoverContent${formatProps(['side', 'align'])}${sideOffsetAttr}${alignOffsetAttr}>`,
       '    <PopoverHeader>',
       `      <PopoverTitle>${title}</PopoverTitle>`,
       `      <PopoverDescription>${description}</PopoverDescription>`,

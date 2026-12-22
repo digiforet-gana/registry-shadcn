@@ -15,6 +15,10 @@ export default definePlayground({
   component: 'Dialog',
   importPath: '@/components/ui/dialog',
   controls: {
+    /* 처음 렌더링될 때 열린 상태로 시작 */
+    defaultOpen: { type: 'boolean', defaultValue: false },
+    /* true면 바깥 요소와 상호작용 차단 + 오버레이 표시, false면 오버레이 없이 바깥 요소 사용 가능 */
+    modal: { type: 'boolean', defaultValue: true },
     title: { type: 'text', defaultValue: 'Dialog Title' },
     description: { type: 'text', defaultValue: 'Dialog Description' },
     /* DialogContent 우측 상단 X 버튼 */
@@ -23,8 +27,9 @@ export default definePlayground({
     showFooterCloseButton: { type: 'boolean', defaultValue: true },
   },
 
-  render: ({ title, description, showCloseButton, showFooterCloseButton }) => (
-    <Dialog>
+  render: ({ defaultOpen, modal, title, description, showCloseButton, showFooterCloseButton }) => (
+    /* defaultOpen은 처음 렌더링될 때만 적용되므로 key로 다시 생성 */
+    <Dialog key={String(defaultOpen)} defaultOpen={defaultOpen} modal={modal}>
       <DialogTrigger asChild>
         <Button variant="outline">Open Dialog</Button>
       </DialogTrigger>
@@ -40,7 +45,7 @@ export default definePlayground({
     </Dialog>
   ),
 
-  code: ({ title, description, showCloseButton, showFooterCloseButton }) =>
+  code: ({ title, description, showCloseButton, showFooterCloseButton }, formatProps) =>
     [
       `import { Button } from '@/components/ui/button';`,
       `import {`,
@@ -53,7 +58,7 @@ export default definePlayground({
       `  DialogTrigger,`,
       `} from '@/components/ui/dialog';`,
       '',
-      '<Dialog>',
+      `<Dialog${formatProps(['defaultOpen', 'modal'])}>`,
       '  <DialogTrigger asChild>',
       '    <Button variant="outline">Open Dialog</Button>',
       '  </DialogTrigger>',

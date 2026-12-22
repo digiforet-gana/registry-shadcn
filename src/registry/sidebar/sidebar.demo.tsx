@@ -46,9 +46,11 @@ export default definePlayground({
     menuVariant: { type: 'select', options: ['default', 'outline'], defaultValue: 'default' },
     /* 메뉴 버튼(SidebarMenuButton) 크기 */
     menuSize: { type: 'select', options: ['default', 'sm', 'lg'], defaultValue: 'default' },
+    /* 하위메뉴 버튼(SidebarMenuSubButton) 크기 (sm: 글자 크기 작게) */
+    subMenuSize: { type: 'select', options: ['md', 'sm'], defaultValue: 'md' },
   },
 
-  render: ({ side, variant, collapsible, defaultOpen, menuVariant, menuSize }) => (
+  render: ({ side, variant, collapsible, defaultOpen, menuVariant, menuSize, subMenuSize }) => (
     /*
      * Sidebar는 화면 기준(position: fixed, 높이 100svh)으로 배치되므로,
      * 데모에서는 transform으로 기준을 이 박스로 바꾸고 높이를 박스에 맞춤
@@ -90,6 +92,7 @@ export default definePlayground({
                                   <SidebarMenuSubItem key={subItem}>
                                     <SidebarMenuSubButton
                                       href="#"
+                                      size={subMenuSize}
                                       isActive={subIndex === 0}
                                       onClick={(event) => event.preventDefault()}
                                     >
@@ -139,7 +142,7 @@ export default definePlayground({
     </div>
   ),
 
-  code: ({ menuVariant, menuSize }, formatProps) => {
+  code: ({ menuVariant, menuSize, subMenuSize }, formatProps) => {
     /* SidebarMenuButton의 variant, size는 컨트롤 이름이 다르므로 직접 표시 (기본값이면 생략) */
     const menuProps = [
       menuVariant === 'default' ? '' : ` variant="${menuVariant}"`,
@@ -216,6 +219,8 @@ export default definePlayground({
       '                                <SidebarMenuSubItem key={subItem}>',
       '                                  <SidebarMenuSubButton',
       '                                    href="#"',
+      /* SidebarMenuSubButton의 size도 컨트롤 이름이 다르므로 직접 표시 (기본값 md면 생략) */
+      ...(subMenuSize === 'md' ? [] : [`                                    size="${subMenuSize}"`]),
       '                                    isActive={subIndex === 0}',
       '                                    onClick={(event) => event.preventDefault()}',
       '                                  >',

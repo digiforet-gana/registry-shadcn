@@ -10,6 +10,8 @@ export default definePlayground({
     /* 처음부터 체크된 상태로 시작 (체크 + disabled / aria-invalid 조합 확인용) */
     defaultChecked: { type: 'boolean', defaultValue: false },
     disabled: { type: 'boolean', defaultValue: false },
+    /* 폼 제출 시 체크 필수 (체크하지 않으면 브라우저 기본 검증에 걸림) */
+    required: { type: 'boolean', defaultValue: false },
     /* 폼 검증 실패 등 오류 상태 표시 */
     'aria-invalid': { type: 'boolean', defaultValue: false },
     label: { type: 'text', defaultValue: 'Accept terms and conditions' },
@@ -23,7 +25,7 @@ export default definePlayground({
   ),
 
   code: ({ label }, formatProps) => {
-    const props = formatProps(['defaultChecked', 'disabled', 'aria-invalid']);
+    const props = formatProps(['defaultChecked', 'disabled', 'required', 'aria-invalid']);
 
     return [
       `import { Checkbox } from '@/components/ui/checkbox';`,

@@ -7,17 +7,22 @@ export default definePlayground({
   importPath: '@/components/ui/separator',
   controls: {
     orientation: { type: 'select', options: ['horizontal', 'vertical'], defaultValue: 'horizontal' },
+    /*
+     * 장식용 구분선 여부 (true: 화면 낭독기가 무시, false: role="separator"로 읽힘)
+     * shadcn Separator는 기본값이 true
+     */
+    decorative: { type: 'boolean', defaultValue: true },
   },
 
   /* 구분선만으로는 확인이 어려우므로 방향에 맞게 앞뒤 콘텐츠와 함께 표시 */
-  render: ({ orientation }) => {
+  render: ({ orientation, decorative }) => {
     if (orientation === 'vertical') {
       return (
         <div className="flex h-5 items-center gap-4 text-sm">
           <span>Blog</span>
-          <Separator orientation="vertical" />
+          <Separator orientation="vertical" decorative={decorative} />
           <span>Docs</span>
-          <Separator orientation="vertical" />
+          <Separator orientation="vertical" decorative={decorative} />
           <span>Source</span>
         </div>
       );
@@ -26,14 +31,15 @@ export default definePlayground({
     return (
       <div className="flex w-full max-w-sm flex-col gap-4 text-sm">
         <span>Content Above</span>
-        <Separator />
+        <Separator decorative={decorative} />
         <span>Content Below</span>
       </div>
     );
   },
 
-  code: ({ orientation }) => {
+  code: ({ orientation }, formatProps) => {
     const importCode = `import { Separator } from '@/components/ui/separator';`;
+    const separator = `<Separator${formatProps(['orientation', 'decorative'])} />`;
 
     if (orientation === 'vertical') {
       return [
@@ -41,9 +47,9 @@ export default definePlayground({
         '',
         '<div className="flex h-5 items-center gap-4 text-sm">',
         '  <span>Blog</span>',
-        '  <Separator orientation="vertical" />',
+        `  ${separator}`,
         '  <span>Docs</span>',
-        '  <Separator orientation="vertical" />',
+        `  ${separator}`,
         '  <span>Source</span>',
         '</div>',
       ].join('\n');
@@ -54,7 +60,7 @@ export default definePlayground({
       '',
       '<div className="flex w-full max-w-sm flex-col gap-4 text-sm">',
       '  <span>Content Above</span>',
-      '  <Separator />',
+      `  ${separator}`,
       '  <span>Content Below</span>',
       '</div>',
     ].join('\n');
