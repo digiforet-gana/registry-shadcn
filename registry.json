@@ -483,6 +483,14 @@
       "description": "상단 헤더, 본문, 하단 푸터로 구성된 페이지 레이아웃 구조입니다. 본문이 짧아도 푸터가 화면 하단에 위치합니다.",
       "dependencies": ["cn"],
       "files": [{ "path": "src/registry/header-footer-layout/header-footer-layout.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "header-bottom-bar-layout",
+      "type": "registry:block",
+      "title": "Header + Bottom Bar",
+      "description": "상단 헤더, 본문, 하단 고정 바로 구성된 모바일 앱형 레이아웃 구조입니다. 본문 끝이 하단 바에 가려지지 않고, 아이폰 하단 안전 영역 여백이 적용됩니다.",
+      "dependencies": ["cn"],
+      "files": [{ "path": "src/registry/header-bottom-bar-layout/header-bottom-bar-layout.tsx", "type": "registry:ui" }]
     }
   ]
 }

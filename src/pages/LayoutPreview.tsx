@@ -1,8 +1,8 @@
-import { use } from 'react';
+import { use, useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 import { useSyncThemeFromStorage } from '@/hooks/useTheme';
 import { loadPlayground } from '@/lib/demos';
-import { fromSearchParams } from '@/lib/playground';
+import { PREVIEW_MESSAGE, type PreviewValuesMessage, fromSearchParams, isPreviewMessage } from '@/lib/playground';
 import { getLayoutItem } from '@/lib/registry';
 import NotFoundPage from './NotFound';
 
@@ -25,10 +25,27 @@ const LayoutPreview = ({ name }: { name: string }) => {
   /* 데모 청크를 불러오는 동안 상위 Suspense로 대기 */
   const playground = use(loadPlayground(name));
 
+  /* 초기값은 쿼리 문자열 사용 (새 창에서 열기 등) */
+  const [values, setValues] = useState(() => (playground ? fromSearchParams(playground.controls, searchParams) : {}));
+
+  /* 상세 페이지에서 변경한 Props 값을 메시지로 받아서 새로고침 없이 반영 */
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || event.source !== window.parent) return;
+      if (isPreviewMessage(event.data, PREVIEW_MESSAGE.values)) setValues((event.data as PreviewValuesMessage).values);
+    };
+
+    window.addEventListener('message', onMessage);
+
+    /* iframe으로 열린 경우, 메시지를 받을 준비가 되었음을 알리고 현재 값 요청 */
+    if (window.parent !== window) window.parent.postMessage({ type: PREVIEW_MESSAGE.ready }, window.location.origin);
+
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
+
   if (!playground) return <NotFoundPage />;
 
-  /* 상세 페이지에서 변경한 Props 값은 쿼리 문자열로 전달됨 */
-  return playground.render(fromSearchParams(playground.controls, searchParams));
+  return playground.render(values);
 };
 
 export default LayoutPreviewPage;

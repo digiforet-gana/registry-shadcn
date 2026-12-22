@@ -44,7 +44,24 @@ export const getDefaultValues = (controls: PlaygroundControls): PlaygroundValues
   return Object.fromEntries(Object.entries(controls).map(([key, control]) => [key, control.defaultValue]));
 };
 
-/* 레이아웃 미리보기(iframe)에 Props 값을 전달하기 위해, 기본값과 다른 값만 쿼리 문자열로 변환 */
+/*
+ * 레이아웃 상세 페이지 ↔ 미리보기(iframe) 메시지
+ * iframe 주소를 바꾸면 새로고침되어 깜빡이므로, Props 값은 postMessage로 전달
+ * - ready : 미리보기가 메시지를 받을 준비가 되면 상세 페이지에 현재 값 요청
+ * - values : 상세 페이지가 미리보기에 Props 값 전달
+ */
+export const PREVIEW_MESSAGE = {
+  ready: 'playground-preview:ready',
+  values: 'playground-preview:values',
+} as const;
+
+export type PreviewValuesMessage = { type: typeof PREVIEW_MESSAGE.values; values: PlaygroundValues };
+
+export const isPreviewMessage = (data: unknown, type: (typeof PREVIEW_MESSAGE)[keyof typeof PREVIEW_MESSAGE]) => {
+  return typeof data === 'object' && data !== null && 'type' in data && data.type === type;
+};
+
+/* 새 창에서 미리보기를 열 때 Props 값을 전달하기 위해, 기본값과 다른 값만 쿼리 문자열로 변환 */
 export const toSearchParams = (controls: PlaygroundControls, values: PlaygroundValues) => {
   const params = new URLSearchParams();
 

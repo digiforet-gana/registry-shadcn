@@ -1,11 +1,19 @@
-import { use, useState } from 'react';
+import { use, useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router';
 import { ExternalLinkIcon, MonitorIcon, SmartphoneIcon, TabletIcon } from 'lucide-react';
 import { PlaygroundControls } from '@/components/playground/PlaygroundControls';
 import { InstallationCode } from '@/components/registry/InstallationCode';
 import { Button } from '@/components/ui/button';
 import { loadPlayground } from '@/lib/demos';
-import { type Playground, getDefaultValues, getUsageCode, toSearchParams } from '@/lib/playground';
+import {
+  PREVIEW_MESSAGE,
+  type Playground,
+  type PreviewValuesMessage,
+  getDefaultValues,
+  getUsageCode,
+  isPreviewMessage,
+  toSearchParams,
+} from '@/lib/playground';
 import { type RegistryItem, getLayoutItem } from '@/lib/registry';
 import { cn } from '@/lib/utils';
 import NotFoundPage from './NotFound';
@@ -46,8 +54,33 @@ const LayoutContent = ({ item, playground }: { item: RegistryItem; playground?: 
   };
 
   /* 사이트 레이아웃 없이 데모만 표시하는 경로를 iframe으로 불러와서, 레이아웃이 화면 전체를 기준으로 동작하도록 처리 */
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const previewPath = `${import.meta.env.BASE_URL}preview/${item.name}`;
+
+  /* 새 창에서 열기는 현재 Props 값을 쿼리 문자열로 전달 */
   const query = playground ? toSearchParams(playground.controls, values).toString() : '';
-  const previewUrl = `${import.meta.env.BASE_URL}preview/${item.name}${query ? `?${query}` : ''}`;
+  const newWindowUrl = query ? `${previewPath}?${query}` : previewPath;
+
+  /* iframe 주소는 고정하고 Props 값은 메시지로 전달 (주소를 바꾸면 새로고침되어 깜빡임) */
+  useEffect(() => {
+    const iframeWindow = iframeRef.current?.contentWindow;
+    if (!iframeWindow) return;
+
+    const postValues = () => {
+      const message: PreviewValuesMessage = { type: PREVIEW_MESSAGE.values, values };
+      iframeWindow.postMessage(message, window.location.origin);
+    };
+
+    /* 값이 바뀐 경우 바로 전달하고, 미리보기가 아직 준비 중이면 준비 완료 메시지를 받은 후 전달 */
+    postValues();
+
+    const onMessage = (event: MessageEvent) => {
+      if (event.source === iframeWindow && isPreviewMessage(event.data, PREVIEW_MESSAGE.ready)) postValues();
+    };
+
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [values]);
   const previewWidth = VIEWPORTS.find((v) => v.name === viewport)?.width;
   const hasControls = playground && Object.keys(playground.controls).length > 0;
 
@@ -77,7 +110,7 @@ const LayoutContent = ({ item, playground }: { item: RegistryItem; playground?: 
                 </Button>
               ))}
               <Button variant="ghost" size="icon" aria-label="새 창에서 열기" asChild>
-                <a href={previewUrl} target="_blank" rel="noreferrer">
+                <a href={newWindowUrl} target="_blank" rel="noreferrer">
                   <ExternalLinkIcon />
                 </a>
               </Button>
@@ -90,7 +123,8 @@ const LayoutContent = ({ item, playground }: { item: RegistryItem; playground?: 
           <div className={cn('grid overflow-hidden rounded-lg border', hasControls && 'lg:grid-cols-[1fr_16rem]')}>
             <div className="min-w-0 overflow-x-auto bg-muted/40">
               <iframe
-                src={previewUrl}
+                ref={iframeRef}
+                src={previewPath}
                 title={`${item.title ?? item.name} 미리보기`}
                 className="mx-auto block h-[70svh] min-h-120 w-full bg-background transition-[max-width]"
                 style={{ maxWidth: previewWidth }}
