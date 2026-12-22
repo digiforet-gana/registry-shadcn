@@ -1,10 +1,13 @@
 import { Suspense, lazy } from 'react';
 import { Route, Routes } from 'react-router';
 import { PageLayout } from './components/layout/PageLayout';
+import { PreviewLayout } from './components/layout/PreviewLayout';
 import { useReloadOnNewVersion } from './hooks/feature/useReloadOnNewVersion';
 
 const HomePage = lazy(() => import('./pages/Home'));
 const ComponentPage = lazy(() => import('./pages/Component'));
+const LayoutPage = lazy(() => import('./pages/Layout'));
+const LayoutPreviewPage = lazy(() => import('./pages/LayoutPreview'));
 const NotFoundPage = lazy(() => import('./pages/NotFound'));
 
 const Router = () => {
@@ -17,9 +20,15 @@ const Router = () => {
         <Route element={<PageLayout />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/components/:name" element={<ComponentPage />} />
+          <Route path="/layouts/:name" element={<LayoutPage />} />
 
           {/* 등록되지 않은 경로 접속 시 NotFound 페이지로 이동 */}
           <Route path="*" element={<NotFoundPage />} />
+        </Route>
+
+        {/* 레이아웃 상세 페이지의 iframe에서 불러오는 미리보기 (사이트 레이아웃 미적용) */}
+        <Route element={<PreviewLayout />}>
+          <Route path="/preview/:name" element={<LayoutPreviewPage />} />
         </Route>
       </Routes>
     </Suspense>

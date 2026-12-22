@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 
 type Theme = 'light' | 'dark';
 
@@ -31,4 +31,17 @@ export const useTheme = () => {
   };
 
   return { theme, toggleTheme };
+};
+
+/* 다른 창(레이아웃 미리보기 iframe의 부모 페이지 등)에서 테마를 바꾸면 현재 창에도 반영 */
+export const useSyncThemeFromStorage = () => {
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== STORAGE_KEY || !event.newValue) return;
+      document.documentElement.classList.toggle('dark', event.newValue === 'dark');
+    };
+
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 };

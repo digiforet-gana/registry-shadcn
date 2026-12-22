@@ -348,6 +348,43 @@ git diff src/registry/button/button.tsx
 
 <br />
 
+<!-- 레이아웃 추가 -->
+<details>
+
+<summary><strong>레이아웃 추가 (Header + Footer 예시)</strong></summary>
+<br />
+
+레이아웃은 `registry:block` 타입으로 등록합니다. `registry:block`으로 등록한 항목은 사이트에서 Layouts 그룹에 표시되고, 상세 페이지에서는 사이트 레이아웃이 없는 미리보기 화면(`/preview/<name>`)을 iframe으로 불러옵니다.
+
+```
+src/registry/header-footer-layout/
+├── header-footer-layout.tsx        # 레이아웃 구조
+└── header-footer-layout.demo.tsx   # 플레이그라운드 (배포되지 않음)
+```
+
+```diff
+--- registry.json
+
++   {
++     "name": "header-footer-layout",
++     "type": "registry:block",
++     "title": "Header + Footer",
++     "description": "상단 헤더, 본문, 하단 푸터로 구성된 페이지 레이아웃 구조입니다.",
++     "dependencies": ["cn"],
++     "files": [{ "path": "src/registry/header-footer-layout/header-footer-layout.tsx", "type": "registry:ui" }]
++   }
+```
+
+- 레이아웃은 영역 배치(고정, 스크롤, 남은 공간 채우기 등)만 담당하고, 높이·테두리·배경·여백 등 내부 구성은 사용하는 쪽에서 `className`과 `children`으로 작성하도록 구조만 제공
+
+- 영역마다 컴포넌트를 나눠 export하고(`LayoutHeader`, `LayoutMain`, `LayoutFooter` 등), 각 컴포넌트는 해당 HTML 요소의 속성을 그대로 전달
+
+- `files`의 `type` : `registry:ui`로 작성해서 컴포넌트와 같이 설치할 프로젝트의 `components/ui` 폴더에 설치 (항목의 `type`은 Layouts 그룹 구분을 위해 `registry:block` 유지)
+
+</details>
+
+<br />
+
 ---
 
 ### 다른 프로젝트에서 컴포넌트 사용하기

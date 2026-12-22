@@ -475,6 +475,14 @@
       "description": "요소에 마우스를 올리거나 포커스하면 관련 정보를 팝업으로 표시합니다.",
       "dependencies": ["cn", "radix-ui"],
       "files": [{ "path": "src/registry/tooltip/tooltip.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "header-footer-layout",
+      "type": "registry:block",
+      "title": "Header + Footer",
+      "description": "상단 헤더, 본문, 하단 푸터로 구성된 페이지 레이아웃 구조입니다. 본문이 짧아도 푸터가 화면 하단에 위치합니다.",
+      "dependencies": ["cn"],
+      "files": [{ "path": "src/registry/header-footer-layout/header-footer-layout.tsx", "type": "registry:ui" }]
     }
   ]
 }

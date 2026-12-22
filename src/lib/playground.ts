@@ -44,6 +44,31 @@ export const getDefaultValues = (controls: PlaygroundControls): PlaygroundValues
   return Object.fromEntries(Object.entries(controls).map(([key, control]) => [key, control.defaultValue]));
 };
 
+/* 레이아웃 미리보기(iframe)에 Props 값을 전달하기 위해, 기본값과 다른 값만 쿼리 문자열로 변환 */
+export const toSearchParams = (controls: PlaygroundControls, values: PlaygroundValues) => {
+  const params = new URLSearchParams();
+
+  for (const [key, control] of Object.entries(controls)) {
+    if (values[key] !== control.defaultValue) params.set(key, String(values[key]));
+  }
+
+  return params;
+};
+
+/* 쿼리 문자열에 없는 값은 기본값 사용 (select 옵션에 없는 값도 기본값으로 처리) */
+export const fromSearchParams = (controls: PlaygroundControls, params: URLSearchParams): PlaygroundValues => {
+  return Object.fromEntries(
+    Object.entries(controls).map(([key, control]) => {
+      const value = params.get(key);
+
+      if (value === null) return [key, control.defaultValue];
+      if (control.type === 'boolean') return [key, value === 'true'];
+      if (control.type === 'select' && !control.options.includes(value)) return [key, control.defaultValue];
+      return [key, value];
+    }),
+  );
+};
+
 const createFormatProps = (controls: PlaygroundControls, values: PlaygroundValues): FormatProps => {
   return (keys) =>
     keys
