@@ -509,6 +509,14 @@
       "dependencies": ["cn"],
       "registryDependencies": ["https://digiforet-gana.github.io/registry-shadcn/r/sidebar.json"],
       "files": [{ "path": "src/registry/docs-layout/docs-layout.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "auth-layout",
+      "type": "registry:block",
+      "title": "Auth",
+      "description": "로그인, 회원가입 등 인증 화면 레이아웃 구조입니다. 가운데 정렬형과 이미지 영역이 있는 좌우 분할형을 지원합니다.",
+      "dependencies": ["cn"],
+      "files": [{ "path": "src/registry/auth-layout/auth-layout.tsx", "type": "registry:ui" }]
     }
   ]
 }

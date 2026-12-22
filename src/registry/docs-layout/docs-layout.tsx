@@ -83,6 +83,7 @@ export const LayoutMain = ({ className, ...props }: ComponentProps<typeof Sideba
  * 오른쪽 목차 영역 (본문 제목 목록 등)
  * - 헤더 바로 아래에 고정되고, 내용이 길면 목차 안에서만 따로 스크롤 (끝에 닿아도 본문으로 스크롤이 넘어가지 않음)
  * - 화면이 좁은 경우(xl 미만) 숨김 (숨김 기준은 className으로 변경 가능, 예: lg:flex)
+ * - flex, grid 등 display 클래스를 지정하면 숨김이 해제되므로, 내부 배치는 안쪽 요소에 지정
  */
 export const LayoutToc = ({ className, ...props }: ComponentProps<'aside'>) => {
   return (
