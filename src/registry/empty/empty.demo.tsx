@@ -3,74 +3,94 @@ import { definePlayground } from '@/lib/playground';
 import { Button } from '../button/button';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from './empty';
 
+const TITLE = '아직 프로젝트가 없습니다';
+const DESCRIPTION = '아직 만든 프로젝트가 없습니다. 첫 프로젝트를 만들어 시작해 보세요.';
+
 /* 사이트 플레이그라운드 전용 파일 (registry.json에 등록하지 않으므로 배포되지 않음) */
 export default definePlayground({
   component: 'Empty',
   importPath: '@/components/ui/empty',
   controls: {
-    /* 위쪽 아이콘 영역 (EmptyMedia) */
-    media: { type: 'boolean', defaultValue: true },
-    /* EmptyMedia의 variant (default: 아이콘만, icon: 배경이 있는 아이콘) */
-    mediaVariant: { type: 'select', options: ['default', 'icon'], defaultValue: 'icon' },
-    title: { type: 'text', defaultValue: 'No Projects Yet' },
-    description: {
-      type: 'text',
-      defaultValue: "You haven't created any projects yet. Get started by creating your first project.",
+    /* basic: Empty 패밀리의 props */
+    mediaVariant: {
+      type: 'select',
+      options: ['default', 'icon'],
+      defaultValue: 'default',
+      disabled: { when: (values) => values.media !== true },
     },
-    /* 아래쪽 동작 버튼 (EmptyContent) */
-    actions: { type: 'boolean', defaultValue: true },
-    /* 점선 테두리 (className="border") */
-    border: { type: 'boolean', defaultValue: true },
+
+    /* content: 빈 상태 안에 넣는 예시 구성 (제목은 항상 표시) */
+    media: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'content',
+    },
+    description: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'content',
+    },
+    actions: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'content',
+    },
+    link: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'content',
+    },
   },
 
-  render: ({ media, mediaVariant, title, description, actions, border }) => (
-    <Empty className={border ? 'border' : undefined}>
+  render: ({ mediaVariant, media, description, actions, link }) => (
+    /* 빈 영역의 범위가 보이도록 점선 테두리 표시 (className 예시) */
+    <Empty className="border">
       <EmptyHeader>
         {media && (
           <EmptyMedia variant={mediaVariant}>
             <FolderCodeIcon />
           </EmptyMedia>
         )}
-        <EmptyTitle>{title}</EmptyTitle>
-        <EmptyDescription>{description}</EmptyDescription>
+        <EmptyTitle>{TITLE}</EmptyTitle>
+        {description && <EmptyDescription>{DESCRIPTION}</EmptyDescription>}
       </EmptyHeader>
       {actions && (
         <EmptyContent>
           <div className="flex gap-2">
-            <Button onClick={() => {}}>Create Project</Button>
+            <Button onClick={() => {}}>프로젝트 만들기</Button>
             <Button variant="outline" onClick={() => {}}>
-              Import Project
+              프로젝트 가져오기
             </Button>
           </div>
         </EmptyContent>
       )}
-      {actions && (
+      {link && (
         <Button variant="link" asChild className="text-muted-foreground" size="sm">
           <a href="#" onClick={(event) => event.preventDefault()}>
-            Learn More <ArrowUpRightIcon />
+            자세히 알아보기 <ArrowUpRightIcon />
           </a>
         </Button>
       )}
     </Empty>
   ),
 
-  code: ({ media, mediaVariant, title, description, actions, border }) => {
-    const icons = [...(actions ? ['ArrowUpRightIcon'] : []), ...(media ? ['FolderCodeIcon'] : [])];
+  code: ({ mediaVariant, media, description, actions, link }) => {
+    const icons = [...(link ? ['ArrowUpRightIcon'] : []), ...(media ? ['FolderCodeIcon'] : [])];
     const components = [
       'Empty',
       ...(actions ? ['EmptyContent'] : []),
-      'EmptyDescription',
+      ...(description ? ['EmptyDescription'] : []),
       'EmptyHeader',
       ...(media ? ['EmptyMedia'] : []),
       'EmptyTitle',
     ];
 
     return [
-      ...(icons.length > 0 ? [`import { ${icons.join(', ')} } from 'lucide-react';`] : []),
-      ...(actions ? [`import { Button } from '@/components/ui/button';`] : []),
+      ...(icons.length ? [`import { ${icons.join(', ')} } from 'lucide-react';`] : []),
+      ...(actions || link ? [`import { Button } from '@/components/ui/button';`] : []),
       `import { ${components.join(', ')} } from '@/components/ui/empty';`,
       '',
-      `<Empty${border ? ' className="border"' : ''}>`,
+      '<Empty className="border">',
       '  <EmptyHeader>',
       /* EmptyMedia의 variant 기본값은 default */
       ...(media
@@ -80,20 +100,24 @@ export default definePlayground({
             '    </EmptyMedia>',
           ]
         : []),
-      `    <EmptyTitle>${title}</EmptyTitle>`,
-      `    <EmptyDescription>${description}</EmptyDescription>`,
+      `    <EmptyTitle>${TITLE}</EmptyTitle>`,
+      ...(description ? [`    <EmptyDescription>${DESCRIPTION}</EmptyDescription>`] : []),
       '  </EmptyHeader>',
       ...(actions
         ? [
             '  <EmptyContent>',
             '    <div className="flex gap-2">',
-            '      <Button onClick={() => {}}>Create Project</Button>',
-            '      <Button variant="outline" onClick={() => {}}>Import Project</Button>',
+            '      <Button onClick={() => {}}>프로젝트 만들기</Button>',
+            '      <Button variant="outline" onClick={() => {}}>프로젝트 가져오기</Button>',
             '    </div>',
             '  </EmptyContent>',
+          ]
+        : []),
+      ...(link
+        ? [
             '  <Button variant="link" asChild className="text-muted-foreground" size="sm">',
             '    <a href="#" onClick={(event) => event.preventDefault()}>',
-            '      Learn More <ArrowUpRightIcon />',
+            '      자세히 알아보기 <ArrowUpRightIcon />',
             '    </a>',
             '  </Button>',
           ]

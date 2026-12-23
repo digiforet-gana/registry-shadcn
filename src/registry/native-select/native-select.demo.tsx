@@ -1,81 +1,136 @@
-import { definePlayground } from '@/lib/playground';
+import { definePlayground, formatDataArray } from '@/lib/playground';
 import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from './native-select';
 
-const STATUSES = [
-  { value: 'todo', label: 'Todo' },
-  { value: 'in-progress', label: 'In Progress' },
-  { value: 'done', label: 'Done' },
-  { value: 'cancelled', label: 'Cancelled' },
-];
+const PLACEHOLDER = '음식을 선택하세요';
 
 /* 그룹 예시 (optgroup) */
 const GROUPS = [
-  { label: 'Fruits', options: ['Apple', 'Banana', 'Orange'] },
-  { label: 'Vegetables', options: ['Carrot', 'Broccoli', 'Spinach'] },
+  {
+    label: '과일',
+    options: [
+      { value: 'apple', label: '사과' },
+      { value: 'banana', label: '바나나' },
+      { value: 'orange', label: '오렌지' },
+    ],
+  },
+  {
+    label: '채소',
+    options: [
+      { value: 'carrot', label: '당근' },
+      { value: 'broccoli', label: '브로콜리' },
+      { value: 'spinach', label: '시금치' },
+    ],
+  },
 ];
-
-const toValue = (label: string) => label.toLowerCase();
+/* 그룹 없이 표시할 때의 옵션 목록 */
+const OPTIONS = GROUPS.flatMap((group) => group.options);
 
 /* 사이트 플레이그라운드 전용 파일 (registry.json에 등록하지 않으므로 배포되지 않음) */
 export default definePlayground({
   component: 'NativeSelect',
   importPath: '@/components/ui/native-select',
   controls: {
-    size: { type: 'select', options: ['default', 'sm'], defaultValue: 'default' },
-    /* 옵션을 그룹으로 묶어 표시 (NativeSelectOptGroup) */
-    group: { type: 'boolean', defaultValue: false },
+    size: {
+      type: 'select',
+      options: ['default', 'sm'],
+      defaultValue: 'default',
+    },
     disabled: { type: 'boolean', defaultValue: false },
-    /* 폼 제출 시 값을 선택했는지 브라우저가 검사 (첫 옵션 value가 빈 문자열이므로 선택 전에는 제출 불가) */
-    required: { type: 'boolean', defaultValue: false },
-    /* 폼 검증 실패 등 오류 상태 표시 */
-    'aria-invalid': { type: 'boolean', defaultValue: false },
+    'aria-invalid': {
+      type: 'boolean',
+      defaultValue: false,
+    },
+
+    /* options: 옵션 목록 구성 예시 */
+    placeholder: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'options',
+    },
+    group: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'options',
+    },
   },
 
-  render: ({ size, group, disabled, required, 'aria-invalid': ariaInvalid }) => (
+  render: ({ size, disabled, 'aria-invalid': ariaInvalid, placeholder, group }) => (
     <NativeSelect
-      key={String(group)}
+      /* placeholder 표시 여부에 따라 처음 선택값이 달라지므로 다시 마운트 */
+      key={String(placeholder)}
       size={size}
+      defaultValue={placeholder ? '' : undefined}
       disabled={disabled}
-      required={required}
       aria-invalid={ariaInvalid || undefined}
     >
-      <NativeSelectOption value="">{group ? 'Select a food' : 'Select status'}</NativeSelectOption>
+      {/* placeholder 역할: 처음에만 표시되고 목록에서는 숨겨져 다시 선택할 수 없음 */}
+      {placeholder && (
+        <NativeSelectOption value="" disabled hidden>
+          {PLACEHOLDER}
+        </NativeSelectOption>
+      )}
       {group
         ? GROUPS.map((item) => (
             <NativeSelectOptGroup key={item.label} label={item.label}>
               {item.options.map((option) => (
-                <NativeSelectOption key={option} value={toValue(option)}>
-                  {option}
+                <NativeSelectOption key={option.value} value={option.value}>
+                  {option.label}
                 </NativeSelectOption>
               ))}
             </NativeSelectOptGroup>
           ))
-        : STATUSES.map((status) => (
-            <NativeSelectOption key={status.value} value={status.value}>
-              {status.label}
+        : OPTIONS.map((option) => (
+            <NativeSelectOption key={option.value} value={option.value}>
+              {option.label}
             </NativeSelectOption>
           ))}
     </NativeSelect>
   ),
 
-  code: ({ group, 'aria-invalid': ariaInvalid }, formatProps) => {
-    const options = group
-      ? GROUPS.flatMap((item) => [
-          `  <NativeSelectOptGroup label="${item.label}">`,
-          ...item.options.map(
-            (option) => `    <NativeSelectOption value="${toValue(option)}">${option}</NativeSelectOption>`,
-          ),
-          '  </NativeSelectOptGroup>',
-        ])
-      : STATUSES.map((status) => `  <NativeSelectOption value="${status.value}">${status.label}</NativeSelectOption>`);
-    const components = ['NativeSelect', ...(group ? ['NativeSelectOptGroup'] : []), 'NativeSelectOption'];
+  code: ({ 'aria-invalid': ariaInvalid, placeholder, group }, formatProps) => {
+    /* 그룹 데이터 (그룹마다 레이블과 옵션 배열), 그룹을 끄면 옵션 배열 하나 */
+    const data = group
+      ? [
+          'const groups = [',
+          ...GROUPS.flatMap((item) => [
+            '  {',
+            `    label: '${item.label}',`,
+            '    options: [',
+            ...formatDataArray('options', item.options)
+              .slice(1, -1)
+              .map((line) => `    ${line}`),
+            '    ],',
+            '  },',
+          ]),
+          '];',
+        ]
+      : formatDataArray('options', OPTIONS);
+    const optionLines = [
+      '{options.map((option) => (',
+      '  <NativeSelectOption key={option.value} value={option.value}>',
+      '    {option.label}',
+      '  </NativeSelectOption>',
+      '))}',
+    ];
+    const list = group
+      ? [
+          '  {groups.map((group) => (',
+          '    <NativeSelectOptGroup key={group.label} label={group.label}>',
+          ...optionLines.map((line) => `      ${line.replace('{options.map', '{group.options.map')}`),
+          '    </NativeSelectOptGroup>',
+          '  ))}',
+        ]
+      : optionLines.map((line) => `  ${line}`);
 
     return [
-      `import { ${components.join(', ')} } from '@/components/ui/native-select';`,
+      `import { NativeSelect${group ? ', NativeSelectOptGroup' : ''}, NativeSelectOption } from '@/components/ui/native-select';`,
       '',
-      `<NativeSelect${formatProps(['size', 'disabled', 'required'])}${ariaInvalid ? ' aria-invalid' : ''}>`,
-      `  <NativeSelectOption value="">${group ? 'Select a food' : 'Select status'}</NativeSelectOption>`,
-      ...options,
+      ...data,
+      '',
+      /* defaultValue="" : 숨긴 placeholder 옵션을 처음에 선택된 상태로 지정 (지정하지 않으면 브라우저가 첫 번째 선택 가능한 옵션을 선택) */
+      `<NativeSelect${formatProps(['size'])}${placeholder ? ' defaultValue=""' : ''}${formatProps(['disabled'])}${ariaInvalid ? ' aria-invalid' : ''}>`,
+      ...(placeholder ? [`  <NativeSelectOption value="" disabled hidden>${PLACEHOLDER}</NativeSelectOption>`] : []),
+      ...list,
       '</NativeSelect>',
     ].join('\n');
   },

@@ -9,56 +9,95 @@ import {
   InputGroupTextarea,
 } from './input-group';
 
+const PLACEHOLDER = '검색어를 입력하세요...';
+const RESULT_TEXT = '결과 12개';
+
 /* 사이트 플레이그라운드 전용 파일 (registry.json에 등록하지 않으므로 배포되지 않음) */
 export default definePlayground({
   component: 'InputGroup',
   importPath: '@/components/ui/input-group',
   controls: {
-    /* 입력 요소 (textarea면 앞뒤 요소가 위 / 아래에 배치) */
-    control: { type: 'select', options: ['input', 'textarea'], defaultValue: 'input' },
-    /* 앞쪽 요소 (InputGroupAddon align="inline-start" / "block-start") */
-    start: { type: 'select', options: ['none', 'icon', 'text'], defaultValue: 'icon' },
-    /* 뒤쪽 요소 (InputGroupAddon align="inline-end" / "block-end") */
-    end: { type: 'select', options: ['none', 'text', 'button'], defaultValue: 'button' },
-    /* end가 button일 때 InputGroupButton의 variant (컴포넌트 기본값은 ghost, 예시는 secondary로 시작) */
+    /* basic: InputGroup 패밀리의 props */
     buttonVariant: {
       type: 'select',
       options: ['default', 'outline', 'secondary', 'ghost', 'destructive', 'link'],
-      defaultValue: 'secondary',
+      defaultValue: 'ghost',
+      disabled: { when: (values) => values.button !== true },
     },
-    /* end가 button일 때 InputGroupButton의 size (icon 계열은 아이콘만 표시) */
-    buttonSize: { type: 'select', options: ['xs', 'sm', 'icon-xs', 'icon-sm'], defaultValue: 'xs' },
-    placeholder: { type: 'text', defaultValue: 'Search...' },
+    buttonSize: {
+      type: 'select',
+      options: ['xs', 'sm', 'icon-xs', 'icon-sm'],
+      defaultValue: 'xs',
+      disabled: { when: (values) => values.button !== true },
+    },
     disabled: { type: 'boolean', defaultValue: false },
-    /* 폼 검증 실패 등 오류 상태 표시 */
-    'aria-invalid': { type: 'boolean', defaultValue: false },
+    'aria-invalid': {
+      type: 'boolean',
+      defaultValue: false,
+    },
+
+    /* control: 입력 요소 */
+    control: {
+      type: 'select',
+      options: ['input', 'textarea'],
+      defaultValue: 'input',
+      group: 'control',
+    },
+
+    /* addon: 입력 앞뒤에 붙이는 예시 구성 (InputGroupAddon) */
+    icon: { type: 'boolean', defaultValue: true, group: 'addon' },
+    text: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'addon',
+    },
+    button: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'addon',
+    },
   },
 
-  render: ({ control, start, end, buttonVariant, buttonSize, placeholder, disabled, 'aria-invalid': ariaInvalid }) => {
+  render: ({ control, buttonVariant, buttonSize, disabled, 'aria-invalid': ariaInvalid, icon, text, button }) => {
     const isTextarea = control === 'textarea';
     const isIconButton = buttonSize.startsWith('icon');
     const Control = isTextarea ? InputGroupTextarea : InputGroupInput;
+    /* textarea면 아래 줄(block-end)에서 텍스트는 왼쪽, 버튼은 오른쪽 끝에 배치 */
+    const buttonClassName = isTextarea ? 'ml-auto' : undefined;
 
     return (
       <InputGroup className="max-w-sm">
-        <Control placeholder={placeholder} disabled={disabled} aria-invalid={ariaInvalid || undefined} />
-        {start !== 'none' && (
+        <Control placeholder={PLACEHOLDER} disabled={disabled} aria-invalid={ariaInvalid || undefined} />
+        {/* 앞쪽 아이콘 (input이면 inline-start, textarea면 block-start) */}
+        {icon && (
           <InputGroupAddon align={isTextarea ? 'block-start' : 'inline-start'}>
-            {start === 'icon' ? <SearchIcon /> : <InputGroupText>https://</InputGroupText>}
+            <SearchIcon />
           </InputGroupAddon>
         )}
-        {end !== 'none' && (
+        {/* 뒤쪽 텍스트 + 버튼 (input이면 inline-end, textarea면 block-end) */}
+        {(text || button) && (
           <InputGroupAddon align={isTextarea ? 'block-end' : 'inline-end'}>
-            {end === 'text' && <InputGroupText>.com</InputGroupText>}
+            {text && <InputGroupText>{RESULT_TEXT}</InputGroupText>}
             {/* icon 계열 size는 아이콘만 표시하고, 텍스트는 접근성을 위한 aria-label로 사용 */}
-            {end === 'button' &&
+            {button &&
               (isIconButton ? (
-                <InputGroupButton variant={buttonVariant} size={buttonSize} aria-label="Search" onClick={() => {}}>
+                <InputGroupButton
+                  variant={buttonVariant}
+                  size={buttonSize}
+                  className={buttonClassName}
+                  aria-label="검색"
+                  onClick={() => {}}
+                >
                   <ArrowRightIcon />
                 </InputGroupButton>
               ) : (
-                <InputGroupButton variant={buttonVariant} size={buttonSize} onClick={() => {}}>
-                  Search
+                <InputGroupButton
+                  variant={buttonVariant}
+                  size={buttonSize}
+                  className={buttonClassName}
+                  onClick={() => {}}
+                >
+                  검색
                 </InputGroupButton>
               ))}
           </InputGroupAddon>
@@ -67,49 +106,53 @@ export default definePlayground({
     );
   },
 
-  code: ({ control, start, end, buttonVariant, buttonSize, placeholder, disabled, 'aria-invalid': ariaInvalid }) => {
+  code: ({ control, buttonVariant, buttonSize, disabled, 'aria-invalid': ariaInvalid, icon, text, button }) => {
     const isTextarea = control === 'textarea';
-    const isIconButton = end === 'button' && buttonSize.startsWith('icon');
+    const isIconButton = buttonSize.startsWith('icon');
     const controlName = isTextarea ? 'InputGroupTextarea' : 'InputGroupInput';
-    const icons = [...(isIconButton ? ['ArrowRightIcon'] : []), ...(start === 'icon' ? ['SearchIcon'] : [])];
+    const icons = [...(button && isIconButton ? ['ArrowRightIcon'] : []), ...(icon ? ['SearchIcon'] : [])];
     /* InputGroupButton의 variant 기본값은 ghost, size 기본값은 xs */
-    const buttonProps = `${buttonVariant === 'ghost' ? '' : ` variant="${buttonVariant}"`}${buttonSize === 'xs' ? '' : ` size="${buttonSize}"`}`;
+    const buttonProps = `${buttonVariant === 'ghost' ? '' : ` variant="${buttonVariant}"`}${buttonSize === 'xs' ? '' : ` size="${buttonSize}"`}${isTextarea ? ' className="ml-auto"' : ''}`;
+    const hasEnd = text || button;
     const components = [
       'InputGroup',
-      ...(start !== 'none' || end !== 'none' ? ['InputGroupAddon'] : []),
-      ...(end === 'button' ? ['InputGroupButton'] : []),
-      ...(isTextarea ? [] : ['InputGroupInput']),
-      ...(start === 'text' || end === 'text' ? ['InputGroupText'] : []),
-      ...(isTextarea ? ['InputGroupTextarea'] : []),
-    ];
-    const startContent = { none: [], icon: ['<SearchIcon />'], text: ['<InputGroupText>https://</InputGroupText>'] }[
-      start
+      ...(icon || hasEnd ? ['InputGroupAddon'] : []),
+      ...(button ? ['InputGroupButton'] : []),
+      controlName,
+      ...(text ? ['InputGroupText'] : []),
     ];
     /* 클릭 이벤트 연결 위치를 보여주기 위해 onClick은 항상 표시 */
-    const endContent = {
-      none: [],
-      text: ['<InputGroupText>.com</InputGroupText>'],
-      button: isIconButton
+    const buttonLines = !button
+      ? []
+      : isIconButton
         ? [
-            `<InputGroupButton${buttonProps} aria-label="Search" onClick={() => {}}>`,
+            `<InputGroupButton${buttonProps} aria-label="검색" onClick={() => {}}>`,
             '  <ArrowRightIcon />',
             '</InputGroupButton>',
           ]
-        : [`<InputGroupButton${buttonProps} onClick={() => {}}>Search</InputGroupButton>`],
-    }[end];
-    const addon = (align: string, content: string[]) =>
-      content.length > 0
-        ? [`  <InputGroupAddon align="${align}">`, ...content.map((line) => `    ${line}`), '  </InputGroupAddon>']
-        : [];
+        : [`<InputGroupButton${buttonProps} onClick={() => {}}>검색</InputGroupButton>`];
 
     return [
-      ...(icons.length > 0 ? [`import { ${icons.join(', ')} } from 'lucide-react';`] : []),
+      ...(icons.length ? [`import { ${icons.join(', ')} } from 'lucide-react';`] : []),
       `import { ${components.join(', ')} } from '@/components/ui/input-group';`,
       '',
       '<InputGroup className="max-w-sm">',
-      `  <${controlName} placeholder="${placeholder}"${disabled ? ' disabled' : ''}${ariaInvalid ? ' aria-invalid' : ''} />`,
-      ...addon(isTextarea ? 'block-start' : 'inline-start', startContent),
-      ...addon(isTextarea ? 'block-end' : 'inline-end', endContent),
+      `  <${controlName} placeholder="${PLACEHOLDER}"${disabled ? ' disabled' : ''}${ariaInvalid ? ' aria-invalid' : ''} />`,
+      ...(icon
+        ? [
+            `  <InputGroupAddon align="${isTextarea ? 'block-start' : 'inline-start'}">`,
+            '    <SearchIcon />',
+            '  </InputGroupAddon>',
+          ]
+        : []),
+      ...(hasEnd
+        ? [
+            `  <InputGroupAddon align="${isTextarea ? 'block-end' : 'inline-end'}">`,
+            ...(text ? [`    <InputGroupText>${RESULT_TEXT}</InputGroupText>`] : []),
+            ...buttonLines.map((line) => `    ${line}`),
+            '  </InputGroupAddon>',
+          ]
+        : []),
       '</InputGroup>',
     ].join('\n');
   },

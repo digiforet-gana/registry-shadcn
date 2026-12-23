@@ -83,12 +83,19 @@ export default definePlayground({
   component: 'DocsLayout',
   importPath: '@/components/ui/docs-layout',
   controls: {
-    /* 목차를 표시할 최소 화면 너비 (컴포넌트 prop 아님, className으로 적용) */
-    tocBreakpoint: { type: 'select', options: ['xl', 'lg', 'md'], defaultValue: 'xl' },
-    /* 미리보기 본문을 길게 표시 (컴포넌트 prop 아님, 스크롤 시 헤더, 사이드바, 목차 고정 동작 확인용) */
-    longContent: { type: 'boolean', defaultValue: false },
-    /* 미리보기 사이드바 메뉴를 많이 표시 (컴포넌트 prop 아님, 사이드바 내부 스크롤 동작 확인용) */
-    longSidebar: { type: 'boolean', defaultValue: false },
+    tocBreakpoint: {
+      type: 'select',
+      options: ['xl', 'lg', 'md'],
+      defaultValue: 'xl',
+    },
+    longContent: {
+      type: 'boolean',
+      defaultValue: false,
+    },
+    longSidebar: {
+      type: 'boolean',
+      defaultValue: false,
+    },
   },
   render: ({ tocBreakpoint, longContent, longSidebar }) => (
     <DocsLayout>

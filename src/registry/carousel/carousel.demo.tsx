@@ -12,31 +12,62 @@ export default definePlayground({
   component: 'Carousel',
   importPath: '@/components/ui/carousel',
   controls: {
-    /* 넘기는 방향 (vertical이면 CarouselContent에 높이 지정 필요) */
-    orientation: { type: 'select', options: ['horizontal', 'vertical'], defaultValue: 'horizontal' },
-    /* 한 번에 보이는 슬라이드 수 (CarouselItem의 basis 클래스로 조절) */
-    perView: { type: 'select', options: ['1', '2', '3'], defaultValue: '1' },
-    /* 마지막 다음에 처음으로 이어지는 무한 반복 (opts.loop) */
-    loop: { type: 'boolean', defaultValue: false },
-    /* 슬라이드가 멈추는 위치 기준 (opts.align, 한 번에 여러 개가 보일 때 차이가 보임) */
-    align: { type: 'select', options: ['start', 'center', 'end'], defaultValue: 'center' },
-    /* 처음 / 끝에서 빈 공간이 생기지 않도록 멈춤 위치 정리 방식 (opts.containScroll, false면 정리하지 않음) */
-    containScroll: { type: 'select', options: ['trimSnaps', 'keepSnaps', 'false'], defaultValue: 'trimSnaps' },
-    /* 버튼 / 스와이프 한 번에 넘기는 슬라이드 수 (opts.slidesToScroll, auto면 보이는 만큼) */
-    slidesToScroll: { type: 'select', options: ['1', '2', 'auto'], defaultValue: '1' },
-    /* 처음 표시할 슬라이드 순서 (opts.startIndex, 0부터 시작) */
-    startIndex: { type: 'select', options: ['0', '1', '2', '3', '4'], defaultValue: '0' },
-    /* 드래그한 힘만큼 자유롭게 미끄러지고 슬라이드 단위로 맞춰 멈추지 않음 (opts.dragFree) */
-    dragFree: { type: 'boolean', defaultValue: false },
-    /* 오른쪽에서 왼쪽으로 넘김 (opts.direction과 dir 속성을 함께 지정해야 함, horizontal일 때만 적용) */
-    dir: { type: 'select', options: ['ltr', 'rtl'], defaultValue: 'ltr' },
-    /* 이전 / 다음 버튼(CarouselPrevious / CarouselNext)의 Button variant / size */
+    /* basic: Carousel(opts 포함)과 이전 / 다음 버튼의 props */
     variant: {
       type: 'select',
       options: ['default', 'outline', 'secondary', 'ghost', 'destructive', 'link'],
       defaultValue: 'outline',
     },
-    size: { type: 'select', options: ['icon-xs', 'icon-sm', 'icon', 'icon-lg'], defaultValue: 'icon-sm' },
+    size: {
+      type: 'select',
+      options: ['icon-xs', 'icon-sm', 'icon', 'icon-lg'],
+      defaultValue: 'icon-sm',
+    },
+    orientation: {
+      type: 'select',
+      options: ['horizontal', 'vertical'],
+      defaultValue: 'horizontal',
+    },
+    align: {
+      type: 'select',
+      options: ['start', 'center', 'end'],
+      defaultValue: 'center',
+      /* 한 번에 1개만 보이면 슬라이드가 화면을 꽉 채워 어느 기준이든 멈추는 위치가 같음 */
+      disabled: { when: (values) => values.perView === '1' },
+    },
+    containScroll: {
+      type: 'select',
+      options: ['trimSnaps', 'keepSnaps', 'false'],
+      defaultValue: 'trimSnaps',
+      /* 한 번에 1개만 보이면 양 끝에 빈 공간이 생기지 않아 차이가 없음 */
+      disabled: { when: (values) => values.perView === '1' },
+    },
+    slidesToScroll: {
+      type: 'select',
+      options: ['1', '2', 'auto'],
+      defaultValue: '1',
+    },
+    startIndex: {
+      type: 'select',
+      options: ['0', '1', '2', '3', '4'],
+      defaultValue: '0',
+    },
+    loop: {
+      type: 'boolean',
+      defaultValue: false,
+    },
+    dragFree: {
+      type: 'boolean',
+      defaultValue: false,
+    },
+
+    /* slides: 한 번에 보이는 슬라이드 수 예시 (prop이 아니라 CarouselItem의 basis 클래스로 조절) */
+    perView: {
+      type: 'select',
+      options: ['1', '2', '3'],
+      defaultValue: '1',
+      group: 'slides',
+    },
   },
 
   render: ({
@@ -48,7 +79,6 @@ export default definePlayground({
     slidesToScroll,
     startIndex,
     dragFree,
-    dir,
     variant,
     size,
   }) => {
@@ -60,7 +90,6 @@ export default definePlayground({
       slidesToScroll: slidesToScroll === 'auto' ? slidesToScroll : Number(slidesToScroll),
       startIndex: Number(startIndex),
       dragFree,
-      direction: dir,
     };
 
     return (
@@ -70,7 +99,6 @@ export default definePlayground({
           key={`${orientation}-${JSON.stringify(opts)}`}
           orientation={orientation}
           opts={opts}
-          dir={dir === 'rtl' ? dir : undefined}
           className="w-full max-w-xs"
         >
           <CarouselContent className={isVertical ? 'h-72' : undefined}>
@@ -91,10 +119,7 @@ export default definePlayground({
     );
   },
 
-  code: (
-    { orientation, perView, loop, align, containScroll, slidesToScroll, startIndex, dragFree, dir },
-    formatProps,
-  ) => {
+  code: ({ orientation, perView, loop, align, containScroll, slidesToScroll, startIndex, dragFree }, formatProps) => {
     const isVertical = orientation === 'vertical';
     const basis = BASIS[perView];
     /* opts는 embla 기본값과 다른 옵션만 표시 */
@@ -107,7 +132,6 @@ export default definePlayground({
       ...(startIndex === '0' ? [] : [`startIndex: ${startIndex}`]),
       ...(dragFree ? ['dragFree: true'] : []),
       ...(loop ? ['loop: true'] : []),
-      ...(dir === 'rtl' ? [`direction: 'rtl'`] : []),
     ];
     const optsProp = opts.length > 0 ? ` opts={{ ${opts.join(', ')} }}` : '';
     const buttonProps = formatProps(['variant', 'size']);
@@ -118,7 +142,7 @@ export default definePlayground({
       '',
       /* 이전 / 다음 버튼이 캐러셀 바깥에 위치하므로 넘기는 방향으로 여백 확보 */
       `<div className="${isVertical ? 'py-14' : 'px-14'}">`,
-      `  <Carousel${formatProps(['orientation'])}${optsProp}${formatProps(['dir'])} className="w-full max-w-xs">`,
+      `  <Carousel${formatProps(['orientation'])}${optsProp} className="w-full max-w-xs">`,
       `    <CarouselContent${isVertical ? ' className="h-72"' : ''}>`,
       '      {Array.from({ length: 5 }).map((_, index) => (',
       `        <CarouselItem key={index}${basis ? ` className="${basis}"` : ''}>`,

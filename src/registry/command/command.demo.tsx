@@ -8,7 +8,7 @@ import {
   SmileIcon,
   UserIcon,
 } from 'lucide-react';
-import { definePlayground } from '@/lib/playground';
+import { definePlayground, formatDataArray, raw } from '@/lib/playground';
 import { Button } from '../button/button';
 import {
   Command,
@@ -22,42 +22,50 @@ import {
   CommandShortcut,
 } from './command';
 
+const PLACEHOLDER = '명령어를 입력하거나 검색하세요...';
+/* CommandDialog의 화면 낭독기용 제목 / 설명 (sr-only로 화면에는 보이지 않음) */
+const DIALOG_TITLE = '명령 팔레트';
+const DIALOG_DESCRIPTION = '실행할 명령을 검색하세요...';
+
 type Item = { label: string; icon: LucideIcon; iconName: string; disabled?: boolean; shortcut?: string };
 
 const GROUPS: { heading: string; items: Item[] }[] = [
   {
-    heading: 'Suggestions',
+    heading: '추천',
     items: [
-      { label: 'Calendar', icon: CalendarIcon, iconName: 'CalendarIcon' },
-      { label: 'Search Emoji', icon: SmileIcon, iconName: 'SmileIcon' },
-      { label: 'Calculator', icon: CalculatorIcon, iconName: 'CalculatorIcon', disabled: true },
+      { label: '캘린더', icon: CalendarIcon, iconName: 'CalendarIcon' },
+      { label: '이모지 검색', icon: SmileIcon, iconName: 'SmileIcon' },
+      { label: '계산기', icon: CalculatorIcon, iconName: 'CalculatorIcon', disabled: true },
     ],
   },
   {
-    heading: 'Settings',
+    heading: '설정',
     items: [
-      { label: 'Profile', icon: UserIcon, iconName: 'UserIcon', shortcut: '⌘P' },
-      { label: 'Billing', icon: CreditCardIcon, iconName: 'CreditCardIcon', shortcut: '⌘B' },
-      { label: 'Settings', icon: SettingsIcon, iconName: 'SettingsIcon', shortcut: '⌘S' },
+      { label: '프로필', icon: UserIcon, iconName: 'UserIcon', shortcut: '⌘P' },
+      { label: '결제', icon: CreditCardIcon, iconName: 'CreditCardIcon', shortcut: '⌘B' },
+      { label: '설정', icon: SettingsIcon, iconName: 'SettingsIcon', shortcut: '⌘S' },
     ],
   },
 ];
 
+/* 예시 구성 (icon / shortcut / separator 탭의 값) */
+type ExampleOptions = { icon: boolean; shortcut: boolean; separator: boolean };
+
 /* 검색 입력 + 항목 목록 (inline / dialog 공통) */
-const CommandContent = ({ placeholder, shortcut }: { placeholder: string; shortcut: boolean }) => (
+const CommandContent = ({ icon, shortcut, separator }: ExampleOptions) => (
   <>
-    <CommandInput placeholder={placeholder} />
+    <CommandInput placeholder={PLACEHOLDER} />
     <CommandList>
-      <CommandEmpty>No results found.</CommandEmpty>
+      <CommandEmpty>검색 결과가 없습니다.</CommandEmpty>
       {GROUPS.map((group, index) => (
         <Fragment key={group.heading}>
-          {index > 0 && <CommandSeparator />}
+          {separator && index > 0 && <CommandSeparator />}
           <CommandGroup heading={group.heading}>
-            {group.items.map(({ label, icon: Icon, disabled, shortcut: keys }) => (
-              <CommandItem key={label} disabled={disabled} onSelect={() => {}}>
-                <Icon />
-                <span>{label}</span>
-                {shortcut && keys && <CommandShortcut>{keys}</CommandShortcut>}
+            {group.items.map((item) => (
+              <CommandItem key={item.label} disabled={item.disabled} onSelect={() => {}}>
+                {icon && <item.icon />}
+                <span>{item.label}</span>
+                {shortcut && item.shortcut && <CommandShortcut>{item.shortcut}</CommandShortcut>}
               </CommandItem>
             ))}
           </CommandGroup>
@@ -69,31 +77,33 @@ const CommandContent = ({ placeholder, shortcut }: { placeholder: string; shortc
 
 /* dialog 모드에서 열림 상태를 관리하기 위한 미리보기 컴포넌트 */
 const CommandDialogPreview = ({
-  placeholder,
-  shortcut,
   loop,
   shouldFilter,
+  example,
   ...dialogProps
 }: {
-  placeholder: string;
-  shortcut: boolean;
   loop: boolean;
   shouldFilter: boolean;
-  title: string;
-  description: string;
   modal: boolean;
   showCloseButton: boolean;
+  example: ExampleOptions;
 }) => {
   const [open, setOpen] = useState(false);
 
   return (
     <>
       <Button variant="outline" onClick={() => setOpen(true)}>
-        Open Command
+        명령 팔레트 열기
       </Button>
-      <CommandDialog open={open} onOpenChange={setOpen} {...dialogProps}>
+      <CommandDialog
+        open={open}
+        onOpenChange={setOpen}
+        title={DIALOG_TITLE}
+        description={DIALOG_DESCRIPTION}
+        {...dialogProps}
+      >
         <Command loop={loop} shouldFilter={shouldFilter}>
-          <CommandContent placeholder={placeholder} shortcut={shortcut} />
+          <CommandContent {...example} />
         </Command>
       </CommandDialog>
     </>
@@ -105,44 +115,67 @@ export default definePlayground({
   component: 'Command',
   importPath: '@/components/ui/command',
   controls: {
-    /* inline: 화면에 바로 표시, dialog: 버튼을 눌러 팝업으로 표시 (CommandDialog) */
-    mode: { type: 'select', options: ['inline', 'dialog'], defaultValue: 'inline' },
-    placeholder: { type: 'text', defaultValue: 'Type a command or search...' },
-    /* 항목 우측 단축키 표시 (CommandShortcut) */
-    shortcut: { type: 'boolean', defaultValue: true },
-    /* 키보드 방향키로 마지막 항목에서 처음 항목으로 순환 이동 (Command의 loop) */
+    /* basic: Command 패밀리의 props */
+    mode: {
+      type: 'select',
+      options: ['inline', 'dialog'],
+      defaultValue: 'inline',
+    },
+    modal: {
+      type: 'boolean',
+      defaultValue: true,
+      disabled: { when: (values) => values.mode !== 'dialog' },
+    },
     loop: { type: 'boolean', defaultValue: false },
-    /* 입력한 검색어로 항목 자동 필터링 (끄면 모든 항목이 그대로 표시됨, 서버 검색 등 직접 필터링할 때 사용) */
-    shouldFilter: { type: 'boolean', defaultValue: true },
-    /* 화면 낭독기용 제목 / 설명 (화면에는 보이지 않음, dialog 모드일 때만 적용) */
-    title: { type: 'text', defaultValue: 'Command Palette' },
-    description: { type: 'text', defaultValue: 'Search for a command to run...' },
-    /* 열려 있는 동안 바깥 요소와 상호작용 차단 (dialog 모드일 때만 적용) */
-    modal: { type: 'boolean', defaultValue: true },
-    /* CommandDialog 우측 상단 X 버튼 (dialog 모드일 때만 적용, 기본값 false) */
-    showCloseButton: { type: 'boolean', defaultValue: false },
+    shouldFilter: {
+      type: 'boolean',
+      defaultValue: true,
+    },
+    showCloseButton: {
+      type: 'boolean',
+      defaultValue: false,
+      disabled: { when: (values) => values.mode !== 'dialog' },
+    },
+
+    /* item: 항목 안에 넣는 예시 구성 (CommandItem) */
+    icon: { type: 'boolean', defaultValue: true, group: 'item' },
+    shortcut: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'item',
+    },
+
+    /* group: 항목 묶음 사이 구분선 (CommandSeparator) */
+    separator: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'group',
+    },
   },
 
-  render: ({ mode, placeholder, shortcut, loop, shouldFilter, ...dialogProps }) =>
-    mode === 'dialog' ? (
+  render: ({ mode, loop, shouldFilter, modal, showCloseButton, icon, shortcut, separator }) => {
+    const example = { icon, shortcut, separator };
+
+    return mode === 'dialog' ? (
       <CommandDialogPreview
-        placeholder={placeholder}
-        shortcut={shortcut}
         loop={loop}
         shouldFilter={shouldFilter}
-        {...dialogProps}
+        modal={modal}
+        showCloseButton={showCloseButton}
+        example={example}
       />
     ) : (
       <Command loop={loop} shouldFilter={shouldFilter} className="max-w-sm rounded-lg border">
-        <CommandContent placeholder={placeholder} shortcut={shortcut} />
+        <CommandContent {...example} />
       </Command>
-    ),
+    );
+  },
 
-  code: ({ mode, placeholder, shortcut }, formatProps) => {
+  code: ({ mode, icon, shortcut, separator }, formatProps) => {
     const commandProps = formatProps(['loop', 'shouldFilter']);
     const isDialog = mode === 'dialog';
     const indent = isDialog ? '        ' : '';
-    const icons = GROUPS.flatMap((group) => group.items.map((item) => item.iconName)).sort();
+    const icons = icon ? GROUPS.flatMap((group) => group.items.map((item) => item.iconName)).sort() : [];
     const components = [
       'Command',
       ...(isDialog ? ['CommandDialog'] : []),
@@ -151,51 +184,105 @@ export default definePlayground({
       'CommandInput',
       'CommandItem',
       'CommandList',
-      'CommandSeparator',
+      ...(separator ? ['CommandSeparator'] : []),
       ...(shortcut ? ['CommandShortcut'] : []),
     ];
-    const groups = GROUPS.flatMap((group, index) => [
-      ...(index > 0 ? ['    <CommandSeparator />'] : []),
-      `    <CommandGroup heading="${group.heading}">`,
-      ...group.items.flatMap((item) => [
-        `      <CommandItem${item.disabled ? ' disabled' : ''} onSelect={() => {}}>`,
-        `        <${item.iconName} />`,
-        `        <span>${item.label}</span>`,
-        ...(shortcut && item.shortcut ? [`        <CommandShortcut>${item.shortcut}</CommandShortcut>`] : []),
-        '      </CommandItem>',
+    /* 그룹 데이터 (그룹마다 heading과 항목 배열, 항목의 아이콘은 컴포넌트를 그대로 지정) */
+    const data = [
+      'const groups = [',
+      ...GROUPS.flatMap((group) => [
+        '  {',
+        `    heading: '${group.heading}',`,
+        '    items: [',
+        ...formatDataArray(
+          'items',
+          group.items.map((item) => ({
+            label: item.label,
+            icon: icon ? raw(item.iconName) : undefined,
+            shortcut: shortcut ? item.shortcut : undefined,
+            disabled: item.disabled,
+          })),
+        )
+          .slice(1, -1)
+          .map((line) => `    ${line}`),
+        '    ],',
+        '  },',
       ]),
-      '    </CommandGroup>',
-    ]);
+      '];',
+    ];
+    const itemLines = [
+      '<CommandGroup heading={group.heading}>',
+      '  {group.items.map((item) => (',
+      '    <CommandItem key={item.label} disabled={item.disabled} onSelect={() => {}}>',
+      ...(icon ? ['      <item.icon />'] : []),
+      '      <span>{item.label}</span>',
+      ...(shortcut ? ['      {item.shortcut && <CommandShortcut>{item.shortcut}</CommandShortcut>}'] : []),
+      '    </CommandItem>',
+      '  ))}',
+      '</CommandGroup>',
+    ];
+    /* 구분선이 있으면 Fragment로 감싸 그룹 사이에 CommandSeparator 표시, 없으면 CommandGroup에 key 지정 */
+    const groupLines = separator
+      ? [
+          '    {groups.map((group, index) => (',
+          '      <Fragment key={group.heading}>',
+          '        {index > 0 && <CommandSeparator />}',
+          ...itemLines.map((line) => `        ${line}`),
+          '      </Fragment>',
+          '    ))}',
+        ]
+      : [
+          '    {groups.map((group) => (',
+          ...itemLines.map(
+            (line, index) =>
+              `      ${index === 0 ? '<CommandGroup key={group.heading} heading={group.heading}>' : line}`,
+          ),
+          '    ))}',
+        ];
     const command = [
       isDialog ? `<Command${commandProps}>` : `<Command${commandProps} className="max-w-sm rounded-lg border">`,
-      `  <CommandInput placeholder="${placeholder}" />`,
+      `  <CommandInput placeholder="${PLACEHOLDER}" />`,
       '  <CommandList>',
-      '    <CommandEmpty>No results found.</CommandEmpty>',
-      ...groups,
+      '    <CommandEmpty>검색 결과가 없습니다.</CommandEmpty>',
+      ...groupLines,
       '  </CommandList>',
       '</Command>',
     ].map((line) => indent + line);
 
+    const reactImports = [...(separator ? ['Fragment'] : []), ...(isDialog ? ['useState'] : [])];
+
     return [
-      ...(isDialog ? [`import { useState } from 'react';`] : []),
-      `import { ${icons.join(', ')} } from 'lucide-react';`,
+      ...(reactImports.length ? [`import { ${reactImports.join(', ')} } from 'react';`] : []),
+      ...(icons.length ? [`import { ${icons.join(', ')} } from 'lucide-react';`] : []),
       ...(isDialog ? [`import { Button } from '@/components/ui/button';`] : []),
       `import {`,
       ...components.map((name) => `  ${name},`),
       `} from '@/components/ui/command';`,
       '',
+      ...data,
+      '',
       ...(isDialog
         ? [
             /* 열림 상태를 관리하므로 컴포넌트 형태로 표시 */
-            'export const CommandDialogDemo = () => {',
+            'export const CommandDemo = () => {',
             '  const [open, setOpen] = useState(false);',
             '',
             '  return (',
             '    <>',
             '      <Button variant="outline" onClick={() => setOpen(true)}>',
-            '        Open Command',
+            '        명령 팔레트 열기',
             '      </Button>',
-            `      <CommandDialog open={open} onOpenChange={setOpen}${formatProps(['title', 'description', 'modal', 'showCloseButton'])}>`,
+            /* title / description은 화면 낭독기용으로 설정 가능하다는 것을 보여주기 위해 항상 표시 */
+            '      <CommandDialog',
+            '        open={open}',
+            '        onOpenChange={setOpen}',
+            `        title="${DIALOG_TITLE}"`,
+            `        description="${DIALOG_DESCRIPTION}"`,
+            ...formatProps(['modal', 'showCloseButton'])
+              .split(' ')
+              .filter(Boolean)
+              .map((prop) => `        ${prop}`),
+            '      >',
             ...command,
             '      </CommandDialog>',
             '    </>',

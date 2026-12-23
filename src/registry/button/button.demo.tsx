@@ -1,29 +1,19 @@
-import type { ComponentProps } from 'react';
 import { PlusIcon } from 'lucide-react';
 import { definePlayground } from '@/lib/playground';
 import { Button } from './button';
 
-type ButtonPreviewProps = Omit<ComponentProps<typeof Button>, 'children'> & { icon: string; children: string };
+/* 버튼 텍스트 (icon 계열 size에서는 aria-label로 사용) */
+const LABEL = '추가';
 
-const ButtonPreview = ({ icon, children, ...props }: ButtonPreviewProps) =>
-  /* icon 계열 size는 아이콘만 표시하고, 텍스트는 접근성을 위한 aria-label로 사용 */
-  props.size?.startsWith('icon') ? (
-    <Button {...props} aria-label={children} onClick={() => {}}>
-      <PlusIcon />
-    </Button>
-  ) : (
-    <Button {...props} onClick={() => {}}>
-      {icon === 'inline-start' && <PlusIcon data-icon="inline-start" />}
-      {children}
-      {icon === 'inline-end' && <PlusIcon data-icon="inline-end" />}
-    </Button>
-  );
+/* icon 계열 size는 아이콘만 표시 */
+const isIconSize = (size: string) => size.startsWith('icon');
 
 /* 사이트 플레이그라운드 전용 파일 (registry.json에 등록하지 않으므로 배포되지 않음) */
 export default definePlayground({
   component: 'Button',
   importPath: '@/components/ui/button',
   controls: {
+    /* basic: Button 자체의 props */
     variant: {
       type: 'select',
       options: ['default', 'outline', 'secondary', 'ghost', 'destructive', 'link'],
@@ -34,34 +24,72 @@ export default definePlayground({
       options: ['default', 'xs', 'sm', 'lg', 'icon', 'icon-xs', 'icon-sm', 'icon-lg'],
       defaultValue: 'default',
     },
-    icon: {
-      type: 'select',
-      options: ['none', 'inline-start', 'inline-end'],
-      defaultValue: 'none',
-    },
     disabled: { type: 'boolean', defaultValue: false },
-    /* 유효성 검사 실패 상태 (빨간 테두리 / 링 표시) */
-    'aria-invalid': { type: 'boolean', defaultValue: false },
-    children: { type: 'text', defaultValue: 'Button' },
+    'aria-invalid': {
+      type: 'boolean',
+      defaultValue: false,
+    },
+
+    /* icon: 버튼 안에 넣는 아이콘 예시 (icon 계열 size는 아이콘만 표시하므로 컨트롤 비활성화) */
+    icon: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'icon',
+      disabled: {
+        when: (values) => isIconSize(values.size as string),
+      },
+    },
+    'data-icon': {
+      type: 'select',
+      options: ['inline-start', 'inline-end'],
+      defaultValue: 'inline-start',
+      group: 'icon',
+      disabled: {
+        when: (values) => values.icon !== true || isIconSize(values.size as string),
+      },
+    },
   },
 
-  render: (props) => <ButtonPreview {...props} />,
+  render: ({ variant, size, disabled, 'aria-invalid': ariaInvalid, icon, 'data-icon': dataIcon }) => {
+    const props = { variant, size, disabled, 'aria-invalid': ariaInvalid, onClick: () => {} };
 
-  code: ({ icon, children, size }, formatProps) => {
-    /* 클릭 이벤트 연결 위치를 보여주기 위해 onClick은 항상 표시 */
-    const props = `${formatProps(['variant', 'size', 'disabled', 'aria-invalid'])} onClick={() => {}}`;
-    const importCode = `import { Button } from '@/components/ui/button';`;
-    const importIconCode = `import { PlusIcon } from 'lucide-react';\n${importCode}`;
-
-    if (size.startsWith('icon')) {
-      return `${importIconCode}\n\n<Button${props} aria-label="${children}">\n  <PlusIcon />\n</Button>`;
+    /* icon 계열 size는 아이콘만 표시하고, 텍스트는 접근성을 위한 aria-label로 사용 */
+    if (isIconSize(size)) {
+      return (
+        <Button {...props} aria-label={LABEL}>
+          <PlusIcon />
+        </Button>
+      );
     }
 
-    if (icon === 'none') return `${importCode}\n\n<Button${props}>${children}</Button>`;
+    const iconElement = icon && <PlusIcon data-icon={dataIcon} />;
 
-    const iconCode = `<PlusIcon data-icon="${icon}" />`;
-    const content = icon === 'inline-start' ? [iconCode, children] : [children, iconCode];
+    return (
+      <Button {...props}>
+        {dataIcon === 'inline-start' && iconElement}
+        {LABEL}
+        {dataIcon === 'inline-end' && iconElement}
+      </Button>
+    );
+  },
 
-    return `${importIconCode}\n\n<Button${props}>\n  ${content.join('\n  ')}\n</Button>`;
+  code: ({ size, icon, 'data-icon': dataIcon }, formatProps) => {
+    /* 클릭 이벤트 연결 위치를 보여주기 위해 onClick은 항상 표시 */
+    const props = `${formatProps(['variant', 'size', 'disabled', 'aria-invalid'])} onClick={() => {}}`;
+    const buttonImport = `import { Button } from '@/components/ui/button';`;
+    const iconImport = `import { PlusIcon } from 'lucide-react';`;
+
+    if (isIconSize(size)) {
+      return `${iconImport}\n${buttonImport}\n\n<Button${props} aria-label="${LABEL}">\n  <PlusIcon />\n</Button>`;
+    }
+    if (!icon) {
+      return `${buttonImport}\n\n<Button${props}>${LABEL}</Button>`;
+    }
+
+    /* data-icon에 따라 아이콘을 텍스트 앞 / 뒤에 배치 */
+    const iconLine = `<PlusIcon data-icon="${dataIcon}" />`;
+    const content = dataIcon === 'inline-start' ? [iconLine, LABEL] : [LABEL, iconLine];
+
+    return `${iconImport}\n${buttonImport}\n\n<Button${props}>\n${content.map((line) => `  ${line}`).join('\n')}\n</Button>`;
   },
 });

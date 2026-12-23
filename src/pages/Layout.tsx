@@ -133,7 +133,7 @@ const LayoutContent = ({ item, playground }: { item: RegistryItem; playground?: 
             </div>
 
             {hasControls && (
-              <div className="border-t p-4 lg:border-t-0 lg:border-l">
+              <div className="border-t lg:border-t-0 lg:border-l">
                 <PlaygroundControls controls={playground.controls} values={values} onChange={handleChangeValue} />
               </div>
             )}

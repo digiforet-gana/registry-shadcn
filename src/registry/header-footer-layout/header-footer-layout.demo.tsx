@@ -6,10 +6,14 @@ export default definePlayground({
   component: 'HeaderFooterLayout',
   importPath: '@/components/ui/header-footer-layout',
   controls: {
-    /* LayoutHeader의 상단 고정 여부 */
-    sticky: { type: 'boolean', defaultValue: true },
-    /* 미리보기 본문을 길게 표시 (컴포넌트 prop 아님, 본문 길이에 따른 푸터 위치와 헤더 고정 동작 확인용) */
-    longContent: { type: 'boolean', defaultValue: false },
+    sticky: {
+      type: 'boolean',
+      defaultValue: true,
+    },
+    longContent: {
+      type: 'boolean',
+      defaultValue: false,
+    },
   },
   render: ({ sticky, longContent }) => (
     <HeaderFooterLayout>

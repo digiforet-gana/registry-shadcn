@@ -10,18 +10,18 @@ import {
 } from './chart';
 
 const DATA = [
-  { month: 'January', desktop: 186, mobile: 80 },
-  { month: 'February', desktop: 305, mobile: 200 },
-  { month: 'March', desktop: 237, mobile: 120 },
-  { month: 'April', desktop: 73, mobile: 190 },
-  { month: 'May', desktop: 209, mobile: 130 },
-  { month: 'June', desktop: 214, mobile: 140 },
+  { month: '1월', desktop: 186, mobile: 80 },
+  { month: '2월', desktop: 305, mobile: 200 },
+  { month: '3월', desktop: 237, mobile: 120 },
+  { month: '4월', desktop: 73, mobile: 190 },
+  { month: '5월', desktop: 209, mobile: 130 },
+  { month: '6월', desktop: 214, mobile: 140 },
 ];
 
 /* 데이터 키별 표시 이름과 색상 (색상은 테마의 --chart-N 변수 사용) */
 const CONFIG = {
-  desktop: { label: 'Desktop', color: 'var(--chart-1)' },
-  mobile: { label: 'Mobile', color: 'var(--chart-2)' },
+  desktop: { label: '데스크톱', color: 'var(--chart-1)' },
+  mobile: { label: '모바일', color: 'var(--chart-2)' },
 } satisfies ChartConfig;
 
 const KEYS = ['desktop', 'mobile'] as const;
@@ -31,40 +31,79 @@ export default definePlayground({
   component: 'ChartContainer',
   importPath: '@/components/ui/chart',
   controls: {
-    /* 차트 종류 (recharts의 BarChart / LineChart / AreaChart) */
-    type: { type: 'select', options: ['bar', 'line', 'area'], defaultValue: 'bar' },
-    /* 선 / 영역의 곡선 형태 (Line / Area의 type, line / area 차트일 때만 적용) */
-    curve: { type: 'select', options: ['natural', 'linear', 'monotone', 'step'], defaultValue: 'natural' },
-    /* 마우스를 올리면 값 표시 (ChartTooltip) */
-    tooltip: { type: 'boolean', defaultValue: true },
-    /* 마우스를 올린 위치에 표시되는 배경 / 세로선 강조 (ChartTooltip의 cursor) */
-    cursor: { type: 'boolean', defaultValue: true },
-    /* 툴팁 항목 앞 색상 표시 모양 (ChartTooltipContent의 indicator) */
-    indicator: { type: 'select', options: ['dot', 'line', 'dashed'], defaultValue: 'dot' },
-    /* 툴팁 상단 라벨(월) 숨김 (ChartTooltipContent의 hideLabel) */
-    hideLabel: { type: 'boolean', defaultValue: false },
-    /* 툴팁 항목 앞 색상 표시 숨김 (ChartTooltipContent의 hideIndicator) */
-    hideIndicator: { type: 'boolean', defaultValue: false },
-    /* 범례 (ChartLegend) */
-    legend: { type: 'boolean', defaultValue: false },
-    /* 범례 위치 (ChartLegend의 verticalAlign, top이면 차트 위에 표시) */
-    legendAlign: { type: 'select', options: ['bottom', 'top'], defaultValue: 'bottom' },
-    /* 가로 격자선 (CartesianGrid) */
-    grid: { type: 'boolean', defaultValue: true },
+    /* chart: recharts로 구성하는 차트 예시 */
+    type: {
+      type: 'select',
+      options: ['bar', 'line', 'area'],
+      defaultValue: 'bar',
+      group: 'chart',
+    },
+    curve: {
+      type: 'select',
+      options: ['natural', 'linear', 'monotone', 'step'],
+      defaultValue: 'linear',
+      group: 'chart',
+      disabled: { when: (values) => values.type === 'bar' },
+    },
+    grid: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'chart',
+    },
+    /* tooltip: 마우스를 올리면 값을 보여주는 툴팁 (ChartTooltip + ChartTooltipContent) 표시 여부와 그 props */
+    tooltip: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'tooltip',
+    },
+    indicator: {
+      type: 'select',
+      options: ['dot', 'line', 'dashed'],
+      defaultValue: 'dot',
+      group: 'tooltip',
+      disabled: {
+        when: (values) => values.tooltip !== true || values.hideIndicator === true,
+      },
+    },
+    cursor: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'tooltip',
+      disabled: { when: (values) => values.tooltip !== true },
+    },
+    hideLabel: {
+      type: 'boolean',
+      defaultValue: false,
+      group: 'tooltip',
+      disabled: { when: (values) => values.tooltip !== true },
+    },
+    hideIndicator: {
+      type: 'boolean',
+      defaultValue: false,
+      group: 'tooltip',
+      disabled: { when: (values) => values.tooltip !== true },
+    },
+    /* legend: 차트 아래 / 위 범례 (ChartLegend + ChartLegendContent) 표시 여부와 그 props */
+    legend: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'legend',
+    },
+    legendAlign: {
+      type: 'select',
+      options: ['bottom', 'top'],
+      defaultValue: 'bottom',
+      group: 'legend',
+      disabled: { when: (values) => values.legend !== true },
+    },
   },
 
-  render: ({ type, curve, tooltip, cursor, indicator, hideLabel, hideIndicator, legend, legendAlign, grid }) => {
-    /* 차트 종류와 상관없이 공통으로 들어가는 축 / 격자 / 툴팁 / 범례 */
+  render: ({ type, curve, grid, tooltip, legend, cursor, indicator, hideLabel, hideIndicator, legendAlign }) => {
+    /* 차트 종류와 상관없이 공통으로 들어가는 가로 격자선 / 축 / 툴팁(마우스를 올리면 값 표시) / 범례 */
     const common = (
       <>
         {grid && <CartesianGrid vertical={false} />}
-        <XAxis
-          dataKey="month"
-          tickLine={false}
-          axisLine={false}
-          tickMargin={10}
-          tickFormatter={(value: string) => value.slice(0, 3)}
-        />
+        <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={10} />
         {tooltip && (
           <ChartTooltip
             cursor={cursor}
@@ -111,7 +150,7 @@ export default definePlayground({
     );
   },
 
-  code: ({ type, curve, tooltip, cursor, legend, legendAlign, grid }, formatProps) => {
+  code: ({ type, curve, grid, tooltip, legend, cursor, legendAlign }, formatProps) => {
     const chartName = { bar: 'BarChart', line: 'LineChart', area: 'AreaChart' }[type];
     const seriesName = { bar: 'Bar', line: 'Line', area: 'Area' }[type];
     const series = KEYS.map(
@@ -139,8 +178,8 @@ export default definePlayground({
       '];',
       '',
       'const chartConfig = {',
-      `  desktop: { label: 'Desktop', color: 'var(--chart-1)' },`,
-      `  mobile: { label: 'Mobile', color: 'var(--chart-2)' },`,
+      `  desktop: { label: '데스크톱', color: 'var(--chart-1)' },`,
+      `  mobile: { label: '모바일', color: 'var(--chart-2)' },`,
       '} satisfies ChartConfig;',
       '',
       '<ChartContainer config={chartConfig} className="min-h-50 w-full max-w-lg">',
@@ -151,7 +190,6 @@ export default definePlayground({
       '      tickLine={false}',
       '      axisLine={false}',
       '      tickMargin={10}',
-      '      tickFormatter={(value: string) => value.slice(0, 3)}',
       '    />',
       ...(tooltip
         ? [

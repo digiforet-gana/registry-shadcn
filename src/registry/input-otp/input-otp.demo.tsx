@@ -3,13 +3,15 @@ import { REGEXP_ONLY_CHARS, REGEXP_ONLY_DIGITS, REGEXP_ONLY_DIGITS_AND_CHARS } f
 import { definePlayground } from '@/lib/playground';
 import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from './input-otp';
 
+/* none은 pattern을 지정하지 않음 (기본값, 모든 문자 입력 가능) */
 const PATTERNS = {
+  none: undefined,
   digits: { value: REGEXP_ONLY_DIGITS, name: 'REGEXP_ONLY_DIGITS' },
   chars: { value: REGEXP_ONLY_CHARS, name: 'REGEXP_ONLY_CHARS' },
   alphanumeric: { value: REGEXP_ONLY_DIGITS_AND_CHARS, name: 'REGEXP_ONLY_DIGITS_AND_CHARS' },
 };
 
-/* 칸 묶음 (separator가 켜져 있으면 절반씩 두 그룹, 아니면 한 그룹) */
+/* separator를 켜면 칸을 절반씩 두 그룹으로 나눔 (사이에 InputOTPSeparator 표시), 끄면 한 그룹 */
 const getGroups = (length: number, separator: boolean) => {
   const indexes = Array.from({ length }, (_, i) => i);
   return separator ? [indexes.slice(0, length / 2), indexes.slice(length / 2)] : [indexes];
@@ -20,34 +22,34 @@ export default definePlayground({
   component: 'InputOTP',
   importPath: '@/components/ui/input-otp',
   controls: {
-    /* 자릿수 */
+    /* basic: InputOTP 패밀리의 props */
+    /* 필수 prop이라 기본값이 없어 6으로 시작 */
     maxLength: { type: 'select', options: ['4', '6', '8'], defaultValue: '6' },
-    /* 칸을 절반씩 나누고 사이에 구분선(InputOTPSeparator) 표시 */
-    separator: { type: 'boolean', defaultValue: true },
-    /* 입력 허용 문자 (digits: 숫자만, chars: 영문만, alphanumeric: 영문 + 숫자) */
-    pattern: { type: 'select', options: ['digits', 'chars', 'alphanumeric'], defaultValue: 'digits' },
-    /* 초기 입력값 */
-    defaultValue: { type: 'text', defaultValue: '' },
+    pattern: {
+      type: 'select',
+      options: ['none', 'digits', 'chars', 'alphanumeric'],
+      defaultValue: 'none',
+    },
     disabled: { type: 'boolean', defaultValue: false },
-    /* 폼 전송 시 필수 입력 검사 */
-    required: { type: 'boolean', defaultValue: false },
-    /* 폼 검증 실패 등 오류 상태 표시 */
-    'aria-invalid': { type: 'boolean', defaultValue: false },
+    'aria-invalid': {
+      type: 'boolean',
+      defaultValue: false,
+    },
+
+    /* separator: 칸 묶음 예시 */
+    separator: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'separator',
+    },
   },
 
-  render: ({ maxLength, separator, pattern, defaultValue, disabled, required, 'aria-invalid': ariaInvalid }) => {
+  render: ({ maxLength, pattern, disabled, 'aria-invalid': ariaInvalid, separator }) => {
     const length = Number(maxLength);
 
-    /* 자릿수가 바뀌거나 defaultValue가 바뀌면(처음 렌더링될 때만 적용) key로 다시 생성 */
+    /* 자릿수가 바뀌면 key로 다시 생성 */
     return (
-      <InputOTP
-        key={`${maxLength}-${defaultValue}`}
-        maxLength={length}
-        pattern={PATTERNS[pattern].value}
-        defaultValue={defaultValue || undefined}
-        disabled={disabled}
-        required={required}
-      >
+      <InputOTP key={maxLength} maxLength={length} pattern={PATTERNS[pattern]?.value} disabled={disabled}>
         {getGroups(length, separator).map((group, index) => (
           <Fragment key={index}>
             {index > 0 && <InputOTPSeparator />}
@@ -62,22 +64,21 @@ export default definePlayground({
     );
   },
 
-  code: ({ maxLength, separator, pattern, disabled, 'aria-invalid': ariaInvalid }, formatProps) => {
+  code: ({ maxLength, pattern, disabled, 'aria-invalid': ariaInvalid, separator }) => {
     const length = Number(maxLength);
-    const { name } = PATTERNS[pattern];
+    const name = PATTERNS[pattern]?.name;
     const groups = getGroups(length, separator).flatMap((group, index) => [
       ...(index > 0 ? ['  <InputOTPSeparator />'] : []),
       '  <InputOTPGroup>',
       ...group.map((slot) => `    <InputOTPSlot index={${slot}}${ariaInvalid ? ' aria-invalid' : ''} />`),
       '  </InputOTPGroup>',
     ]);
-    const components = ['InputOTP', 'InputOTPGroup', ...(separator ? ['InputOTPSeparator'] : []), 'InputOTPSlot'];
 
     return [
-      `import { ${name} } from 'input-otp';`,
-      `import { ${components.join(', ')} } from '@/components/ui/input-otp';`,
+      ...(name ? [`import { ${name} } from 'input-otp';`] : []),
+      `import { InputOTP, InputOTPGroup,${separator ? ' InputOTPSeparator,' : ''} InputOTPSlot } from '@/components/ui/input-otp';`,
       '',
-      `<InputOTP maxLength={${length}} pattern={${name}}${formatProps(['defaultValue'])}${disabled ? ' disabled' : ''}${formatProps(['required'])}>`,
+      `<InputOTP maxLength={${length}}${name ? ` pattern={${name}}` : ''}${disabled ? ' disabled' : ''}>`,
       ...groups,
       '</InputOTP>',
     ].join('\n');

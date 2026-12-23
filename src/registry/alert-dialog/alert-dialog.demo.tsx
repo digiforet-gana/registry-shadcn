@@ -18,6 +18,9 @@ import {
 const BUTTON_VARIANTS = ['default', 'outline', 'secondary', 'ghost', 'destructive', 'link'] as const;
 const BUTTON_SIZES = ['default', 'xs', 'sm', 'lg'] as const;
 
+const TITLE = '프로젝트를 삭제할까요?';
+const DESCRIPTION = '이 작업은 되돌릴 수 없습니다. 프로젝트가 영구적으로 삭제됩니다.';
+
 /* 기본값과 다를 때만 variant / size 속성 문자열 생성 */
 const buttonProps = (variant: string, defaultVariant: string, size: string) =>
   `${variant === defaultVariant ? '' : ` variant="${variant}"`}${size === 'default' ? '' : ` size="${size}"`}`;
@@ -27,30 +30,49 @@ export default definePlayground({
   component: 'AlertDialog',
   importPath: '@/components/ui/alert-dialog',
   controls: {
-    /* sm: 폭이 좁고 내용이 가운데 정렬되며, 하단 버튼이 2열로 배치 */
-    size: { type: 'select', options: ['default', 'sm'], defaultValue: 'default' },
-    /* 처음부터 열린 상태로 표시 (처음 마운트될 때만 적용) */
-    defaultOpen: { type: 'boolean', defaultValue: false },
-    title: { type: 'text', defaultValue: 'Delete this project?' },
-    description: {
-      type: 'text',
-      defaultValue: 'This action cannot be undone. This will permanently delete your project.',
+    defaultOpen: {
+      type: 'boolean',
+      defaultValue: false,
     },
-    /* 제목 옆 아이콘 영역 (AlertDialogMedia) */
-    media: { type: 'boolean', defaultValue: true },
-    /* 확인 버튼 (AlertDialogAction) 스타일 */
-    actionVariant: { type: 'select', options: BUTTON_VARIANTS, defaultValue: 'default' },
-    actionSize: { type: 'select', options: BUTTON_SIZES, defaultValue: 'default' },
-    /* 취소 버튼 (AlertDialogCancel) 스타일 (기본 variant는 outline) */
-    cancelVariant: { type: 'select', options: BUTTON_VARIANTS, defaultValue: 'outline' },
-    cancelSize: { type: 'select', options: BUTTON_SIZES, defaultValue: 'default' },
+    size: {
+      type: 'select',
+      options: ['default', 'sm'],
+      defaultValue: 'default',
+    },
+    actionVariant: {
+      type: 'select',
+      options: BUTTON_VARIANTS,
+      defaultValue: 'default',
+    },
+    actionSize: {
+      type: 'select',
+      options: BUTTON_SIZES,
+      defaultValue: 'default',
+    },
+    cancelVariant: {
+      type: 'select',
+      options: BUTTON_VARIANTS,
+      defaultValue: 'outline',
+    },
+    cancelSize: {
+      type: 'select',
+      options: BUTTON_SIZES,
+      defaultValue: 'default',
+    },
+
+    /* media: 제목 위 아이콘 영역 예시 (AlertDialogMedia) */
+    media: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'media',
+    },
   },
 
   /* defaultOpen은 처음 마운트될 때만 적용되므로 key로 다시 마운트 */
-  render: ({ size, defaultOpen, title, description, media, actionVariant, actionSize, cancelVariant, cancelSize }) => (
+  render: ({ size, defaultOpen, actionVariant, actionSize, cancelVariant, cancelSize, media }) => (
     <AlertDialog key={String(defaultOpen)} defaultOpen={defaultOpen}>
       <AlertDialogTrigger asChild>
-        <Button variant="outline">Delete Project</Button>
+        <Button variant="outline">프로젝트 삭제</Button>
       </AlertDialogTrigger>
       <AlertDialogContent size={size}>
         <AlertDialogHeader>
@@ -59,22 +81,22 @@ export default definePlayground({
               <Trash2Icon />
             </AlertDialogMedia>
           )}
-          <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription>{description}</AlertDialogDescription>
+          <AlertDialogTitle>{TITLE}</AlertDialogTitle>
+          <AlertDialogDescription>{DESCRIPTION}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel variant={cancelVariant} size={cancelSize}>
-            Cancel
+            취소
           </AlertDialogCancel>
           <AlertDialogAction variant={actionVariant} size={actionSize}>
-            Delete
+            삭제
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
   ),
 
-  code: ({ title, description, media, actionVariant, actionSize, cancelVariant, cancelSize }, formatProps) =>
+  code: ({ actionVariant, actionSize, cancelVariant, cancelSize, media }, formatProps) =>
     [
       ...(media ? [`import { Trash2Icon } from 'lucide-react';`] : []),
       `import {`,
@@ -93,17 +115,17 @@ export default definePlayground({
       '',
       `<AlertDialog${formatProps(['defaultOpen'])}>`,
       '  <AlertDialogTrigger asChild>',
-      '    <Button variant="outline">Delete Project</Button>',
+      '    <Button variant="outline">프로젝트 삭제</Button>',
       '  </AlertDialogTrigger>',
       `  <AlertDialogContent${formatProps(['size'])}>`,
       '    <AlertDialogHeader>',
       ...(media ? ['      <AlertDialogMedia>', '        <Trash2Icon />', '      </AlertDialogMedia>'] : []),
-      `      <AlertDialogTitle>${title}</AlertDialogTitle>`,
-      `      <AlertDialogDescription>${description}</AlertDialogDescription>`,
+      `      <AlertDialogTitle>${TITLE}</AlertDialogTitle>`,
+      `      <AlertDialogDescription>${DESCRIPTION}</AlertDialogDescription>`,
       '    </AlertDialogHeader>',
       '    <AlertDialogFooter>',
-      `      <AlertDialogCancel${buttonProps(cancelVariant, 'outline', cancelSize)}>Cancel</AlertDialogCancel>`,
-      `      <AlertDialogAction${buttonProps(actionVariant, 'default', actionSize)}>Delete</AlertDialogAction>`,
+      `      <AlertDialogCancel${buttonProps(cancelVariant, 'outline', cancelSize)}>취소</AlertDialogCancel>`,
+      `      <AlertDialogAction${buttonProps(actionVariant, 'default', actionSize)}>삭제</AlertDialogAction>`,
       '    </AlertDialogFooter>',
       '  </AlertDialogContent>',
       '</AlertDialog>',

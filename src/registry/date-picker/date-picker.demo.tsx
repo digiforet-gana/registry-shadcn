@@ -30,21 +30,22 @@ export default definePlayground({
   component: 'DatePicker',
   importPath: '@/components/ui/date-picker',
   controls: {
-    /* 선택한 날짜가 없을 때 표시할 문구 */
+    captionLayout: {
+      type: 'select',
+      options: ['label', 'dropdown'],
+      defaultValue: 'label',
+    },
     placeholder: { type: 'text', defaultValue: 'YYYY-MM-DD' },
-    /*
-     * 달력 상단의 연 / 월 표시 방식 (calendarProps의 captionLayout 예시)
-     * label : "2026년 12월" 글자로 표시하고 화살표로 한 달씩 이동
-     * dropdown : 연도, 월 선택 상자로 표시해서 바로 이동 (생년월일처럼 먼 날짜를 선택할 때 유용)
-     */
-    captionLayout: { type: 'select', options: ['label', 'dropdown'], defaultValue: 'label' },
-    /* 오늘 이전 날짜 선택 불가 (컴포넌트 prop 아님, calendarProps의 disabled 예시) */
-    disablePast: { type: 'boolean', defaultValue: false },
-    /* 날짜를 선택하면 달력 닫기 */
     closeOnSelect: { type: 'boolean', defaultValue: true },
+    disablePast: {
+      type: 'boolean',
+      defaultValue: false,
+    },
     disabled: { type: 'boolean', defaultValue: false },
-    /* 유효성 검사 실패 상태 (빨간 테두리 / 링 표시) */
-    'aria-invalid': { type: 'boolean', defaultValue: false },
+    'aria-invalid': {
+      type: 'boolean',
+      defaultValue: false,
+    },
   },
 
   render: (props) => <DatePickerPreview {...props} />,

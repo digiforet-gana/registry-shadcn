@@ -7,10 +7,15 @@ export default definePlayground({
   component: 'AuthLayout',
   importPath: '@/components/ui/auth-layout',
   controls: {
-    /* LayoutAside 사용 여부와 위치 (컴포넌트 prop 아님, none: 가운데 정렬형, left/right: 좌우 분할형) */
-    aside: { type: 'select', options: ['none', 'left', 'right'], defaultValue: 'none' },
-    /* 미리보기 폼을 길게 표시 (컴포넌트 prop 아님, 스크롤 시 LayoutAside 고정 동작 확인용) */
-    longContent: { type: 'boolean', defaultValue: false },
+    aside: {
+      type: 'select',
+      options: ['none', 'left', 'right'],
+      defaultValue: 'none',
+    },
+    longContent: {
+      type: 'boolean',
+      defaultValue: false,
+    },
   },
   render: ({ aside, longContent }) => {
     const layoutAside = (

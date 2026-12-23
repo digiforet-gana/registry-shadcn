@@ -10,57 +10,80 @@ export default definePlayground({
   component: 'Card',
   importPath: '@/components/ui/card',
   controls: {
-    size: { type: 'select', options: ['default', 'sm'], defaultValue: 'default' },
-    title: { type: 'text', defaultValue: 'Card Title' },
-    description: { type: 'text', defaultValue: 'Card Description' },
-    content: { type: 'text', defaultValue: 'Card Content' },
-    /* 헤더 우측 동작 버튼 (CardAction) */
-    action: { type: 'boolean', defaultValue: false },
-    /* 맨 위에 이미지를 두면 상단 여백이 사라지고 모서리가 카드에 맞춰 둥글게 처리됨 */
-    image: { type: 'boolean', defaultValue: false },
-    footer: { type: 'boolean', defaultValue: true },
+    /* basic: Card 자체의 props */
+    size: {
+      type: 'select',
+      options: ['default', 'sm'],
+      defaultValue: 'default',
+    },
+
+    /* image: 맨 위 커버 이미지 (맨 위에 두면 상단 여백이 사라지고 모서리가 카드에 맞춰 둥글게 처리됨) */
+    image: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'image',
+    },
+    /* action: 헤더 우측 동작 버튼 (CardAction) */
+    action: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'action',
+    },
+    /* footer: 하단 영역 (CardFooter) */
+    footer: { type: 'boolean', defaultValue: true, group: 'footer' },
   },
 
-  render: ({ size, title, description, content, action, image, footer }) => (
+  render: ({ size, image, action, footer }) => (
     <Card size={size} className="w-full max-w-sm">
-      {image && <img src={IMAGE_SRC} alt="Cover" className="aspect-video w-full object-cover" />}
+      {image && <img src={IMAGE_SRC} alt="커버 이미지" className="aspect-video w-full object-cover" />}
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>{description}</CardDescription>
+        <CardTitle>카드 제목</CardTitle>
+        <CardDescription>카드 설명</CardDescription>
         {action && (
           <CardAction>
-            <Button variant="ghost" size="icon-sm" aria-label="More" onClick={() => {}}>
+            <Button variant="ghost" size="icon-sm" aria-label="더보기" onClick={() => {}}>
               <EllipsisVerticalIcon />
             </Button>
           </CardAction>
         )}
       </CardHeader>
       <CardContent>
-        <p>{content}</p>
+        <p>카드 내용</p>
       </CardContent>
       {footer && (
         <CardFooter>
-          <p>Card Footer</p>
+          <p>카드 푸터</p>
         </CardFooter>
       )}
     </Card>
   ),
 
-  code: ({ title, description, content, action, image, footer }, formatProps) => {
-    const components = ['Card', 'CardContent', 'CardDescription', 'CardHeader', 'CardTitle'];
-    if (action) components.push('CardAction');
-    if (footer) components.push('CardFooter');
+  code: ({ image, action, footer }, formatProps) => {
+    const components = [
+      'Card',
+      ...(action ? ['CardAction'] : []),
+      'CardContent',
+      'CardDescription',
+      ...(footer ? ['CardFooter'] : []),
+      'CardHeader',
+      'CardTitle',
+    ];
 
-    const lines = [
+    return [
+      ...(action
+        ? [`import { EllipsisVerticalIcon } from 'lucide-react';`, `import { Button } from '@/components/ui/button';`]
+        : []),
+      `import { ${components.join(', ')} } from '@/components/ui/card';`,
+      '',
       `<Card${formatProps(['size'])} className="w-full max-w-sm">`,
-      ...(image ? [`  <img src="${IMAGE_SRC}" alt="Cover" className="aspect-video w-full object-cover" />`] : []),
+      ...(image ? [`  <img src="${IMAGE_SRC}" alt="커버 이미지" className="aspect-video w-full object-cover" />`] : []),
       '  <CardHeader>',
-      `    <CardTitle>${title}</CardTitle>`,
-      `    <CardDescription>${description}</CardDescription>`,
+      '    <CardTitle>카드 제목</CardTitle>',
+      '    <CardDescription>카드 설명</CardDescription>',
       ...(action
         ? [
             '    <CardAction>',
-            '      <Button variant="ghost" size="icon-sm" aria-label="More" onClick={() => {}}>',
+            '      <Button variant="ghost" size="icon-sm" aria-label="더보기" onClick={() => {}}>',
             '        <EllipsisVerticalIcon />',
             '      </Button>',
             '    </CardAction>',
@@ -68,19 +91,10 @@ export default definePlayground({
         : []),
       '  </CardHeader>',
       '  <CardContent>',
-      `    <p>${content}</p>`,
+      '    <p>카드 내용</p>',
       '  </CardContent>',
-      ...(footer ? ['  <CardFooter>', '    <p>Card Footer</p>', '  </CardFooter>'] : []),
+      ...(footer ? ['  <CardFooter>', '    <p>카드 푸터</p>', '  </CardFooter>'] : []),
       '</Card>',
-    ];
-
-    const imports = [
-      ...(action
-        ? [`import { EllipsisVerticalIcon } from 'lucide-react';`, `import { Button } from '@/components/ui/button';`]
-        : []),
-      `import { ${components.sort().join(', ')} } from '@/components/ui/card';`,
-    ];
-
-    return `${imports.join('\n')}\n\n${lines.join('\n')}`;
+    ].join('\n');
   },
 });

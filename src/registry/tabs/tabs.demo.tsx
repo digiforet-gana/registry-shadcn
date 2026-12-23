@@ -1,20 +1,26 @@
 import { LockIcon, SettingsIcon, UserIcon } from 'lucide-react';
-import { definePlayground } from '@/lib/playground';
+import { definePlayground, formatDataArray, raw } from '@/lib/playground';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './tabs';
 
 const TABS = [
   {
     value: 'account',
-    label: 'Account',
-    content: 'Make changes to your account here.',
+    label: '계정',
+    content: '계정 정보를 수정할 수 있습니다.',
     icon: UserIcon,
     iconName: 'UserIcon',
   },
-  { value: 'password', label: 'Password', content: 'Change your password here.', icon: LockIcon, iconName: 'LockIcon' },
+  {
+    value: 'password',
+    label: '비밀번호',
+    content: '비밀번호를 변경할 수 있습니다.',
+    icon: LockIcon,
+    iconName: 'LockIcon',
+  },
   {
     value: 'settings',
-    label: 'Settings',
-    content: 'Manage your preferences here.',
+    label: '설정',
+    content: '환경설정을 관리할 수 있습니다.',
     icon: SettingsIcon,
     iconName: 'SettingsIcon',
   },
@@ -25,39 +31,64 @@ export default definePlayground({
   component: 'Tabs',
   importPath: '@/components/ui/tabs',
   controls: {
-    /* TabsList 스타일 (default: 배경형, line: 밑줄형) */
-    variant: { type: 'select', options: ['default', 'line'], defaultValue: 'default' },
-    orientation: { type: 'select', options: ['horizontal', 'vertical'], defaultValue: 'horizontal' },
-    /* 처음 선택된 탭 (상태를 직접 관리할 때는 value + onValueChange 사용) */
-    defaultValue: { type: 'select', options: ['account', 'password', 'settings'], defaultValue: 'account' },
-    /* automatic: 방향키로 포커스만 옮겨도 탭 전환, manual: Enter / Space를 눌러야 전환 */
-    activationMode: { type: 'select', options: ['automatic', 'manual'], defaultValue: 'automatic' },
-    /* 방향키로 이동할 때 마지막 탭에서 첫 탭으로 순환 (TabsList prop) */
-    loop: { type: 'boolean', defaultValue: true },
-    /* 글자 방향 (rtl이면 탭 순서와 방향키 동작이 좌우 반전) */
-    dir: { type: 'select', options: ['ltr', 'rtl'], defaultValue: 'ltr' },
-    /* 탭 아이콘 위치 (data-icon 값에 따라 해당 쪽 여백이 줄어듦) */
-    icon: { type: 'select', options: ['none', 'inline-start', 'inline-end'], defaultValue: 'none' },
-    /* 마지막 탭 비활성화 */
+    /* basic: Tabs / TabsList / TabsTrigger의 props */
+    variant: {
+      type: 'select',
+      options: ['default', 'line'],
+      defaultValue: 'default',
+    },
+    orientation: {
+      type: 'select',
+      options: ['horizontal', 'vertical'],
+      defaultValue: 'horizontal',
+    },
+    defaultValue: {
+      type: 'select',
+      options: ['account', 'password', 'settings'],
+      defaultValue: 'account',
+    },
+    activationMode: {
+      type: 'select',
+      options: ['automatic', 'manual'],
+      defaultValue: 'automatic',
+    },
+    loop: {
+      type: 'boolean',
+      defaultValue: true,
+    },
     disabled: { type: 'boolean', defaultValue: false },
+
+    /* icon: 탭 제목 옆 아이콘 예시 */
+    icon: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'icon',
+    },
+    'data-icon': {
+      type: 'select',
+      options: ['inline-start', 'inline-end'],
+      defaultValue: 'inline-start',
+      group: 'icon',
+      disabled: { when: (values) => values.icon !== true },
+    },
   },
 
-  render: ({ variant, orientation, defaultValue, activationMode, loop, dir, icon, disabled }) => (
+  render: ({ variant, orientation, defaultValue, activationMode, loop, disabled, icon, 'data-icon': dataIcon }) => (
     /* defaultValue는 처음 렌더링될 때만 적용되므로 값이 바뀌면 key로 다시 마운트 */
     <Tabs
       key={defaultValue}
       defaultValue={defaultValue}
       orientation={orientation}
       activationMode={activationMode}
-      dir={dir}
       className="w-full max-w-sm"
     >
       <TabsList variant={variant} loop={loop}>
-        {TABS.map(({ value, label, icon: Icon }, index) => (
-          <TabsTrigger key={value} value={value} disabled={disabled && index === TABS.length - 1}>
-            {icon === 'inline-start' && <Icon data-icon="inline-start" />}
-            {label}
-            {icon === 'inline-end' && <Icon data-icon="inline-end" />}
+        {TABS.map((tab, index) => (
+          <TabsTrigger key={tab.value} value={tab.value} disabled={disabled && index === TABS.length - 1}>
+            {/* 아이콘은 data-icon으로 위치(텍스트 앞 / 뒤)에 맞게 여백 조정 */}
+            {icon && dataIcon === 'inline-start' && <tab.icon data-icon={dataIcon} />}
+            {tab.label}
+            {icon && dataIcon === 'inline-end' && <tab.icon data-icon={dataIcon} />}
           </TabsTrigger>
         ))}
       </TabsList>
@@ -69,30 +100,42 @@ export default definePlayground({
     </Tabs>
   ),
 
-  code: ({ defaultValue, icon, disabled }, formatProps) => {
-    const triggers = TABS.flatMap((tab, index) => {
-      const open = `    <TabsTrigger value="${tab.value}"${disabled && index === TABS.length - 1 ? ' disabled' : ''}>`;
-
-      if (icon === 'none') return [`${open}${tab.label}</TabsTrigger>`];
-
-      const iconCode = `<${tab.iconName} data-icon="${icon}" />`;
-      const content = icon === 'inline-start' ? [iconCode, tab.label] : [tab.label, iconCode];
-
-      return [open, ...content.map((line) => `      ${line}`), '    </TabsTrigger>'];
-    });
-    const contents = TABS.map((tab) => `  <TabsContent value="${tab.value}">${tab.content}</TabsContent>`);
+  code: ({ defaultValue, disabled, icon, 'data-icon': dataIcon }, formatProps) => {
+    /* 아이콘은 컴포넌트이므로 따옴표 없이 표시, 마지막 탭 비활성화는 데이터의 disabled로 지정 */
+    const tabs = TABS.map((tab, index) => ({
+      value: tab.value,
+      label: tab.label,
+      content: tab.content,
+      icon: icon ? raw(tab.iconName) : undefined,
+      disabled: disabled && index === TABS.length - 1 ? true : undefined,
+    }));
     const icons = TABS.map((tab) => tab.iconName).join(', ');
 
     return [
-      ...(icon !== 'none' ? [`import { ${icons} } from 'lucide-react';`] : []),
+      ...(icon ? [`import { ${icons} } from 'lucide-react';`] : []),
       `import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';`,
       '',
+      ...formatDataArray('tabs', tabs),
+      '',
       /* defaultValue는 기본값이어도 처음 선택될 탭을 지정해야 하므로 항상 표시 */
-      `<Tabs defaultValue="${defaultValue}"${formatProps(['orientation', 'activationMode', 'dir'])} className="w-full max-w-sm">`,
+      `<Tabs defaultValue="${defaultValue}"${formatProps(['orientation', 'activationMode'])} className="w-full max-w-sm">`,
       `  <TabsList${formatProps(['variant', 'loop'])}>`,
-      ...triggers,
+      '    {tabs.map((tab) => (',
+      `      <TabsTrigger key={tab.value} value={tab.value}${disabled ? ' disabled={tab.disabled}' : ''}>`,
+      /* 아이콘을 끄면 텍스트만, 켜면 data-icon에 따라 텍스트 앞 / 뒤에 배치 */
+      ...(!icon
+        ? ['        {tab.label}']
+        : dataIcon === 'inline-start'
+          ? [`        <tab.icon data-icon="${dataIcon}" />`, '        {tab.label}']
+          : ['        {tab.label}', `        <tab.icon data-icon="${dataIcon}" />`]),
+      '      </TabsTrigger>',
+      '    ))}',
       '  </TabsList>',
-      ...contents,
+      '  {tabs.map((tab) => (',
+      '    <TabsContent key={tab.value} value={tab.value}>',
+      '      {tab.content}',
+      '    </TabsContent>',
+      '  ))}',
       '</Tabs>',
     ].join('\n');
   },

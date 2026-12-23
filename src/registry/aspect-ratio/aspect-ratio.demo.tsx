@@ -1,46 +1,57 @@
 import { definePlayground } from '@/lib/playground';
 import { AspectRatio } from './aspect-ratio';
 
-/* 표시 이름 → [가로, 세로] */
-const RATIOS = {
-  '16:9': [16, 9],
-  '4:3': [4, 3],
-  '1:1': [1, 1],
-  '3:4': [3, 4],
-  '9:16': [9, 16],
-} as const;
+/* 입력값을 양수로 변환 (숫자로 읽을 수 없거나 0 이하면 null) */
+const toPositiveNumber = (input: string) => {
+  const text = input.trim();
+  const value = Number(text);
+
+  return text !== '' && value > 0 ? value : null;
+};
+
+/*
+ * '가로:세로' 입력값을 비율로 변환
+ * 둘 중 하나라도 잘못된 값이면 null (AspectRatio 기본 비율 1:1로 표시)
+ */
+const parseRatio = (input: string) => {
+  const [widthInput = '', heightInput = ''] = input.split(':');
+  const [x, y] = [toPositiveNumber(widthInput), toPositiveNumber(heightInput)];
+
+  return x !== null && y !== null ? { value: x / y, expression: `${x} / ${y}`, label: `${x}:${y}` } : null;
+};
 
 /* 사이트 플레이그라운드 전용 파일 (registry.json에 등록하지 않으므로 배포되지 않음) */
 export default definePlayground({
   component: 'AspectRatio',
   importPath: '@/components/ui/aspect-ratio',
   controls: {
-    /* 가로 : 세로 비율 (너비에 맞춰 높이가 자동으로 정해짐) */
-    ratio: { type: 'select', options: ['16:9', '4:3', '1:1', '3:4', '9:16'], defaultValue: '16:9' },
+    ratio: { type: 'ratio', defaultValue: '1:1' },
   },
 
   /* AspectRatio는 감싸는 영역의 너비를 기준으로 높이를 정함 */
-  render: ({ ratio }) => {
-    const [x, y] = RATIOS[ratio];
+  render: ({ ratio: ratioInput }) => {
+    const ratio = parseRatio(ratioInput);
 
     return (
       <div className="w-64">
-        <AspectRatio ratio={x / y} className="flex items-center justify-center rounded-lg bg-muted">
-          <span className="text-sm font-medium text-muted-foreground">{ratio}</span>
+        <AspectRatio ratio={ratio?.value} className="flex items-center justify-center rounded-lg bg-muted">
+          <span className="text-sm font-medium text-muted-foreground">{ratio?.label ?? '1:1'}</span>
         </AspectRatio>
       </div>
     );
   },
 
-  code: ({ ratio }) => {
-    const [x, y] = RATIOS[ratio];
+  code: ({ ratio: ratioInput }) => {
+    const ratio = parseRatio(ratioInput);
+    /* 1:1(기본값)이면 ratio 생략 */
+    const ratioProp = ratio && ratio.value !== 1 ? ` ratio={${ratio.expression}}` : '';
 
     return [
       `import { AspectRatio } from '@/components/ui/aspect-ratio';`,
       '',
       '<div className="w-64">',
-      `  <AspectRatio ratio={${x} / ${y}} className="flex items-center justify-center rounded-lg bg-muted">`,
-      `    <span className="text-sm font-medium text-muted-foreground">${ratio}</span>`,
+      `  <AspectRatio${ratioProp} className="flex items-center justify-center rounded-lg bg-muted">`,
+      `    <span className="text-sm font-medium text-muted-foreground">${ratio?.label ?? '1:1'}</span>`,
       '  </AspectRatio>',
       '</div>',
     ].join('\n');

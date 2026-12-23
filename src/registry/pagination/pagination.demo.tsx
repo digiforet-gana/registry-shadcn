@@ -12,20 +12,8 @@ import {
 
 /* 공식 예제처럼 2페이지가 선택된 상태로 표시 */
 const CURRENT_PAGE = 2;
-
-/*
- * 표시할 페이지 목록
- * - ellipsis: 처음 / 마지막 / 현재 ±1 페이지만 표시하고 나머지는 생략 기호
- * - ellipsis 아님: 모든 페이지 표시
- */
-const getPages = (current: number, total: number, ellipsis: boolean): (number | 'ellipsis')[] => {
-  if (!ellipsis) return Array.from({ length: total }, (_, i) => i + 1);
-
-  const pages = new Set([1, total, current - 1, current, current + 1]);
-  const sorted = [...pages].filter((page) => page >= 1 && page <= total).sort((a, b) => a - b);
-
-  return sorted.flatMap((page, index) => (index > 0 && page - sorted[index - 1] > 1 ? ['ellipsis', page] : [page]));
-};
+/* 전체 페이지 수 */
+const TOTAL_PAGES = 10;
 
 /* 데모에서는 링크 이동 방지 */
 const preventNavigation = (event: MouseEvent) => event.preventDefault();
@@ -35,74 +23,97 @@ export default definePlayground({
   component: 'Pagination',
   importPath: '@/components/ui/pagination',
   controls: {
-    /* 전체 페이지 수 (페이지가 많으면 생략 기호로 줄여서 표시) */
-    totalPages: { type: 'select', options: ['5', '10', '20'], defaultValue: '10' },
-    /* 페이지가 많을 때 생략 기호(…)로 줄여서 표시 (끄면 모든 페이지 표시) */
-    ellipsis: { type: 'boolean', defaultValue: true },
-    /* 이전 / 다음 버튼 문구 (좁은 화면에서는 숨겨지고 화살표만 표시) */
-    previousText: { type: 'text', defaultValue: 'Previous' },
-    nextText: { type: 'text', defaultValue: 'Next' },
-    /* 페이지 번호 링크(PaginationLink)의 버튼 크기 (기본값 icon, 이전 / 다음 버튼은 항상 default) */
     size: {
       type: 'select',
       options: ['default', 'xs', 'sm', 'lg', 'icon', 'icon-xs', 'icon-sm', 'icon-lg'],
       defaultValue: 'icon',
     },
+
+    /* ellipsis: 페이지 번호 생략 예시 */
+    ellipsis: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'ellipsis',
+    },
   },
 
-  render: ({ totalPages, ellipsis, previousText, nextText, size }) => (
+  render: ({ size, ellipsis }) => (
     <Pagination>
       <PaginationContent>
         <PaginationItem>
-          <PaginationPrevious href="#" text={previousText} onClick={preventNavigation} />
+          <PaginationPrevious href="#" text="이전" onClick={preventNavigation} />
         </PaginationItem>
-        {getPages(CURRENT_PAGE, Number(totalPages), ellipsis).map((page, index) =>
-          page === 'ellipsis' ? (
-            <PaginationItem key={`ellipsis-${index}`}>
-              <PaginationEllipsis />
-            </PaginationItem>
-          ) : (
-            <PaginationItem key={page}>
-              {/* isActive: 현재 페이지 표시 */}
-              <PaginationLink href="#" isActive={page === CURRENT_PAGE} size={size} onClick={preventNavigation}>
-                {page}
-              </PaginationLink>
-            </PaginationItem>
-          ),
-        )}
+        {Array.from({ length: TOTAL_PAGES }, (_, index) => index + 1).map((page) => {
+          /* 생략하지 않으면 모든 페이지, 생략하면 처음 / 마지막 / 현재 ±1 페이지만 번호로 표시 */
+          if (!ellipsis || page === 1 || page === TOTAL_PAGES || Math.abs(page - CURRENT_PAGE) <= 1) {
+            return (
+              <PaginationItem key={page}>
+                {/* isActive: 현재 페이지 표시 */}
+                <PaginationLink href="#" isActive={page === CURRENT_PAGE} size={size} onClick={preventNavigation}>
+                  {page}
+                </PaginationLink>
+              </PaginationItem>
+            );
+          }
+          /* 현재 ±2 위치에 생략 기호(…)를 한 번씩 표시하고, 나머지 페이지는 생략 */
+          if (Math.abs(page - CURRENT_PAGE) === 2) {
+            return (
+              <PaginationItem key={page}>
+                <PaginationEllipsis />
+              </PaginationItem>
+            );
+          }
+          return null;
+        })}
         <PaginationItem>
-          <PaginationNext href="#" text={nextText} onClick={preventNavigation} />
+          <PaginationNext href="#" text="다음" onClick={preventNavigation} />
         </PaginationItem>
       </PaginationContent>
     </Pagination>
   ),
 
-  code: ({ totalPages, ellipsis, previousText, nextText }, formatProps) => {
+  code: ({ ellipsis }, formatProps) => {
     const sizeAttr = formatProps(['size']);
-    const previousAttr = previousText === 'Previous' ? '' : ` text="${previousText}"`;
-    const nextAttr = nextText === 'Next' ? '' : ` text="${nextText}"`;
-    const pages = getPages(CURRENT_PAGE, Number(totalPages), ellipsis);
-    const items = pages.flatMap((page) => {
-      if (page === 'ellipsis') {
-        return ['      <PaginationItem>', '        <PaginationEllipsis />', '      </PaginationItem>'];
-      }
-
-      const activeAttr = page === CURRENT_PAGE ? ' isActive' : '';
-      return [
-        '      <PaginationItem>',
-        `        <PaginationLink href="#"${activeAttr}${sizeAttr} onClick={preventNavigation}>`,
-        `          ${page}`,
-        '        </PaginationLink>',
-        '      </PaginationItem>',
-      ];
-    });
+    const link = [
+      '<PaginationItem key={page}>',
+      `  <PaginationLink href="#" isActive={page === currentPage}${sizeAttr} onClick={preventNavigation}>`,
+      '    {page}',
+      '  </PaginationLink>',
+      '</PaginationItem>',
+    ];
+    /* 생략 기호를 쓰면 페이지마다 번호 / 생략 기호 / 생략을 나눠 표시, 아니면 모든 페이지 번호 표시 */
+    const pages = ellipsis
+      ? [
+          '{Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => {',
+          '  /* 처음 / 마지막 / 현재 ±1 페이지는 번호로 표시 */',
+          '  if (page === 1 || page === totalPages || Math.abs(page - currentPage) <= 1) {',
+          '    return (',
+          ...link.map((line) => `      ${line}`),
+          '    );',
+          '  }',
+          '  /* 현재 ±2 위치에 생략 기호(…)를 한 번씩 표시하고, 나머지 페이지는 생략 */',
+          '  if (Math.abs(page - currentPage) === 2) {',
+          '    return (',
+          '      <PaginationItem key={page}>',
+          '        <PaginationEllipsis />',
+          '      </PaginationItem>',
+          '    );',
+          '  }',
+          '  return null;',
+          '})}',
+        ]
+      : [
+          '{Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (',
+          ...link.map((line) => `  ${line}`),
+          '))}',
+        ];
 
     return [
       `import type { MouseEvent } from 'react';`,
       'import {',
       '  Pagination,',
       '  PaginationContent,',
-      ...(pages.includes('ellipsis') ? ['  PaginationEllipsis,'] : []),
+      ...(ellipsis ? ['  PaginationEllipsis,'] : []),
       '  PaginationItem,',
       '  PaginationLink,',
       '  PaginationNext,',
@@ -112,19 +123,20 @@ export default definePlayground({
       '/* 예시에서는 링크 이동 방지 (실제로는 href에 페이지 주소를 지정하거나 onClick에서 페이지 변경) */',
       'const preventNavigation = (event: MouseEvent) => event.preventDefault();',
       '',
-      'export const PaginationDemo = () => (',
-      '  <Pagination>',
-      '    <PaginationContent>',
-      '      <PaginationItem>',
-      `        <PaginationPrevious href="#"${previousAttr} onClick={preventNavigation} />`,
-      '      </PaginationItem>',
-      ...items,
-      '      <PaginationItem>',
-      `        <PaginationNext href="#"${nextAttr} onClick={preventNavigation} />`,
-      '      </PaginationItem>',
-      '    </PaginationContent>',
-      '  </Pagination>',
-      ');',
+      `const currentPage = ${CURRENT_PAGE};`,
+      `const totalPages = ${TOTAL_PAGES};`,
+      '',
+      '<Pagination>',
+      '  <PaginationContent>',
+      '    <PaginationItem>',
+      '      <PaginationPrevious href="#" text="이전" onClick={preventNavigation} />',
+      '    </PaginationItem>',
+      ...pages.map((line) => `    ${line}`),
+      '    <PaginationItem>',
+      '      <PaginationNext href="#" text="다음" onClick={preventNavigation} />',
+      '    </PaginationItem>',
+      '  </PaginationContent>',
+      '</Pagination>',
     ].join('\n');
   },
 });

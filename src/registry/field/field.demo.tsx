@@ -1,4 +1,5 @@
 import { definePlayground } from '@/lib/playground';
+import { Checkbox } from '../checkbox/checkbox';
 import { Input } from '../input/input';
 import {
   Field,
@@ -9,37 +10,62 @@ import {
   FieldLabel,
   FieldLegend,
   FieldSet,
+  FieldTitle,
 } from './field';
 
-const DESCRIPTION = 'Choose a unique username for your account.';
-const ERROR = 'This username is already taken.';
-const LEGEND = 'Profile';
+const LABEL = '사용자 이름';
+const DESCRIPTION = '계정에서 사용할 고유한 사용자 이름을 정하세요.';
+const ERROR = '이미 사용 중인 사용자 이름입니다.';
+const LEGEND = '프로필';
+const CHOICE_TITLE = '뉴스레터 구독';
+const CHOICE_DESCRIPTION = '새 기능과 업데이트 소식을 이메일로 받습니다.';
 
 /* 사이트 플레이그라운드 전용 파일 (registry.json에 등록하지 않으므로 배포되지 않음) */
 export default definePlayground({
   component: 'Field',
   importPath: '@/components/ui/field',
   controls: {
-    /*
-     * 레이블과 입력 요소 배치
-     * vertical: 위아래, horizontal: 좌우, responsive: FieldGroup 폭이 넓으면 좌우 / 좁으면 위아래
-     */
-    orientation: { type: 'select', options: ['vertical', 'horizontal', 'responsive'], defaultValue: 'vertical' },
-    label: { type: 'text', defaultValue: 'Username' },
-    /* 입력 요소 아래 도움말 (FieldDescription) */
-    description: { type: 'boolean', defaultValue: true },
-    /* 오류 상태 (Field data-invalid + 입력 aria-invalid + FieldError) */
-    invalid: { type: 'boolean', defaultValue: false },
-    /* 비활성화 상태 (Field data-disabled + 입력 disabled) */
-    disabled: { type: 'boolean', defaultValue: false },
-    /* FieldSet으로 감싸고 제목(FieldLegend) 표시 */
-    legend: { type: 'boolean', defaultValue: false },
-    /* FieldLegend의 variant (legend: 큰 제목, label: 레이블 크기의 제목) */
-    legendVariant: { type: 'select', options: ['legend', 'label'], defaultValue: 'legend' },
+    /* basic: Field 패밀리의 props */
+    orientation: {
+      type: 'select',
+      options: ['vertical', 'horizontal', 'responsive'],
+      defaultValue: 'vertical',
+    },
+    legendVariant: {
+      type: 'select',
+      options: ['legend', 'label'],
+      defaultValue: 'legend',
+      disabled: { when: (values) => values.legend !== true },
+    },
+    disabled: {
+      type: 'boolean',
+      defaultValue: false,
+    },
+    invalid: {
+      type: 'boolean',
+      defaultValue: false,
+    },
+
+    /* content: 필드 주변에 넣는 예시 구성 (레이블과 입력은 항상 표시) */
+    legend: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'content',
+    },
+    description: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'content',
+    },
+    choice: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'content',
+    },
   },
 
-  render: ({ orientation, label, description, invalid, disabled, legend, legendVariant }) => {
-    const fieldLabel = <FieldLabel htmlFor="field-username">{label}</FieldLabel>;
+  render: ({ orientation, invalid, disabled, legendVariant, legend, description, choice }) => {
+    const fieldLabel = <FieldLabel htmlFor="field-username">{LABEL}</FieldLabel>;
     const input = <Input id="field-username" placeholder="shadcn" aria-invalid={invalid} disabled={disabled} />;
     const extras = (
       <>
@@ -47,7 +73,6 @@ export default definePlayground({
         {invalid && <FieldError>{ERROR}</FieldError>}
       </>
     );
-
     const group = (
       <FieldGroup className="max-w-lg">
         <Field orientation={orientation} data-invalid={invalid || undefined} data-disabled={disabled || undefined}>
@@ -68,32 +93,46 @@ export default definePlayground({
             </>
           )}
         </Field>
+        {/* 선택 카드: FieldLabel 안에 Field를 넣으면 카드 형태, 제목은 FieldTitle로 표시 */}
+        {choice && (
+          <FieldLabel htmlFor="field-newsletter">
+            <Field orientation="horizontal">
+              <Checkbox id="field-newsletter" />
+              <FieldContent>
+                <FieldTitle>{CHOICE_TITLE}</FieldTitle>
+                <FieldDescription>{CHOICE_DESCRIPTION}</FieldDescription>
+              </FieldContent>
+            </Field>
+          </FieldLabel>
+        )}
       </FieldGroup>
     );
 
-    if (!legend) return group;
-
-    return (
+    /* legend를 켜면 FieldSet으로 감싸고 제목(FieldLegend) 표시 */
+    return legend ? (
       <FieldSet className="w-full max-w-lg">
         <FieldLegend variant={legendVariant}>{LEGEND}</FieldLegend>
         {group}
       </FieldSet>
+    ) : (
+      <div className="w-full max-w-lg">{group}</div>
     );
   },
 
-  code: ({ orientation, label, description, invalid, disabled, legend: hasLegend }, formatProps) => {
+  code: ({ orientation, invalid, disabled, legend, description, choice }, formatProps) => {
     const isVertical = orientation === 'vertical';
     const components = [
       'Field',
-      ...(isVertical ? [] : ['FieldContent']),
-      ...(description ? ['FieldDescription'] : []),
+      ...(!isVertical || choice ? ['FieldContent'] : []),
+      ...(description || choice ? ['FieldDescription'] : []),
       ...(invalid ? ['FieldError'] : []),
       'FieldGroup',
       'FieldLabel',
-      ...(hasLegend ? ['FieldLegend', 'FieldSet'] : []),
+      ...(legend ? ['FieldLegend', 'FieldSet'] : []),
+      ...(choice ? ['FieldTitle'] : []),
     ];
     const fieldAttrs = `${formatProps(['orientation'])}${invalid ? ' data-invalid' : ''}${disabled ? ' data-disabled' : ''}`;
-    const labelLine = `<FieldLabel htmlFor="username">${label}</FieldLabel>`;
+    const labelLine = `<FieldLabel htmlFor="username">${LABEL}</FieldLabel>`;
     const inputLine = `<Input id="username" placeholder="shadcn"${invalid ? ' aria-invalid' : ''}${disabled ? ' disabled' : ''} />`;
     const extras = [
       ...(description ? [`<FieldDescription>${DESCRIPTION}</FieldDescription>`] : []),
@@ -112,14 +151,28 @@ export default definePlayground({
       `  <Field${fieldAttrs}>`,
       ...body,
       '  </Field>',
+      ...(choice
+        ? [
+            '  <FieldLabel htmlFor="newsletter">',
+            '    <Field orientation="horizontal">',
+            '      <Checkbox id="newsletter" />',
+            '      <FieldContent>',
+            `        <FieldTitle>${CHOICE_TITLE}</FieldTitle>`,
+            `        <FieldDescription>${CHOICE_DESCRIPTION}</FieldDescription>`,
+            '      </FieldContent>',
+            '    </Field>',
+            '  </FieldLabel>',
+          ]
+        : []),
       '</FieldGroup>',
     ];
 
     return [
       `import { ${components.join(', ')} } from '@/components/ui/field';`,
+      ...(choice ? [`import { Checkbox } from '@/components/ui/checkbox';`] : []),
       `import { Input } from '@/components/ui/input';`,
       '',
-      ...(hasLegend
+      ...(legend
         ? [
             '<FieldSet className="w-full max-w-lg">',
             `  <FieldLegend${formatProps(['legendVariant']).replace('legendVariant', 'variant')}>${LEGEND}</FieldLegend>`,

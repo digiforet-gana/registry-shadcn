@@ -62,8 +62,10 @@ export default definePlayground({
   component: 'Chat',
   importPath: '@/components/ui/chat',
   controls: {
-    /* 미리보기 메시지를 많이 표시 (컴포넌트 prop 아님, 메시지 목록 스크롤 동작 확인용) */
-    longMessages: { type: 'boolean', defaultValue: false },
+    longMessages: {
+      type: 'boolean',
+      defaultValue: false,
+    },
   },
   render: (props) => <ChatDemo {...props} />,
   code: ({ longMessages }) => `import { type FormEvent, useState } from 'react';

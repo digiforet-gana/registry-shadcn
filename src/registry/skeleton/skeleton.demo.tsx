@@ -148,11 +148,14 @@ export default definePlayground({
   component: 'Skeleton',
   importPath: '@/components/ui/skeleton',
   controls: {
-    /* Skeleton 자체에는 prop이 없으므로 className으로 모양을 만든 공식 예시를 선택 */
+    /* basic: Skeleton 자체에는 prop이 없음 (className으로 크기 / 모양 지정) */
+
+    /* example: className으로 모양을 만든 공식 예시 */
     example: {
       type: 'select',
       options: ['profile', 'avatar', 'card', 'text', 'form', 'table'],
       defaultValue: 'profile',
+      group: 'example',
     },
   },
 

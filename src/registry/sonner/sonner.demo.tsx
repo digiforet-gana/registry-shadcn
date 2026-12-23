@@ -4,15 +4,15 @@ import { definePlayground } from '@/lib/playground';
 import { Button } from '../button/button';
 import { Toaster } from './sonner';
 
-const MESSAGE = 'Event has been created';
-const DESCRIPTION = 'Sunday, December 03, 2023 at 9:00 AM';
+const MESSAGE = '일정이 등록되었습니다';
+const DESCRIPTION = '2023년 12월 3일 (일) 오전 9:00';
 
 /* 토스트 미리보기 (버튼 + Toaster) */
 const SonnerPreview = ({
   type,
-  position,
   description,
   action,
+  position,
   closeButton,
   richColors,
   expand,
@@ -21,12 +21,11 @@ const SonnerPreview = ({
   visibleToasts,
   gap,
   offset,
-  dir,
 }: {
   type: 'default' | 'success' | 'info' | 'warning' | 'error' | 'loading';
-  position: ToasterProps['position'];
   description: boolean;
   action: boolean;
+  position: ToasterProps['position'];
   closeButton: boolean;
   richColors: boolean;
   expand: boolean;
@@ -35,18 +34,15 @@ const SonnerPreview = ({
   visibleToasts: string;
   gap: string;
   offset: string;
-  dir: ToasterProps['dir'];
 }) => {
   const showToast = () => {
     const options = {
-      ...(description && { description: DESCRIPTION }),
-      ...(action && {
-        action: (
-          <Button variant="ghost" size="icon-sm" aria-label="More" className="ml-auto" onClick={() => {}}>
-            <EllipsisVerticalIcon />
-          </Button>
-        ),
-      }),
+      description: description ? DESCRIPTION : undefined,
+      action: action ? (
+        <Button variant="ghost" size="icon-sm" aria-label="더보기" className="ml-auto" onClick={() => {}}>
+          <EllipsisVerticalIcon />
+        </Button>
+      ) : undefined,
     };
     if (type === 'default') toast(MESSAGE, options);
     else toast[type](MESSAGE, options);
@@ -55,7 +51,7 @@ const SonnerPreview = ({
   return (
     <>
       <Button variant="outline" onClick={showToast}>
-        Show Toast
+        토스트 표시
       </Button>
       <Toaster
         position={position}
@@ -67,7 +63,6 @@ const SonnerPreview = ({
         visibleToasts={Number(visibleToasts)}
         gap={Number(gap)}
         offset={Number(offset)}
-        dir={dir}
       />
     </>
   );
@@ -78,60 +73,84 @@ export default definePlayground({
   component: 'Toaster',
   importPath: '@/components/ui/sonner',
   controls: {
-    /* 토스트 종류 (default 외에는 종류별 아이콘 표시) */
-    type: {
-      type: 'select',
-      options: ['default', 'success', 'info', 'warning', 'error', 'loading'],
-      defaultValue: 'default',
-    },
-    /* 토스트가 나타나는 화면 위치 (Toaster prop) */
+    /* basic: Toaster의 props */
     position: {
       type: 'select',
       options: ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'],
       defaultValue: 'bottom-right',
     },
-    /* 제목 아래 설명 */
-    description: { type: 'boolean', defaultValue: true },
-    /* 우측 동작 버튼 (action에는 { label, onClick } 대신 React 요소도 전달 가능) */
-    action: { type: 'boolean', defaultValue: true },
-    /* 토스트 좌측 상단에 닫기 버튼 표시 (Toaster prop) */
+    offset: {
+      type: 'select',
+      options: ['16', '24', '48'],
+      defaultValue: '24',
+    },
+    gap: {
+      type: 'select',
+      options: ['8', '14', '24'],
+      defaultValue: '14',
+    },
+    visibleToasts: {
+      type: 'select',
+      options: ['1', '3', '5'],
+      defaultValue: '3',
+    },
+    duration: {
+      type: 'select',
+      options: ['2000', '4000', '10000'],
+      defaultValue: '4000',
+    },
+    expand: {
+      type: 'boolean',
+      defaultValue: false,
+    },
+    richColors: {
+      type: 'boolean',
+      defaultValue: false,
+    },
+    invert: {
+      type: 'boolean',
+      defaultValue: false,
+    },
     closeButton: { type: 'boolean', defaultValue: false },
-    /* success, info, warning, error 토스트를 종류별 배경색으로 강조 (Toaster prop) */
-    richColors: { type: 'boolean', defaultValue: false },
-    /* 토스트를 겹쳐 쌓지 않고 항상 펼쳐서 표시 (기본은 마우스를 올렸을 때만 펼침) (Toaster prop) */
-    expand: { type: 'boolean', defaultValue: false },
-    /* 토스트 색 반전 (밝은 테마에서는 어두운 토스트로 표시) (Toaster prop) */
-    invert: { type: 'boolean', defaultValue: false },
-    /* 토스트가 자동으로 사라지기까지의 시간 (ms) (Toaster prop) */
-    duration: { type: 'select', options: ['2000', '4000', '10000'], defaultValue: '4000' },
-    /* 동시에 보이는 최대 토스트 개수 (버튼을 여러 번 눌러 확인) (Toaster prop) */
-    visibleToasts: { type: 'select', options: ['1', '3', '5'], defaultValue: '3' },
-    /* 펼쳐졌을 때 토스트 사이 간격 (px) (Toaster prop) */
-    gap: { type: 'select', options: ['8', '14', '24'], defaultValue: '14' },
-    /* 화면 가장자리와 토스트 영역 사이 간격 (px) (Toaster prop) */
-    offset: { type: 'select', options: ['16', '24', '48'], defaultValue: '24' },
-    /* 글자 방향 (rtl이면 아이콘, 버튼 배치가 좌우 반전) (Toaster prop) */
-    dir: { type: 'select', options: ['ltr', 'rtl'], defaultValue: 'ltr' },
+
+    /* toast: 버튼을 눌러 띄우는 토스트 예시 (호출할 toast 함수와 옵션) */
+    type: {
+      type: 'select',
+      options: ['default', 'success', 'info', 'warning', 'error', 'loading'],
+      defaultValue: 'default',
+      group: 'toast',
+    },
+    description: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'toast',
+    },
+    action: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'toast',
+    },
   },
 
   render: (props) => <SonnerPreview {...props} />,
 
   code: ({ type, description, action, duration, visibleToasts, gap, offset }, formatProps) => {
     const call = type === 'default' ? 'toast' : `toast.${type}`;
+    /* 옵션(description / action)이 없으면 제목만 전달 */
     const options = [
-      ...(description ? [`      description: '${DESCRIPTION}',`] : []),
+      ...(description ? [`    description: '${DESCRIPTION}',`] : []),
       ...(action
         ? [
-            '      action: (',
-            '        <Button variant="ghost" size="icon-sm" aria-label="More" className="ml-auto" onClick={() => {}}>',
-            '          <EllipsisVerticalIcon />',
-            '        </Button>',
-            '      ),',
+            '    action: (',
+            '      <Button variant="ghost" size="icon-sm" aria-label="더보기" className="ml-auto" onClick={() => {}}>',
+            '        <EllipsisVerticalIcon />',
+            '      </Button>',
+            '    ),',
           ]
         : []),
     ];
     const toastCall =
-      options.length > 0 ? [`    ${call}('${MESSAGE}', {`, ...options, '    });'] : [`    ${call}('${MESSAGE}');`];
+      options.length > 0 ? [`  ${call}('${MESSAGE}', {`, ...options, '  });'] : [`  ${call}('${MESSAGE}');`];
 
     /* 숫자 prop은 직접 출력 (기본값 duration 4000 / visibleToasts 3 / gap 14 / offset 24) */
     const numberAttrs = [
@@ -140,7 +159,7 @@ export default definePlayground({
       gap === '14' ? '' : ` gap={${gap}}`,
       offset === '24' ? '' : ` offset={${offset}}`,
     ].join('');
-    const toasterProps = `${formatProps(['position', 'closeButton', 'richColors', 'expand', 'invert'])}${numberAttrs}${formatProps(['dir'])}`;
+    const toasterProps = `${formatProps(['position', 'closeButton', 'richColors', 'expand', 'invert'])}${numberAttrs}`;
 
     return [
       ...(action ? [`import { EllipsisVerticalIcon } from 'lucide-react';`] : []),
@@ -148,22 +167,18 @@ export default definePlayground({
       `import { Button } from '@/components/ui/button';`,
       `import { Toaster } from '@/components/ui/sonner';`,
       '',
-      'export const SonnerDemo = () => {',
-      '  /* 토스트를 띄우고 싶은 곳에서 toast() 호출 */',
-      '  const showToast = () => {',
+      '/* 토스트를 띄우고 싶은 곳에서 toast() 호출 */',
+      'const showToast = () => {',
       ...toastCall,
-      '  };',
-      '',
-      '  return (',
-      '    <>',
-      '      <Button variant="outline" onClick={showToast}>',
-      '        Show Toast',
-      '      </Button>',
-      '      {/* 실제 프로젝트에서는 앱 최상단(레이아웃)에 한 번만 배치 */}',
-      `      <Toaster${toasterProps} />`,
-      '    </>',
-      '  );',
       '};',
+      '',
+      '<>',
+      '  <Button variant="outline" onClick={showToast}>',
+      '    토스트 표시',
+      '  </Button>',
+      '  {/* 실제 프로젝트에서는 앱 최상단(레이아웃)에 한 번만 배치 */}',
+      `  <Toaster${toasterProps} />`,
+      '</>',
     ].join('\n');
   },
 });

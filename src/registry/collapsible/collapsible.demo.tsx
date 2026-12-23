@@ -10,9 +10,7 @@ export default definePlayground({
   component: 'Collapsible',
   importPath: '@/components/ui/collapsible',
   controls: {
-    /* 처음부터 펼친 상태로 시작 */
     defaultOpen: { type: 'boolean', defaultValue: false },
-    /* 펼치기 / 접기 비활성화 */
     disabled: { type: 'boolean', defaultValue: false },
   },
 
@@ -24,9 +22,9 @@ export default definePlayground({
       className="flex w-80 flex-col gap-2"
     >
       <div className="flex items-center justify-between gap-4 px-4">
-        <h4 className="text-sm font-semibold">@peduarte starred 3 repositories</h4>
+        <h4 className="text-sm font-semibold">@peduarte 님이 저장소 {REPOS.length}개에 별표를 표시했습니다</h4>
         <CollapsibleTrigger asChild>
-          <Button variant="ghost" size="icon-sm" aria-label="Toggle details">
+          <Button variant="ghost" size="icon-sm" aria-label="저장소 목록 펼치기">
             <ChevronsUpDownIcon />
           </Button>
         </CollapsibleTrigger>
@@ -48,20 +46,25 @@ export default definePlayground({
       `import { Button } from '@/components/ui/button';`,
       `import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';`,
       '',
+      `const repos = [${REPOS.map((repo) => `'${repo}'`).join(', ')}];`,
+      '',
       `<Collapsible${formatProps(['defaultOpen', 'disabled'])} className="flex w-80 flex-col gap-2">`,
       '  <div className="flex items-center justify-between gap-4 px-4">',
-      '    <h4 className="text-sm font-semibold">@peduarte starred 3 repositories</h4>',
+      '    <h4 className="text-sm font-semibold">@peduarte 님이 저장소 {repos.length}개에 별표를 표시했습니다</h4>',
       '    <CollapsibleTrigger asChild>',
-      '      <Button variant="ghost" size="icon-sm" aria-label="Toggle details">',
+      '      <Button variant="ghost" size="icon-sm" aria-label="저장소 목록 펼치기">',
       '        <ChevronsUpDownIcon />',
       '      </Button>',
       '    </CollapsibleTrigger>',
       '  </div>',
-      `  <div className="rounded-md border px-4 py-2 font-mono text-sm">${REPOS[0]}</div>`,
+      '  {/* 첫 번째 저장소는 항상 표시하고, 나머지는 펼쳤을 때만 표시 */}',
+      '  <div className="rounded-md border px-4 py-2 font-mono text-sm">{repos[0]}</div>',
       '  <CollapsibleContent className="flex flex-col gap-2">',
-      ...REPOS.slice(1).map(
-        (repo) => `    <div className="rounded-md border px-4 py-2 font-mono text-sm">${repo}</div>`,
-      ),
+      '    {repos.slice(1).map((repo) => (',
+      '      <div key={repo} className="rounded-md border px-4 py-2 font-mono text-sm">',
+      '        {repo}',
+      '      </div>',
+      '    ))}',
       '  </CollapsibleContent>',
       '</Collapsible>',
     ].join('\n'),

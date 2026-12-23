@@ -1,20 +1,25 @@
 import { useState } from 'react';
-import { definePlayground } from '@/lib/playground';
+import { definePlayground, formatDataArray } from '@/lib/playground';
 import { Checkbox } from '../checkbox/checkbox';
 import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from './table';
 
 const INVOICES = [
-  { invoice: 'INV001', status: 'Paid', method: 'Credit Card', amount: '$250.00' },
-  { invoice: 'INV002', status: 'Pending', method: 'PayPal', amount: '$150.00' },
-  { invoice: 'INV003', status: 'Unpaid', method: 'Bank Transfer', amount: '$350.00' },
-  { invoice: 'INV004', status: 'Paid', method: 'Credit Card', amount: '$450.00' },
-  { invoice: 'INV005', status: 'Paid', method: 'PayPal', amount: '$550.00' },
-  { invoice: 'INV006', status: 'Pending', method: 'Bank Transfer', amount: '$200.00' },
-  { invoice: 'INV007', status: 'Unpaid', method: 'Credit Card', amount: '$300.00' },
+  { invoice: 'INV001', status: '결제 완료', method: '신용카드', amount: '₩250,000' },
+  { invoice: 'INV002', status: '대기 중', method: '간편결제', amount: '₩150,000' },
+  { invoice: 'INV003', status: '미결제', method: '계좌이체', amount: '₩350,000' },
+  { invoice: 'INV004', status: '결제 완료', method: '신용카드', amount: '₩450,000' },
+  { invoice: 'INV005', status: '결제 완료', method: '간편결제', amount: '₩550,000' },
+  { invoice: 'INV006', status: '대기 중', method: '계좌이체', amount: '₩200,000' },
+  { invoice: 'INV007', status: '미결제', method: '신용카드', amount: '₩300,000' },
 ];
 
+const CAPTION = '최근 청구서 목록입니다.';
+const TOTAL = '₩2,250,000';
+
+type PreviewProps = { selectable: boolean; caption: boolean; footer: boolean };
+
 /* 행 선택 상태를 관리하기 위한 미리보기 컴포넌트 */
-const TablePreview = ({ caption, footer, selectable }: { caption: boolean; footer: boolean; selectable: boolean }) => {
+const TablePreview = ({ selectable, caption, footer }: PreviewProps) => {
   const [selected, setSelected] = useState<string[]>([]);
 
   const toggleRow = (invoice: string, checked: boolean) =>
@@ -22,14 +27,14 @@ const TablePreview = ({ caption, footer, selectable }: { caption: boolean; foote
 
   return (
     <Table className="min-w-md">
-      {caption && <TableCaption>A list of your recent invoices.</TableCaption>}
+      {caption && <TableCaption>{CAPTION}</TableCaption>}
       <TableHeader>
         <TableRow>
           {selectable && <TableHead className="w-8" />}
-          <TableHead className="w-25">Invoice</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead>Method</TableHead>
-          <TableHead className="text-right">Amount</TableHead>
+          <TableHead className="w-25">청구서</TableHead>
+          <TableHead>상태</TableHead>
+          <TableHead>결제 수단</TableHead>
+          <TableHead className="text-right">금액</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -43,7 +48,7 @@ const TablePreview = ({ caption, footer, selectable }: { caption: boolean; foote
                   <Checkbox
                     checked={isSelected}
                     onCheckedChange={(checked) => toggleRow(invoice.invoice, checked === true)}
-                    aria-label={`Select ${invoice.invoice}`}
+                    aria-label={`${invoice.invoice} 선택`}
                   />
                 </TableCell>
               )}
@@ -58,8 +63,8 @@ const TablePreview = ({ caption, footer, selectable }: { caption: boolean; foote
       {footer && (
         <TableFooter>
           <TableRow>
-            <TableCell colSpan={selectable ? 4 : 3}>Total</TableCell>
-            <TableCell className="text-right">$2,500.00</TableCell>
+            <TableCell colSpan={selectable ? 4 : 3}>합계</TableCell>
+            <TableCell className="text-right">{TOTAL}</TableCell>
           </TableRow>
         </TableFooter>
       )}
@@ -72,19 +77,30 @@ export default definePlayground({
   component: 'Table',
   importPath: '@/components/ui/table',
   controls: {
-    /* 표 아래 설명 (TableCaption) */
-    caption: { type: 'boolean', defaultValue: true },
-    /* 합계 행 (TableFooter) */
-    footer: { type: 'boolean', defaultValue: true },
-    /* 체크박스로 행 선택 (선택된 행은 data-state="selected"로 강조) */
-    selectable: { type: 'boolean', defaultValue: false },
+    /* basic: Table 자체에는 별도 prop이 없음 (HTML table 속성과 className만 전달) */
+
+    /* content: 표 아래 설명 / 합계 행 예시 */
+    caption: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'content',
+    },
+    footer: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'content',
+    },
+    /* select: 행 선택 예시 */
+    selectable: {
+      type: 'boolean',
+      defaultValue: false,
+      group: 'select',
+    },
   },
 
-  render: ({ caption, footer, selectable }) => (
-    <TablePreview caption={caption} footer={footer} selectable={selectable} />
-  ),
+  render: (props) => <TablePreview {...props} />,
 
-  code: ({ caption, footer, selectable }) => {
+  code: ({ selectable, caption, footer }) => {
     const components = [
       'Table',
       'TableBody',
@@ -95,20 +111,16 @@ export default definePlayground({
       'TableHeader',
       'TableRow',
     ];
-    const data = INVOICES.map(
-      (row) =>
-        `  { invoice: '${row.invoice}', status: '${row.status}', method: '${row.method}', amount: '${row.amount}' },`,
-    );
     const table = [
       '<Table className="min-w-md">',
-      ...(caption ? ['  <TableCaption>A list of your recent invoices.</TableCaption>'] : []),
+      ...(caption ? [`  <TableCaption>${CAPTION}</TableCaption>`] : []),
       '  <TableHeader>',
       '    <TableRow>',
       ...(selectable ? ['      <TableHead className="w-8" />'] : []),
-      '      <TableHead className="w-25">Invoice</TableHead>',
-      '      <TableHead>Status</TableHead>',
-      '      <TableHead>Method</TableHead>',
-      '      <TableHead className="text-right">Amount</TableHead>',
+      '      <TableHead className="w-25">청구서</TableHead>',
+      '      <TableHead>상태</TableHead>',
+      '      <TableHead>결제 수단</TableHead>',
+      '      <TableHead className="text-right">금액</TableHead>',
       '    </TableRow>',
       '  </TableHeader>',
       '  <TableBody>',
@@ -123,7 +135,7 @@ export default definePlayground({
             '          <Checkbox',
             '            checked={selected.includes(invoice.invoice)}',
             '            onCheckedChange={(checked) => toggleRow(invoice.invoice, checked === true)}',
-            '            aria-label={`Select ${invoice.invoice}`}',
+            '            aria-label={`${invoice.invoice} 선택`}',
             '          />',
             '        </TableCell>',
           ]
@@ -139,8 +151,8 @@ export default definePlayground({
         ? [
             '  <TableFooter>',
             '    <TableRow>',
-            `      <TableCell colSpan={${selectable ? 4 : 3}}>Total</TableCell>`,
-            '      <TableCell className="text-right">$2,500.00</TableCell>',
+            `      <TableCell colSpan={${selectable ? 4 : 3}}>합계</TableCell>`,
+            `      <TableCell className="text-right">${TOTAL}</TableCell>`,
             '    </TableRow>',
             '  </TableFooter>',
           ]
@@ -156,9 +168,7 @@ export default definePlayground({
       ...components.map((name) => `  ${name},`),
       `} from '@/components/ui/table';`,
       '',
-      'const invoices = [',
-      ...data,
-      '];',
+      ...formatDataArray('invoices', INVOICES),
       '',
       /* 행 선택은 상태가 필요하므로 바로 동작하는 컴포넌트 형태로 표시 */
       ...(selectable

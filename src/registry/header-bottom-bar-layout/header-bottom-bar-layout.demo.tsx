@@ -7,12 +7,18 @@ export default definePlayground({
   component: 'HeaderBottomBarLayout',
   importPath: '@/components/ui/header-bottom-bar-layout',
   controls: {
-    /* LayoutHeader의 상단 고정 여부 */
-    sticky: { type: 'boolean', defaultValue: true },
-    /* 데스크톱(md 이상)에서 하단 바 숨김 (컴포넌트 prop 아님, className으로 적용) */
-    hideOnDesktop: { type: 'boolean', defaultValue: false },
-    /* 미리보기 본문을 길게 표시 (컴포넌트 prop 아님, 본문 길이에 따른 하단 바 위치와 고정 동작 확인용) */
-    longContent: { type: 'boolean', defaultValue: false },
+    sticky: {
+      type: 'boolean',
+      defaultValue: true,
+    },
+    hideOnDesktop: {
+      type: 'boolean',
+      defaultValue: false,
+    },
+    longContent: {
+      type: 'boolean',
+      defaultValue: false,
+    },
   },
   render: ({ sticky, hideOnDesktop, longContent }) => (
     <HeaderBottomBarLayout>

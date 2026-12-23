@@ -1,85 +1,108 @@
-import { definePlayground } from '@/lib/playground';
+import { definePlayground, formatDataArray } from '@/lib/playground';
 import { Label } from '../label/label';
 import { RadioGroup, RadioGroupItem } from './radio-group';
 
 const OPTIONS = [
-  { value: 'default', label: 'Default' },
-  { value: 'comfortable', label: 'Comfortable' },
-  { value: 'compact', label: 'Compact' },
+  { value: 'default', label: '기본' },
+  { value: 'comfortable', label: '넓게' },
+  { value: 'compact', label: '좁게' },
 ];
 /* disabledItem을 켰을 때 비활성화할 항목 */
 const DISABLED_OPTION = 'compact';
+/* 처음 선택되어 있는 항목 */
+const DEFAULT_VALUE = 'comfortable';
 
 /* 사이트 플레이그라운드 전용 파일 (registry.json에 등록하지 않으므로 배포되지 않음) */
 export default definePlayground({
   component: 'RadioGroup',
   importPath: '@/components/ui/radio-group',
   controls: {
-    /* 처음 선택되어 있는 항목 (예시에서는 항상 지정하므로 Usage에도 항상 표시) */
-    defaultValue: {
+    orientation: {
       type: 'select',
-      options: OPTIONS.map((option) => option.value),
-      defaultValue: 'comfortable',
+      options: ['none', 'vertical', 'horizontal'],
+      defaultValue: 'none',
     },
-    /* 항목 배치 방향 (키보드 화살표 이동 방향도 함께 변경) */
-    orientation: { type: 'select', options: ['vertical', 'horizontal'], defaultValue: 'vertical' },
-    /* 텍스트 방향 (rtl이면 가로 배치와 키보드 좌우 이동이 반대) */
-    dir: { type: 'select', options: ['ltr', 'rtl'], defaultValue: 'ltr' },
-    /* 키보드로 마지막 항목에서 다음으로 이동하면 첫 항목으로 돌아감 */
-    loop: { type: 'boolean', defaultValue: true },
+    loop: {
+      type: 'boolean',
+      defaultValue: true,
+    },
     disabled: { type: 'boolean', defaultValue: false },
-    /* 폼 제출 시 선택 필수 */
-    required: { type: 'boolean', defaultValue: false },
-    /* 폼 검증 실패 등 오류 상태 표시 */
-    'aria-invalid': { type: 'boolean', defaultValue: false },
-    /* 일부 항목(RadioGroupItem)만 비활성화 */
-    disabledItem: { type: 'boolean', defaultValue: false },
+    disabledItem: {
+      type: 'boolean',
+      defaultValue: false,
+      disabled: { when: (values) => values.disabled === true },
+    },
+    'aria-invalid': {
+      type: 'boolean',
+      defaultValue: false,
+    },
+
+    /* label: 항목 이름 표시 예시 */
+    label: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'label',
+    },
   },
 
-  render: ({ defaultValue, orientation, dir, loop, disabled, required, 'aria-invalid': ariaInvalid, disabledItem }) => (
+  render: ({ orientation, loop, disabled, 'aria-invalid': ariaInvalid, disabledItem, label }) => (
     <RadioGroup
-      /* defaultValue는 처음 렌더링할 때만 적용되므로 바뀌면 다시 생성 */
-      key={defaultValue}
-      defaultValue={defaultValue}
-      orientation={orientation}
-      dir={dir}
+      defaultValue={DEFAULT_VALUE}
+      orientation={orientation === 'none' ? undefined : orientation}
       loop={loop}
       disabled={disabled}
-      required={required}
       className={orientation === 'horizontal' ? 'flex w-fit gap-4' : 'w-fit'}
     >
-      {OPTIONS.map((option) => (
-        <div key={option.value} className="flex items-center gap-2">
-          <RadioGroupItem
-            id={`radio-${option.value}`}
-            value={option.value}
-            disabled={disabledItem && option.value === DISABLED_OPTION}
-            aria-invalid={ariaInvalid}
-          />
-          <Label htmlFor={`radio-${option.value}`}>{option.label}</Label>
-        </div>
-      ))}
+      {OPTIONS.map((option) => {
+        const itemProps = {
+          id: `radio-${option.value}`,
+          value: option.value,
+          disabled: disabledItem && option.value === DISABLED_OPTION,
+          'aria-invalid': ariaInvalid,
+        };
+
+        return label ? (
+          <div key={option.value} className="flex items-center gap-2">
+            <RadioGroupItem {...itemProps} />
+            <Label htmlFor={itemProps.id}>{option.label}</Label>
+          </div>
+        ) : (
+          <RadioGroupItem key={option.value} {...itemProps} aria-label={option.label} />
+        );
+      })}
     </RadioGroup>
   ),
 
-  code: ({ defaultValue, orientation, 'aria-invalid': ariaInvalid, disabledItem }, formatProps) => {
+  code: ({ orientation, 'aria-invalid': ariaInvalid, disabledItem, label }, formatProps) => {
     const isHorizontal = orientation === 'horizontal';
-    const items = OPTIONS.flatMap((option) => {
-      const disabledAttr = disabledItem && option.value === DISABLED_OPTION ? ' disabled' : '';
-
-      return [
-        '  <div className="flex items-center gap-2">',
-        `    <RadioGroupItem id="${option.value}" value="${option.value}"${disabledAttr}${ariaInvalid ? ' aria-invalid' : ''} />`,
-        `    <Label htmlFor="${option.value}">${option.label}</Label>`,
-        '  </div>',
-      ];
-    });
+    /* 일부 항목 비활성화는 데이터의 disabled로 지정 */
+    const options = OPTIONS.map((option) => ({
+      ...option,
+      disabled: disabledItem && option.value === DISABLED_OPTION ? true : undefined,
+    }));
+    const itemAttrs = `${disabledItem ? ' disabled={option.disabled}' : ''}${ariaInvalid ? ' aria-invalid' : ''}`;
+    const items = label
+      ? [
+          '  {options.map((option) => (',
+          '    <div key={option.value} className="flex items-center gap-2">',
+          `      <RadioGroupItem id={option.value} value={option.value}${itemAttrs} />`,
+          '      <Label htmlFor={option.value}>{option.label}</Label>',
+          '    </div>',
+          '  ))}',
+        ]
+      : [
+          '  {options.map((option) => (',
+          `    <RadioGroupItem key={option.value} value={option.value} aria-label={option.label}${itemAttrs} />`,
+          '  ))}',
+        ];
 
     return [
-      `import { Label } from '@/components/ui/label';`,
+      ...(label ? [`import { Label } from '@/components/ui/label';`] : []),
       `import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';`,
       '',
-      `<RadioGroup defaultValue="${defaultValue}"${formatProps(['orientation', 'dir', 'loop', 'disabled', 'required'])} className="${isHorizontal ? 'flex w-fit gap-4' : 'w-fit'}">`,
+      ...formatDataArray('options', options),
+      '',
+      `<RadioGroup defaultValue="${DEFAULT_VALUE}"${formatProps(['orientation', 'loop', 'disabled'])} className="${isHorizontal ? 'flex w-fit gap-4' : 'w-fit'}">`,
       ...items,
       '</RadioGroup>',
     ].join('\n');

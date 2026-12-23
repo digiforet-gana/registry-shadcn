@@ -55,14 +55,24 @@ export default definePlayground({
   component: 'HeaderSidebarLayout',
   importPath: '@/components/ui/header-sidebar-layout',
   controls: {
-    /* sidebar: 기본, floating: 떠 있는 카드 형태, inset: 본문(LayoutMain)이 안쪽 카드 형태 */
-    variant: { type: 'select', options: ['sidebar', 'floating', 'inset'], defaultValue: 'sidebar' },
-    /* offcanvas: 화면 밖으로 완전히 숨김, icon: 아이콘 너비로 축소 */
-    collapsible: { type: 'select', options: ['offcanvas', 'icon'], defaultValue: 'offcanvas' },
-    /* 미리보기 본문을 길게 표시 (컴포넌트 prop 아님, 스크롤 시 헤더와 사이드바 고정 동작 확인용) */
-    longContent: { type: 'boolean', defaultValue: false },
-    /* 미리보기 사이드바 메뉴를 많이 표시 (컴포넌트 prop 아님, 사이드바 내부 스크롤 동작 확인용) */
-    longSidebar: { type: 'boolean', defaultValue: false },
+    variant: {
+      type: 'select',
+      options: ['sidebar', 'floating', 'inset'],
+      defaultValue: 'sidebar',
+    },
+    collapsible: {
+      type: 'select',
+      options: ['offcanvas', 'icon'],
+      defaultValue: 'offcanvas',
+    },
+    longContent: {
+      type: 'boolean',
+      defaultValue: false,
+    },
+    longSidebar: {
+      type: 'boolean',
+      defaultValue: false,
+    },
   },
   render: ({ variant, collapsible, longContent, longSidebar }) => (
     <HeaderSidebarLayout>

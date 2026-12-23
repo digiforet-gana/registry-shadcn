@@ -8,20 +8,49 @@ export default definePlayground({
   component: 'HoverCard',
   importPath: '@/components/ui/hover-card',
   controls: {
-    /* 처음 렌더링될 때 열린 상태로 시작 */
+    /* basic: HoverCard 자체의 props */
+    side: {
+      type: 'select',
+      options: ['top', 'right', 'bottom', 'left'],
+      defaultValue: 'bottom',
+    },
+    sideOffset: {
+      type: 'select',
+      options: ['0', '4', '8', '16'],
+      defaultValue: '4',
+    },
+    align: {
+      type: 'select',
+      options: ['start', 'center', 'end'],
+      defaultValue: 'center',
+    },
+    alignOffset: {
+      type: 'select',
+      options: ['0', '4', '8', '16'],
+      defaultValue: '0',
+    },
+    openDelay: {
+      type: 'select',
+      options: ['0', '300', '700'],
+      defaultValue: '700',
+    },
+    closeDelay: {
+      type: 'select',
+      options: ['0', '300', '700'],
+      defaultValue: '300',
+    },
     defaultOpen: { type: 'boolean', defaultValue: false },
-    /* 카드가 나타나는 방향 / 정렬 */
-    side: { type: 'select', options: ['top', 'right', 'bottom', 'left'], defaultValue: 'bottom' },
-    align: { type: 'select', options: ['start', 'center', 'end'], defaultValue: 'center' },
-    /* 트리거와 카드 사이 간격 / align 방향 이동 거리 (px) */
-    sideOffset: { type: 'select', options: ['0', '4', '8', '16'], defaultValue: '4' },
-    alignOffset: { type: 'select', options: ['0', '4', '8', '16'], defaultValue: '0' },
-    /* 마우스를 올린 뒤 열리기까지 / 벗어난 뒤 닫히기까지 대기 시간 (ms) */
-    openDelay: { type: 'select', options: ['0', '300', '700'], defaultValue: '700' },
-    closeDelay: { type: 'select', options: ['0', '300', '700'], defaultValue: '300' },
+
+    /* content: 카드 안에 넣는 예시 구성 (이름과 소개는 항상 표시) */
+    avatar: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'content',
+    },
+    joined: { type: 'boolean', defaultValue: true, group: 'content' },
   },
 
-  render: ({ defaultOpen, side, align, sideOffset, alignOffset, openDelay, closeDelay }) => (
+  render: ({ defaultOpen, side, align, sideOffset, alignOffset, openDelay, closeDelay, avatar, joined }) => (
     /* defaultOpen은 처음 렌더링될 때만 적용되므로 key로 다시 생성 */
     <HoverCard
       key={String(defaultOpen)}
@@ -40,28 +69,30 @@ export default definePlayground({
         className="w-80"
       >
         <div className="flex justify-between gap-4">
-          <Avatar>
-            <AvatarImage src="https://github.com/vercel.png" />
-            <AvatarFallback>VC</AvatarFallback>
-          </Avatar>
+          {avatar && (
+            <Avatar>
+              <AvatarImage src="https://github.com/vercel.png" />
+              <AvatarFallback>VC</AvatarFallback>
+            </Avatar>
+          )}
           <div className="flex flex-col gap-1">
             <h4 className="text-sm font-semibold">@nextjs</h4>
-            <p className="text-sm">The React Framework – created and maintained by @vercel.</p>
-            <div className="text-xs text-muted-foreground">Joined December 2021</div>
+            <p className="text-sm">React 프레임워크 – @vercel이 만들고 관리합니다.</p>
+            {joined && <div className="text-xs text-muted-foreground">2021년 12월 가입</div>}
           </div>
         </div>
       </HoverCardContent>
     </HoverCard>
   ),
 
-  code: ({ openDelay, closeDelay, sideOffset, alignOffset }, formatProps) => {
+  code: ({ openDelay, closeDelay, sideOffset, alignOffset, avatar, joined }, formatProps) => {
     /* openDelay / closeDelay는 숫자 prop이므로 직접 출력 (기본값 700 / 300) */
     const delayAttrs = `${openDelay === '700' ? '' : ` openDelay={${openDelay}}`}${closeDelay === '300' ? '' : ` closeDelay={${closeDelay}}`}`;
     /* sideOffset / alignOffset도 숫자 prop이므로 직접 출력 (기본값 4 / 0) */
     const offsetAttrs = `${sideOffset === '4' ? '' : ` sideOffset={${sideOffset}}`}${alignOffset === '0' ? '' : ` alignOffset={${alignOffset}}`}`;
 
     return [
-      `import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';`,
+      ...(avatar ? [`import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';`] : []),
       `import { Button } from '@/components/ui/button';`,
       `import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';`,
       '',
@@ -71,14 +102,18 @@ export default definePlayground({
       '  </HoverCardTrigger>',
       `  <HoverCardContent${formatProps(['side', 'align'])}${offsetAttrs} className="w-80">`,
       '    <div className="flex justify-between gap-4">',
-      '      <Avatar>',
-      '        <AvatarImage src="https://github.com/vercel.png" />',
-      '        <AvatarFallback>VC</AvatarFallback>',
-      '      </Avatar>',
+      ...(avatar
+        ? [
+            '      <Avatar>',
+            '        <AvatarImage src="https://github.com/vercel.png" />',
+            '        <AvatarFallback>VC</AvatarFallback>',
+            '      </Avatar>',
+          ]
+        : []),
       '      <div className="flex flex-col gap-1">',
       '        <h4 className="text-sm font-semibold">@nextjs</h4>',
-      '        <p className="text-sm">The React Framework – created and maintained by @vercel.</p>',
-      '        <div className="text-xs text-muted-foreground">Joined December 2021</div>',
+      '        <p className="text-sm">React 프레임워크 – @vercel이 만들고 관리합니다.</p>',
+      ...(joined ? ['        <div className="text-xs text-muted-foreground">2021년 12월 가입</div>'] : []),
       '      </div>',
       '    </div>',
       '  </HoverCardContent>',

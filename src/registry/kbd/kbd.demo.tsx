@@ -1,29 +1,36 @@
 import { Fragment } from 'react';
-import { definePlayground } from '@/lib/playground';
+import { definePlayground, toTagValues } from '@/lib/playground';
 import { Kbd, KbdGroup } from './kbd';
-
-/* 공백으로 구분한 키 목록 */
-const toKeys = (keys: string) => keys.split(/\s+/).filter(Boolean);
 
 /* 사이트 플레이그라운드 전용 파일 (registry.json에 등록하지 않으므로 배포되지 않음) */
 export default definePlayground({
   component: 'Kbd',
   importPath: '@/components/ui/kbd',
   controls: {
-    /* 표시할 키 (공백으로 구분, 2개 이상이면 KbdGroup으로 묶음) */
-    keys: { type: 'text', defaultValue: 'Ctrl B' },
-    /* 키 사이에 + 기호 표시 */
-    plus: { type: 'boolean', defaultValue: true },
+    /* keys: 예시로 표시할 키 구성 (Kbd / KbdGroup 자체에는 설정할 props가 없음) */
+    keys: {
+      type: 'tags',
+      defaultValue: 'Ctrl B',
+      group: 'keys',
+    },
+    plus: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'keys',
+      disabled: {
+        when: (values) => toTagValues(values.keys as string).length < 2,
+      },
+    },
   },
 
   render: ({ keys, plus }) => {
-    const list = toKeys(keys);
+    const list = toTagValues(keys);
     if (list.length === 1) return <Kbd>{list[0]}</Kbd>;
 
     return (
       <KbdGroup>
         {list.map((key, index) => (
-          <Fragment key={index}>
+          <Fragment key={key}>
             {plus && index > 0 && <span>+</span>}
             <Kbd>{key}</Kbd>
           </Fragment>
@@ -33,7 +40,7 @@ export default definePlayground({
   },
 
   code: ({ keys, plus }) => {
-    const list = toKeys(keys);
+    const list = toTagValues(keys);
     /* 키가 1개일 때만 Kbd 단독, 그 외(0개 포함)는 미리보기와 같이 KbdGroup으로 묶음 */
     const isGroup = list.length !== 1;
     const items = list.flatMap((key, index) => [

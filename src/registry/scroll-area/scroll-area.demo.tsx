@@ -6,32 +6,52 @@ import { ScrollArea, ScrollBar } from './scroll-area';
 /* 세로 예시: 버전 태그 목록 */
 const TAGS = Array.from({ length: 50 }).map((_, i, a) => `v1.2.0-beta.${a.length - i}`);
 /* 가로 예시: 카드 목록 */
-const CARDS = Array.from({ length: 10 }).map((_, i) => `Item ${i + 1}`);
+const CARDS = Array.from({ length: 10 }).map((_, i) => `항목 ${i + 1}`);
+
+/* content 탭의 컨트롤은 세로 목록 예시에만 적용 */
+const isHorizontal = (values: Record<string, unknown>) => values.orientation === 'horizontal';
 
 /* 사이트 플레이그라운드 전용 파일 (registry.json에 등록하지 않으므로 배포되지 않음) */
 export default definePlayground({
   component: 'ScrollArea',
   importPath: '@/components/ui/scroll-area',
   controls: {
-    /* 스크롤 방향 (horizontal이면 ScrollBar orientation="horizontal" 추가) */
-    orientation: { type: 'select', options: ['vertical', 'horizontal'], defaultValue: 'vertical' },
-    /*
-     * 스크롤바 표시 방식
-     * hover: 마우스를 올렸을 때 / scroll: 스크롤하는 동안 / auto: 넘칠 때 항상 / always: 항상
-     */
-    type: { type: 'select', options: ['hover', 'scroll', 'auto', 'always'], defaultValue: 'hover' },
-    /* 스크롤을 멈추거나 마우스가 벗어난 뒤 스크롤바가 사라지기까지 대기 시간 (ms, type이 hover / scroll일 때만 적용) */
-    scrollHideDelay: { type: 'select', options: ['0', '300', '600', '1000'], defaultValue: '600' },
-    /* 텍스트 방향 (rtl이면 세로 스크롤바가 왼쪽에 표시) */
-    dir: { type: 'select', options: ['ltr', 'rtl'], defaultValue: 'ltr' },
+    orientation: {
+      type: 'select',
+      options: ['vertical', 'horizontal'],
+      defaultValue: 'vertical',
+    },
+    type: {
+      type: 'select',
+      options: ['hover', 'scroll', 'auto', 'always'],
+      defaultValue: 'hover',
+    },
+    scrollHideDelay: {
+      type: 'select',
+      options: ['0', '300', '600', '1000'],
+      defaultValue: '600',
+    },
+
+    /* content: 세로 목록 예시의 구성 요소 */
+    title: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'content',
+      disabled: { when: (values) => isHorizontal(values) },
+    },
+    separator: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'content',
+      disabled: { when: (values) => isHorizontal(values) },
+    },
   },
 
-  render: ({ orientation, type, scrollHideDelay, dir }) =>
+  render: ({ orientation, type, scrollHideDelay, title, separator }) =>
     orientation === 'horizontal' ? (
       <ScrollArea
         type={type}
         scrollHideDelay={Number(scrollHideDelay)}
-        dir={dir}
         className="w-96 rounded-md border whitespace-nowrap"
       >
         <div className="flex w-max gap-4 p-4">
@@ -47,70 +67,80 @@ export default definePlayground({
         <ScrollBar orientation="horizontal" />
       </ScrollArea>
     ) : (
-      <ScrollArea
-        type={type}
-        scrollHideDelay={Number(scrollHideDelay)}
-        dir={dir}
-        className="h-72 w-48 rounded-md border"
-      >
+      <ScrollArea type={type} scrollHideDelay={Number(scrollHideDelay)} className="h-72 w-48 rounded-md border">
         <div className="p-4">
-          <h4 className="mb-4 text-sm leading-none font-medium">Tags</h4>
-          {TAGS.map((tag) => (
-            <Fragment key={tag}>
-              <div className="text-sm">{tag}</div>
-              <Separator className="my-2" />
-            </Fragment>
-          ))}
+          {title && <h4 className="mb-4 text-sm leading-none font-medium">태그</h4>}
+          {TAGS.map((tag) =>
+            separator ? (
+              <Fragment key={tag}>
+                <div className="text-sm">{tag}</div>
+                <Separator className="my-2" />
+              </Fragment>
+            ) : (
+              <div key={tag} className="py-1 text-sm">
+                {tag}
+              </div>
+            ),
+          )}
         </div>
       </ScrollArea>
     ),
 
-  code: ({ orientation, scrollHideDelay }, formatProps) => {
+  code: ({ orientation, scrollHideDelay, title, separator }, formatProps) => {
     /* scrollHideDelay는 숫자 prop이므로 직접 출력 (기본값 600) */
     const delayAttr = scrollHideDelay === '600' ? '' : ` scrollHideDelay={${scrollHideDelay}}`;
-    const rootAttrs = `${formatProps(['type'])}${delayAttr}${formatProps(['dir'])}`;
+    const rootAttrs = `${formatProps(['type'])}${delayAttr}`;
 
     if (orientation === 'horizontal') {
       return [
         `import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';`,
         '',
-        `const cards = Array.from({ length: ${CARDS.length} }).map((_, i) => \`Item \${i + 1}\`);`,
+        `const cards = Array.from({ length: ${CARDS.length} }).map((_, i) => \`항목 \${i + 1}\`);`,
         '',
-        'export const ScrollAreaDemo = () => (',
-        `  <ScrollArea${rootAttrs} className="w-96 rounded-md border whitespace-nowrap">`,
-        '    <div className="flex w-max gap-4 p-4">',
-        '      {cards.map((card) => (',
-        '        <div key={card} className="flex size-32 items-center justify-center rounded-md bg-muted text-sm font-medium">',
-        '          {card}',
-        '        </div>',
-        '      ))}',
-        '    </div>',
-        '    <ScrollBar orientation="horizontal" />',
-        '  </ScrollArea>',
-        ');',
+        `<ScrollArea${rootAttrs} className="w-96 rounded-md border whitespace-nowrap">`,
+        '  <div className="flex w-max gap-4 p-4">',
+        '    {cards.map((card) => (',
+        '      <div key={card} className="flex size-32 items-center justify-center rounded-md bg-muted text-sm font-medium">',
+        '        {card}',
+        '      </div>',
+        '    ))}',
+        '  </div>',
+        '  <ScrollBar orientation="horizontal" />',
+        '</ScrollArea>',
       ].join('\n');
     }
 
+    /* 구분선을 끄면 Fragment / Separator 없이 항목만 표시 */
+    const items = separator
+      ? [
+          '    {tags.map((tag) => (',
+          '      <Fragment key={tag}>',
+          '        <div className="text-sm">{tag}</div>',
+          '        <Separator className="my-2" />',
+          '      </Fragment>',
+          '    ))}',
+        ]
+      : [
+          '    {tags.map((tag) => (',
+          '      <div key={tag} className="py-1 text-sm">',
+          '        {tag}',
+          '      </div>',
+          '    ))}',
+        ];
+
     return [
-      `import { Fragment } from 'react';`,
+      ...(separator ? [`import { Fragment } from 'react';`] : []),
       `import { ScrollArea } from '@/components/ui/scroll-area';`,
-      `import { Separator } from '@/components/ui/separator';`,
+      ...(separator ? [`import { Separator } from '@/components/ui/separator';`] : []),
       '',
       `const tags = Array.from({ length: ${TAGS.length} }).map((_, i, a) => \`v1.2.0-beta.\${a.length - i}\`);`,
       '',
-      'export const ScrollAreaDemo = () => (',
-      `  <ScrollArea${rootAttrs} className="h-72 w-48 rounded-md border">`,
-      '    <div className="p-4">',
-      '      <h4 className="mb-4 text-sm leading-none font-medium">Tags</h4>',
-      '      {tags.map((tag) => (',
-      '        <Fragment key={tag}>',
-      '          <div className="text-sm">{tag}</div>',
-      '          <Separator className="my-2" />',
-      '        </Fragment>',
-      '      ))}',
-      '    </div>',
-      '  </ScrollArea>',
-      ');',
+      `<ScrollArea${rootAttrs} className="h-72 w-48 rounded-md border">`,
+      '  <div className="p-4">',
+      ...(title ? ['    <h4 className="mb-4 text-sm leading-none font-medium">태그</h4>'] : []),
+      ...items,
+      '  </div>',
+      '</ScrollArea>',
     ].join('\n');
   },
 });
