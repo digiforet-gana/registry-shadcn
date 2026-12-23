@@ -42,7 +42,7 @@ function CommandDialog({
       <DialogContent
         className={cn(
           'top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0',
-          /* 닫기(X) 버튼이 검색창 위에 겹쳐 검색어 지우기 버튼처럼 보이지 않도록, 검색창 오른쪽을 비우고 버튼을 검색창 높이 가운데에 맞춤 */
+          /* custom: 닫기(X) 버튼이 검색창 위에 겹쳐 검색어 지우기 버튼처럼 보이지 않도록, 검색창 오른쪽을 비우고 버튼을 검색창 높이 가운데에 맞춤 */
           showCloseButton && '**:data-[slot=command-input-wrapper]:pr-9 *:data-[slot=dialog-close]:top-2.5',
           className,
         )}

@@ -7,6 +7,8 @@ const ITEMS = [
   { value: 'italic', label: '기울임꼴', icon: ItalicIcon, iconName: 'ItalicIcon' },
   { value: 'underline', label: '밑줄', icon: UnderlineIcon, iconName: 'UnderlineIcon' },
 ];
+/* defaultValue를 켰을 때 처음 선택되어 있는 항목 */
+const DEFAULT_VALUE = ITEMS[0].value;
 
 /* 사이트 플레이그라운드 전용 파일 (registry.json에 등록하지 않으므로 배포되지 않음) */
 export default definePlayground({
@@ -39,10 +41,10 @@ export default definePlayground({
       options: ['single', 'multiple'],
       defaultValue: 'multiple',
     },
+    /* 처음 선택되어 있는 항목 (켜면 DEFAULT_VALUE, 끄면 선택 없음) */
     defaultValue: {
-      type: 'select',
-      options: ['none', 'bold', 'italic', 'underline'],
-      defaultValue: 'none',
+      type: 'boolean',
+      defaultValue: false,
     },
     loop: {
       type: 'boolean',
@@ -71,7 +73,7 @@ export default definePlayground({
       ),
     );
     const props = { variant, size, spacing: Number(spacing), orientation, disabled, loop };
-    const value = defaultValue === 'none' ? undefined : defaultValue;
+    const value = defaultValue ? DEFAULT_VALUE : undefined;
 
     /* type에 따라 값 형태(string / string[])가 달라지고, defaultValue는 처음 렌더링될 때만 적용되므로 key로 다시 마운트 */
     return type === 'single' ? (
@@ -101,12 +103,11 @@ export default definePlayground({
     /* spacing은 숫자 prop이므로 직접 출력 (기본값 2) */
     const spacingAttr = spacing === '2' ? '' : ` spacing={${spacing}}`;
     /* defaultValue는 type에 따라 문자열 / 배열로 직접 출력 */
-    const defaultValueAttr =
-      defaultValue === 'none'
-        ? ''
-        : type === 'single'
-          ? ` defaultValue="${defaultValue}"`
-          : ` defaultValue={['${defaultValue}']}`;
+    const defaultValueAttr = !defaultValue
+      ? ''
+      : type === 'single'
+        ? ` defaultValue="${DEFAULT_VALUE}"`
+        : ` defaultValue={['${DEFAULT_VALUE}']}`;
 
     return [
       ...(icon ? [`import { ${icons} } from 'lucide-react';`] : []),

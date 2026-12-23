@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { definePlayground } from '@/lib/playground';
+import { type PlaygroundValues, definePlayground } from '@/lib/playground';
 import { Slider } from './slider';
 
 type PreviewProps = {
@@ -25,6 +25,9 @@ const SliderPreview = ({ range, orientation, ...props }: PreviewProps) => {
   );
 };
 
+/* 처음 값이 있는지 (현재 값 표시는 상태 값으로, 아니면 defaultValue로 지정) */
+const hasInitialValue = (values: PlaygroundValues) => values.value === true || values.defaultValue === true;
+
 /* 사이트 플레이그라운드 전용 파일 (registry.json에 등록하지 않으므로 배포되지 않음) */
 export default definePlayground({
   component: 'Slider',
@@ -43,16 +46,27 @@ export default definePlayground({
       type: 'select',
       options: ['0', '1', '5', '10'],
       defaultValue: '0',
-      disabled: { when: (values) => !values.range },
+      disabled: { when: (values) => !values.range || !hasInitialValue(values) },
+    },
+    /*
+     * 처음 값 (켜면 50, range면 25 ~ 75 / 끄면 min 위치의 손잡이 하나)
+     * 현재 값 표시(value)를 켜면 상태 값(value prop)을 사용하므로 비활성화
+     */
+    defaultValue: {
+      type: 'boolean',
+      defaultValue: false,
+      disabled: { when: (values) => values.value === true },
     },
     inverted: { type: 'boolean', defaultValue: false },
     disabled: { type: 'boolean', defaultValue: false },
 
     /* example: 값 구성 예시 */
+    /* 손잡이 개수는 처음 값의 개수로 정해지므로, 처음 값이 없으면 비활성화 */
     range: {
       type: 'boolean',
       defaultValue: false,
       group: 'example',
+      disabled: { when: (values) => !hasInitialValue(values) },
     },
     value: {
       type: 'boolean',
@@ -61,7 +75,9 @@ export default definePlayground({
     },
   },
 
-  render: ({ range, value, min, max, step, minStepsBetweenThumbs, ...props }) => {
+  render: ({ range, value, defaultValue, min, max, step, minStepsBetweenThumbs, ...props }) => {
+    /* 처음 값이 없으면 손잡이가 하나뿐이므로 range 적용 안 함 */
+    const isRange = range && (value || defaultValue);
     const sliderProps = {
       min: Number(min),
       max: Number(max),
@@ -69,29 +85,30 @@ export default definePlayground({
       minStepsBetweenThumbs: Number(minStepsBetweenThumbs),
       ...props,
     };
-    /* 범위가 바뀌면 현재 값이 범위를 벗어날 수 있으므로 초기값으로 다시 생성 */
-    const key = `${range}-${value}-${min}-${max}`;
+    /* 범위가 바뀌면 현재 값이 범위를 벗어날 수 있으므로 초기값으로 다시 생성 (defaultValue도 처음 렌더링될 때만 적용되므로 다시 생성) */
+    const key = `${isRange}-${value}-${defaultValue}-${min}-${max}`;
 
     return value ? (
-      <SliderPreview key={key} range={range} {...sliderProps} />
+      <SliderPreview key={key} range={isRange} {...sliderProps} />
     ) : (
       <Slider
         key={key}
-        defaultValue={range ? [25, 75] : [50]}
+        defaultValue={defaultValue ? (isRange ? [25, 75] : [50]) : undefined}
         className={props.orientation === 'vertical' ? undefined : 'max-w-xs'}
         {...sliderProps}
       />
     );
   },
 
-  code: ({ range, value, min, max, step, minStepsBetweenThumbs, orientation }, formatProps) => {
-    const initialValue = range ? '[25, 75]' : '[50]';
+  code: ({ range, value, defaultValue, min, max, step, minStepsBetweenThumbs, orientation }, formatProps) => {
+    const isRange = range && (value || defaultValue);
+    const initialValue = isRange ? '[25, 75]' : '[50]';
     /* min / max / step / minStepsBetweenThumbs는 숫자 prop이므로 기본값과 다를 때만 직접 출력 */
     const numberAttrs = [
       min === '0' ? '' : ` min={${min}}`,
       max === '100' ? '' : ` max={${max}}`,
       step === '1' ? '' : ` step={${step}}`,
-      minStepsBetweenThumbs === '0' ? '' : ` minStepsBetweenThumbs={${minStepsBetweenThumbs}}`,
+      !isRange || minStepsBetweenThumbs === '0' ? '' : ` minStepsBetweenThumbs={${minStepsBetweenThumbs}}`,
     ].join('');
     const props = `${numberAttrs}${formatProps(['orientation', 'inverted', 'disabled'])}`;
 
@@ -101,7 +118,7 @@ export default definePlayground({
       return [
         `import { Slider } from '@/components/ui/slider';`,
         '',
-        `<Slider defaultValue={${initialValue}}${className}${props} />`,
+        `<Slider${defaultValue ? ` defaultValue={${initialValue}}` : ''}${className}${props} />`,
       ].join('\n');
     }
 

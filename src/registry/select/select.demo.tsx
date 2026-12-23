@@ -33,6 +33,8 @@ const ITEMS = [...FRUITS, ...VEGETABLES];
 /* disabledItem을 켰을 때 비활성화할 항목 */
 const DISABLED_FRUIT = 'grapes';
 const PLACEHOLDER = '과일을 선택하세요';
+/* defaultValue를 켰을 때 처음 선택되어 있는 항목 */
+const DEFAULT_VALUE = 'banana';
 
 /* 사이트 플레이그라운드 전용 파일 (registry.json에 등록하지 않으므로 배포되지 않음) */
 export default definePlayground({
@@ -73,6 +75,11 @@ export default definePlayground({
       defaultValue: '0',
       disabled: { when: (values) => values.position !== 'popper' },
     },
+    /* 처음 선택되어 있는 항목 (켜면 DEFAULT_VALUE, 끄면 placeholder 표시) */
+    defaultValue: {
+      type: 'boolean',
+      defaultValue: false,
+    },
     disabled: { type: 'boolean', defaultValue: false },
     disabledItem: {
       type: 'boolean',
@@ -105,6 +112,7 @@ export default definePlayground({
     align,
     sideOffset,
     alignOffset,
+    defaultValue,
     disabled,
     'aria-invalid': ariaInvalid,
     disabledItem,
@@ -119,7 +127,8 @@ export default definePlayground({
       ));
 
     return (
-      <Select disabled={disabled}>
+      /* defaultValue는 처음 렌더링될 때만 적용되므로 값이 바뀌면 key로 다시 마운트 */
+      <Select key={String(defaultValue)} defaultValue={defaultValue ? DEFAULT_VALUE : undefined} disabled={disabled}>
         <SelectTrigger size={size} aria-invalid={ariaInvalid} className="w-48">
           <SelectValue placeholder={PLACEHOLDER} />
         </SelectTrigger>
@@ -146,7 +155,7 @@ export default definePlayground({
     );
   },
 
-  code: ({ position, sideOffset, alignOffset, disabledItem, group, separator }, formatProps) => {
+  code: ({ position, sideOffset, alignOffset, defaultValue, disabledItem, group, separator }, formatProps) => {
     /* 일부 항목 비활성화는 항목 데이터의 disabled로 지정 */
     const withDisabled = (items: typeof FRUITS) =>
       items.map((item) => ({
@@ -223,7 +232,7 @@ export default definePlayground({
       '',
       ...data,
       '',
-      `<Select${formatProps(['disabled'])}>`,
+      `<Select${defaultValue ? ` defaultValue="${DEFAULT_VALUE}"` : ''}${formatProps(['disabled'])}>`,
       `  <SelectTrigger${formatProps(['size', 'aria-invalid'])} className="w-48">`,
       `    <SelectValue placeholder="${PLACEHOLDER}" />`,
       '  </SelectTrigger>',

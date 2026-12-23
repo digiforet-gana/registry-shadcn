@@ -24,6 +24,15 @@ const GROUPS = [
 ];
 /* 그룹 없이 표시할 때의 옵션 목록 */
 const OPTIONS = GROUPS.flatMap((group) => group.options);
+/* defaultValue를 켰을 때 처음 선택되어 있는 옵션 */
+const DEFAULT_VALUE = 'banana';
+
+/*
+ * 처음 선택값
+ * - defaultValue를 켜면 DEFAULT_VALUE
+ * - 끄면 '' (숨긴 placeholder 옵션 선택, 지정하지 않으면 브라우저가 첫 번째 선택 가능한 옵션을 선택)
+ */
+const getInitialValue = (defaultValue: boolean) => (defaultValue ? DEFAULT_VALUE : '');
 
 /* 사이트 플레이그라운드 전용 파일 (registry.json에 등록하지 않으므로 배포되지 않음) */
 export default definePlayground({
@@ -35,6 +44,11 @@ export default definePlayground({
       options: ['default', 'sm'],
       defaultValue: 'default',
     },
+    /* 처음 선택되어 있는 옵션 (켜면 DEFAULT_VALUE) */
+    defaultValue: {
+      type: 'boolean',
+      defaultValue: false,
+    },
     disabled: { type: 'boolean', defaultValue: false },
     'aria-invalid': {
       type: 'boolean',
@@ -42,11 +56,6 @@ export default definePlayground({
     },
 
     /* options: 옵션 목록 구성 예시 */
-    placeholder: {
-      type: 'boolean',
-      defaultValue: true,
-      group: 'options',
-    },
     group: {
       type: 'boolean',
       defaultValue: true,
@@ -54,21 +63,19 @@ export default definePlayground({
     },
   },
 
-  render: ({ size, disabled, 'aria-invalid': ariaInvalid, placeholder, group }) => (
+  render: ({ size, defaultValue, disabled, 'aria-invalid': ariaInvalid, group }) => (
     <NativeSelect
-      /* placeholder 표시 여부에 따라 처음 선택값이 달라지므로 다시 마운트 */
-      key={String(placeholder)}
+      /* defaultValue는 처음 렌더링될 때만 적용되므로 값이 바뀌면 key로 다시 마운트 */
+      key={String(defaultValue)}
       size={size}
-      defaultValue={placeholder ? '' : undefined}
+      defaultValue={getInitialValue(defaultValue)}
       disabled={disabled}
       aria-invalid={ariaInvalid || undefined}
     >
       {/* placeholder 역할: 처음에만 표시되고 목록에서는 숨겨져 다시 선택할 수 없음 */}
-      {placeholder && (
-        <NativeSelectOption value="" disabled hidden>
-          {PLACEHOLDER}
-        </NativeSelectOption>
-      )}
+      <NativeSelectOption value="" disabled hidden>
+        {PLACEHOLDER}
+      </NativeSelectOption>
       {group
         ? GROUPS.map((item) => (
             <NativeSelectOptGroup key={item.label} label={item.label}>
@@ -87,7 +94,7 @@ export default definePlayground({
     </NativeSelect>
   ),
 
-  code: ({ 'aria-invalid': ariaInvalid, placeholder, group }, formatProps) => {
+  code: ({ defaultValue, 'aria-invalid': ariaInvalid, group }, formatProps) => {
     /* 그룹 데이터 (그룹마다 레이블과 옵션 배열), 그룹을 끄면 옵션 배열 하나 */
     const data = group
       ? [
@@ -128,8 +135,8 @@ export default definePlayground({
       ...data,
       '',
       /* defaultValue="" : 숨긴 placeholder 옵션을 처음에 선택된 상태로 지정 (지정하지 않으면 브라우저가 첫 번째 선택 가능한 옵션을 선택) */
-      `<NativeSelect${formatProps(['size'])}${placeholder ? ' defaultValue=""' : ''}${formatProps(['disabled'])}${ariaInvalid ? ' aria-invalid' : ''}>`,
-      ...(placeholder ? [`  <NativeSelectOption value="" disabled hidden>${PLACEHOLDER}</NativeSelectOption>`] : []),
+      `<NativeSelect${formatProps(['size'])} defaultValue="${getInitialValue(defaultValue)}"${formatProps(['disabled'])}${ariaInvalid ? ' aria-invalid' : ''}>`,
+      `  <NativeSelectOption value="" disabled hidden>${PLACEHOLDER}</NativeSelectOption>`,
       ...list,
       '</NativeSelect>',
     ].join('\n');

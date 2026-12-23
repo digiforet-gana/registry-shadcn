@@ -51,7 +51,7 @@ function ComboboxInput({
   showClear?: boolean;
 }) {
   return (
-    /* base-ui InputGroup으로 감싸야 ▼ / X 버튼까지 포함한 전체 영역이 목록 위치의 기준(anchor)이 됨 */
+    /* custom: 원본의 InputGroup을 base-ui InputGroup으로 감쌈 (▼ / X 버튼까지 포함한 전체 영역이 목록 위치의 기준(anchor)이 되도록) */
     <ComboboxPrimitive.InputGroup render={<InputGroup />} className={cn('w-auto', className)}>
       <ComboboxPrimitive.Input render={<InputGroupInput disabled={disabled} />} {...props} />
       <InputGroupAddon align="inline-end">
@@ -97,6 +97,10 @@ function ComboboxContent({
         <ComboboxPrimitive.Popup
           data-slot="combobox-content"
           data-chips={!!anchor}
+          /*
+           * custom: 원본의 min-w-[calc(var(--anchor-width)+--spacing(7))]와 data-[chips=true]:min-w-(--anchor-width)를 min-w-(--anchor-width)로 변경
+           * 원본은 기준(anchor)이 입력창뿐이라 ▼ / X 버튼 폭을 더했지만, 기준을 InputGroup 전체로 바꿨으므로 더하지 않음
+           */
           className={cn(
             'group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-(--anchor-width) origin-(--transform-origin) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:shadow-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
             className,
@@ -172,7 +176,7 @@ function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
   );
 }
 
-/* 커스텀: 그룹 안 끝에 둔 구분선은 마지막 그룹이면 숨김 (검색으로 뒤쪽 그룹이 걸러져도 남은 마지막 그룹 아래에 구분선이 남지 않도록) */
+/* custom: 그룹 안 끝에 둔 구분선은 마지막 그룹이면 숨김 (검색으로 뒤쪽 그룹이 걸러져도 남은 마지막 그룹 아래에 구분선이 남지 않도록) */
 function ComboboxSeparator({ className, ...props }: ComboboxPrimitive.Separator.Props) {
   return (
     <ComboboxPrimitive.Separator
@@ -190,6 +194,7 @@ function ComboboxChips({
   return (
     <ComboboxPrimitive.Chips
       data-slot="combobox-chips"
+      /* custom: 원본에 없는 비활성(has-disabled) 스타일을 InputGroup과 같게 추가 */
       className={cn(
         'flex min-h-8 flex-wrap items-center gap-1 rounded-lg border border-input bg-transparent bg-clip-padding px-2.5 py-1 text-sm transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 has-disabled:cursor-not-allowed has-disabled:bg-input/50 has-disabled:opacity-50 has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 has-data-[slot=combobox-chip]:px-1 dark:bg-input/30 dark:has-disabled:bg-input/80 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40',
         className,

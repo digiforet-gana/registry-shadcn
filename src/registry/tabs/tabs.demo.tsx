@@ -25,6 +25,8 @@ const TABS = [
     iconName: 'SettingsIcon',
   },
 ];
+/* defaultValue를 켰을 때 처음 선택되어 있는 탭 */
+const DEFAULT_VALUE = TABS[0].value;
 
 /* 사이트 플레이그라운드 전용 파일 (registry.json에 등록하지 않으므로 배포되지 않음) */
 export default definePlayground({
@@ -42,10 +44,10 @@ export default definePlayground({
       options: ['horizontal', 'vertical'],
       defaultValue: 'horizontal',
     },
+    /* 처음 선택되어 있는 탭 (켜면 DEFAULT_VALUE, 끄면 선택된 탭 없음) */
     defaultValue: {
-      type: 'select',
-      options: ['account', 'password', 'settings'],
-      defaultValue: 'account',
+      type: 'boolean',
+      defaultValue: true,
     },
     activationMode: {
       type: 'select',
@@ -76,8 +78,8 @@ export default definePlayground({
   render: ({ variant, orientation, defaultValue, activationMode, loop, disabled, icon, 'data-icon': dataIcon }) => (
     /* defaultValue는 처음 렌더링될 때만 적용되므로 값이 바뀌면 key로 다시 마운트 */
     <Tabs
-      key={defaultValue}
-      defaultValue={defaultValue}
+      key={String(defaultValue)}
+      defaultValue={defaultValue ? DEFAULT_VALUE : undefined}
       orientation={orientation}
       activationMode={activationMode}
       className="w-full max-w-sm"
@@ -117,8 +119,7 @@ export default definePlayground({
       '',
       ...formatDataArray('tabs', tabs),
       '',
-      /* defaultValue는 기본값이어도 처음 선택될 탭을 지정해야 하므로 항상 표시 */
-      `<Tabs defaultValue="${defaultValue}"${formatProps(['orientation', 'activationMode'])} className="w-full max-w-sm">`,
+      `<Tabs${defaultValue ? ` defaultValue="${DEFAULT_VALUE}"` : ''}${formatProps(['orientation', 'activationMode'])} className="w-full max-w-sm">`,
       `  <TabsList${formatProps(['variant', 'loop'])}>`,
       '    {tabs.map((tab) => (',
       `      <TabsTrigger key={tab.value} value={tab.value}${disabled ? ' disabled={tab.disabled}' : ''}>`,

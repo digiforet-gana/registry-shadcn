@@ -11,6 +11,10 @@ const PATTERNS = {
   alphanumeric: { value: REGEXP_ONLY_DIGITS_AND_CHARS, name: 'REGEXP_ONLY_DIGITS_AND_CHARS' },
 };
 
+/* defaultValue를 켰을 때 처음 입력값 (pattern에 맞는 문자를 자릿수만큼, 문자만 허용하면 영문 / 그 외는 숫자) */
+const getDefaultValue = (pattern: keyof typeof PATTERNS, length: number) =>
+  (pattern === 'chars' ? 'ABCDEFGH' : '12345678').slice(0, length);
+
 /* separator를 켜면 칸을 절반씩 두 그룹으로 나눔 (사이에 InputOTPSeparator 표시), 끄면 한 그룹 */
 const getGroups = (length: number, separator: boolean) => {
   const indexes = Array.from({ length }, (_, i) => i);
@@ -30,6 +34,11 @@ export default definePlayground({
       options: ['none', 'digits', 'chars', 'alphanumeric'],
       defaultValue: 'none',
     },
+    /* 처음 입력값 (켜면 모든 칸을 채운 예시 값) */
+    defaultValue: {
+      type: 'boolean',
+      defaultValue: false,
+    },
     disabled: { type: 'boolean', defaultValue: false },
     'aria-invalid': {
       type: 'boolean',
@@ -44,12 +53,18 @@ export default definePlayground({
     },
   },
 
-  render: ({ maxLength, pattern, disabled, 'aria-invalid': ariaInvalid, separator }) => {
+  render: ({ maxLength, pattern, defaultValue, disabled, 'aria-invalid': ariaInvalid, separator }) => {
     const length = Number(maxLength);
 
-    /* 자릿수가 바뀌면 key로 다시 생성 */
+    /* 자릿수가 바뀌거나, 처음 입력값(defaultValue는 처음 렌더링될 때만 적용)이 바뀌면 key로 다시 생성 */
     return (
-      <InputOTP key={maxLength} maxLength={length} pattern={PATTERNS[pattern]?.value} disabled={disabled}>
+      <InputOTP
+        key={`${maxLength}-${defaultValue}-${defaultValue ? pattern : ''}`}
+        maxLength={length}
+        pattern={PATTERNS[pattern]?.value}
+        defaultValue={defaultValue ? getDefaultValue(pattern, length) : undefined}
+        disabled={disabled}
+      >
         {getGroups(length, separator).map((group, index) => (
           <Fragment key={index}>
             {index > 0 && <InputOTPSeparator />}
@@ -64,7 +79,7 @@ export default definePlayground({
     );
   },
 
-  code: ({ maxLength, pattern, disabled, 'aria-invalid': ariaInvalid, separator }) => {
+  code: ({ maxLength, pattern, defaultValue, disabled, 'aria-invalid': ariaInvalid, separator }) => {
     const length = Number(maxLength);
     const name = PATTERNS[pattern]?.name;
     const groups = getGroups(length, separator).flatMap((group, index) => [
@@ -78,7 +93,7 @@ export default definePlayground({
       ...(name ? [`import { ${name} } from 'input-otp';`] : []),
       `import { InputOTP, InputOTPGroup,${separator ? ' InputOTPSeparator,' : ''} InputOTPSlot } from '@/components/ui/input-otp';`,
       '',
-      `<InputOTP maxLength={${length}}${name ? ` pattern={${name}}` : ''}${disabled ? ' disabled' : ''}>`,
+      `<InputOTP maxLength={${length}}${name ? ` pattern={${name}}` : ''}${defaultValue ? ` defaultValue="${getDefaultValue(pattern, length)}"` : ''}${disabled ? ' disabled' : ''}>`,
       ...groups,
       '</InputOTP>',
     ].join('\n');

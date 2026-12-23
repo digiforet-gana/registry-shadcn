@@ -67,6 +67,7 @@ function ContextMenuItem({
   return (
     <ContextMenuPrimitive.Item
       data-slot="context-menu-item"
+      /* custom: inset이 false여도 data-inset="false" 속성이 남아 data-inset:pl-7이 적용되므로, false면 속성을 빼도록 undefined로 변환 */
       data-inset={inset || undefined}
       data-variant={variant}
       className={cn(
@@ -89,6 +90,7 @@ function ContextMenuSubTrigger({
   return (
     <ContextMenuPrimitive.SubTrigger
       data-slot="context-menu-sub-trigger"
+      /* custom: inset이 false여도 data-inset="false" 속성이 남아 data-inset:pl-7이 적용되므로, false면 속성을 빼도록 undefined로 변환 */
       data-inset={inset || undefined}
       className={cn(
         "flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-inset:pl-7 data-open:bg-accent data-open:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -127,6 +129,7 @@ function ContextMenuCheckboxItem({
   return (
     <ContextMenuPrimitive.CheckboxItem
       data-slot="context-menu-checkbox-item"
+      /* custom: inset이 false여도 data-inset="false" 속성이 남아 data-inset:pl-7이 적용되므로, false면 속성을 빼도록 undefined로 변환 */
       data-inset={inset || undefined}
       className={cn(
         "relative flex cursor-default items-center gap-1.5 rounded-md py-1 pr-8 pl-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-inset:pl-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -156,6 +159,7 @@ function ContextMenuRadioItem({
   return (
     <ContextMenuPrimitive.RadioItem
       data-slot="context-menu-radio-item"
+      /* custom: inset이 false여도 data-inset="false" 속성이 남아 data-inset:pl-7이 적용되므로, false면 속성을 빼도록 undefined로 변환 */
       data-inset={inset || undefined}
       className={cn(
         "relative flex cursor-default items-center gap-1.5 rounded-md py-1 pr-8 pl-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-inset:pl-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -183,6 +187,7 @@ function ContextMenuLabel({
   return (
     <ContextMenuPrimitive.Label
       data-slot="context-menu-label"
+      /* custom: inset이 false여도 data-inset="false" 속성이 남아 data-inset:pl-7이 적용되므로, false면 속성을 빼도록 undefined로 변환 */
       data-inset={inset || undefined}
       className={cn('px-1.5 py-1 text-xs font-medium text-muted-foreground data-inset:pl-7', className)}
       {...props}

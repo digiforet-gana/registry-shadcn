@@ -13,7 +13,7 @@ function NativeSelect({ className, size = 'default', ...props }: NativeSelectPro
       data-slot="native-select-wrapper"
       data-size={size}
     >
-      {/* 값이 빈 문자열인 옵션(placeholder 역할)이 선택된 동안 글자를 흐리게 표시 */}
+      {/* custom: 값이 빈 문자열인 옵션(placeholder 역할)이 선택된 동안 글자를 흐리게 표시 (has-[option[value='']:checked]:text-muted-foreground 추가) */}
       <select
         data-slot="native-select"
         data-size={size}

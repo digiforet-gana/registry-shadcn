@@ -27,7 +27,7 @@ const GROUPS = [
 type Group = (typeof GROUPS)[number];
 /* group을 끄면 그룹 없이 한 목록으로 표시 */
 const FLAT_ITEMS = GROUPS.flatMap((group) => group.items);
-/* 처음 선택된 값 (첫 번째 그룹의 첫 항목) */
+/* defaultValue를 켰을 때 처음 선택된 값 (첫 번째 그룹의 첫 항목) */
 const DEFAULT_VALUE = GROUPS[0].items[0];
 const PLACEHOLDER = '프레임워크를 선택하세요';
 
@@ -81,6 +81,7 @@ const ComboboxOptions = ({ group: grouped }: { group: boolean }) => (
 );
 
 type MultipleComboboxProps = {
+  hasDefaultValue: boolean;
   group: boolean;
   showRemove: boolean;
   disabled: boolean;
@@ -91,6 +92,7 @@ type MultipleComboboxProps = {
 
 /* 다중 선택: 선택한 값을 칩으로 표시하고, 칩 영역을 기준(anchor)으로 목록을 띄움 */
 const MultipleCombobox = ({
+  hasDefaultValue,
   group,
   showRemove,
   disabled,
@@ -104,7 +106,7 @@ const MultipleCombobox = ({
     <Combobox
       multiple
       items={group ? GROUPS : FLAT_ITEMS}
-      defaultValue={[DEFAULT_VALUE]}
+      defaultValue={hasDefaultValue ? [DEFAULT_VALUE] : undefined}
       {...rootProps}
       disabled={disabled}
     >
@@ -163,6 +165,11 @@ export default definePlayground({
       defaultValue: 'none',
     },
     defaultOpen: { type: 'boolean', defaultValue: false },
+    /* 처음 선택된 값 (켜면 DEFAULT_VALUE, 끄면 placeholder 표시) */
+    defaultValue: {
+      type: 'boolean',
+      defaultValue: false,
+    },
     multiple: {
       type: 'boolean',
       defaultValue: false,
@@ -228,16 +235,18 @@ export default definePlayground({
     disabled,
     limit,
     group,
+    defaultValue,
     ...rest
   }) => {
     const { 'aria-invalid': invalid, ...rootRest } = rest;
     const rootProps = { ...rootRest, limit: limit === 'none' ? -1 : Number(limit) };
     const positionProps = { side, align, sideOffset: Number(sideOffset), alignOffset: Number(alignOffset) };
 
-    /* defaultOpen은 처음 렌더링될 때만 적용되므로 key로 다시 생성 */
+    /* defaultOpen / defaultValue는 처음 렌더링될 때만 적용되므로 key로 다시 생성 */
     return multiple ? (
       <MultipleCombobox
-        key={`multiple-${rootProps.defaultOpen}`}
+        key={`multiple-${rootProps.defaultOpen}-${defaultValue}`}
+        hasDefaultValue={defaultValue}
         group={group}
         showRemove={showRemove}
         disabled={disabled}
@@ -247,9 +256,9 @@ export default definePlayground({
       />
     ) : (
       <Combobox
-        key={`single-${rootProps.defaultOpen}`}
+        key={`single-${rootProps.defaultOpen}-${defaultValue}`}
         items={group ? GROUPS : FLAT_ITEMS}
-        defaultValue={DEFAULT_VALUE}
+        defaultValue={defaultValue ? DEFAULT_VALUE : undefined}
         {...rootProps}
       >
         <ComboboxInput
@@ -266,7 +275,10 @@ export default definePlayground({
     );
   },
 
-  code: ({ multiple, showTrigger, showClear, disabled, limit, sideOffset, alignOffset, group }, formatProps) => {
+  code: (
+    { multiple, showTrigger, showClear, disabled, limit, sideOffset, alignOffset, group, defaultValue },
+    formatProps,
+  ) => {
     const dataName = group ? 'groups' : 'frameworks';
     /* 그룹이면 { label, items } 배열, 아니면 항목 문자열 배열 */
     const data = group
@@ -342,7 +354,7 @@ export default definePlayground({
         '  const anchor = useComboboxAnchor();',
         '',
         '  return (',
-        `    <Combobox multiple items={${dataName}} defaultValue={['${DEFAULT_VALUE}']}${rootProps}${disabled ? ' disabled' : ''}>`,
+        `    <Combobox multiple items={${dataName}}${defaultValue ? ` defaultValue={['${DEFAULT_VALUE}']}` : ''}${rootProps}${disabled ? ' disabled' : ''}>`,
         '      <ComboboxChips ref={anchor} className="w-full max-w-xs">',
         '        <ComboboxValue>',
         '          {(values: string[]) => (',
@@ -379,7 +391,7 @@ export default definePlayground({
       '',
       ...data,
       '',
-      `<Combobox items={${dataName}} defaultValue="${DEFAULT_VALUE}"${rootProps}>`,
+      `<Combobox items={${dataName}}${defaultValue ? ` defaultValue="${DEFAULT_VALUE}"` : ''}${rootProps}>`,
       `  <ComboboxInput placeholder="${PLACEHOLDER}"${showTrigger ? '' : ' showTrigger={false}'}${showClear ? ' showClear' : ''}${disabled ? ' disabled' : ''}${invalid} />`,
       `  <ComboboxContent${position}>`,
       ...indent(options, 4),

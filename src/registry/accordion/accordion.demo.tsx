@@ -36,6 +36,11 @@ export default definePlayground({
         when: (values) => values.type === 'multiple',
       },
     },
+    /* 처음에 펼쳐 둘 항목 (켜면 item-1) */
+    defaultValue: {
+      type: 'boolean',
+      defaultValue: false,
+    },
     disabled: { type: 'boolean', defaultValue: false },
     disabledItem: {
       type: 'boolean',
@@ -44,7 +49,7 @@ export default definePlayground({
     },
   },
 
-  render: ({ type, collapsible, disabled, disabledItem }) => {
+  render: ({ type, collapsible, defaultValue, disabled, disabledItem }) => {
     const items = ITEMS.map((item, index) => (
       <AccordionItem key={item.value} value={item.value} disabled={disabledItem && index === ITEMS.length - 1}>
         <AccordionTrigger>{item.title}</AccordionTrigger>
@@ -56,26 +61,40 @@ export default definePlayground({
       className: 'max-w-md',
     };
 
-    /* 처음에 펼쳐 둘 항목은 item-1로 고정 (type에 따라 defaultValue 형태가 string / string[]로 다름) */
+    /*
+     * 처음에 펼쳐 둘 항목은 item-1로 고정 (type에 따라 defaultValue 형태가 string / string[]로 다름)
+     * defaultValue는 처음 렌더링될 때만 적용되므로 값이 바뀌면 key로 다시 마운트
+     */
     return type === 'multiple' ? (
-      <Accordion key="multiple" type="multiple" defaultValue={['item-1']} {...common}>
+      <Accordion
+        key={`multiple-${defaultValue}`}
+        type="multiple"
+        defaultValue={defaultValue ? ['item-1'] : undefined}
+        {...common}
+      >
         {items}
       </Accordion>
     ) : (
-      <Accordion key="single" type="single" collapsible={collapsible} defaultValue="item-1" {...common}>
+      <Accordion
+        key={`single-${defaultValue}`}
+        type="single"
+        collapsible={collapsible}
+        defaultValue={defaultValue ? 'item-1' : undefined}
+        {...common}
+      >
         {items}
       </Accordion>
     );
   },
 
-  code: ({ type, collapsible, disabledItem }, formatProps) => {
+  code: ({ type, collapsible, defaultValue, disabledItem }, formatProps) => {
     const isSingle = type === 'single';
     /* 마지막 항목 비활성화는 데이터의 disabled로 지정 */
     const items = ITEMS.map((item, index) => ({
       ...item,
       disabled: disabledItem && index === ITEMS.length - 1 ? true : undefined,
     }));
-    const defaultValueProp = isSingle ? ` defaultValue="item-1"` : ` defaultValue={['item-1']}`;
+    const defaultValueProp = !defaultValue ? '' : isSingle ? ` defaultValue="item-1"` : ` defaultValue={['item-1']}`;
     const typeProps = isSingle ? ` type="single"${collapsible ? ' collapsible' : ''}` : ` type="multiple"`;
     const rootProps = `${typeProps}${defaultValueProp}${formatProps(['disabled'])}`;
 
