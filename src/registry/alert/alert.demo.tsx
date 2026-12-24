@@ -24,6 +24,17 @@ export default definePlayground({
       defaultValue: true,
       group: 'icon',
     },
+    /* content: 제목 / 설명 예시 (AlertTitle, AlertDescription) */
+    title: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'content',
+    },
+    description: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'content',
+    },
     /* action: 우측 상단 동작 버튼 예시 (AlertAction) */
     action: {
       type: 'boolean',
@@ -32,14 +43,14 @@ export default definePlayground({
     },
   },
 
-  render: ({ variant, icon, action }) => {
+  render: ({ variant, icon, title, description, action }) => {
     const Icon = variant === 'destructive' ? CircleAlertIcon : InfoIcon;
 
     return (
       <Alert variant={variant} className="max-w-md">
         {icon && <Icon />}
-        <AlertTitle>{TITLE}</AlertTitle>
-        <AlertDescription>{DESCRIPTION}</AlertDescription>
+        {title && <AlertTitle>{TITLE}</AlertTitle>}
+        {description && <AlertDescription>{DESCRIPTION}</AlertDescription>}
         {action && (
           <AlertAction>
             <Button variant="ghost" size="icon-sm" aria-label="더보기" onClick={() => {}}>
@@ -51,9 +62,14 @@ export default definePlayground({
     );
   },
 
-  code: ({ variant, icon, action }, formatProps) => {
+  code: ({ variant, icon, title, description, action }, formatProps) => {
     const iconName = variant === 'destructive' ? 'CircleAlertIcon' : 'InfoIcon';
-    const components = ['Alert', ...(action ? ['AlertAction'] : []), 'AlertDescription', 'AlertTitle'];
+    const components = [
+      'Alert',
+      ...(action ? ['AlertAction'] : []),
+      ...(description ? ['AlertDescription'] : []),
+      ...(title ? ['AlertTitle'] : []),
+    ];
     const icons = [...(icon ? [iconName] : []), ...(action ? ['EllipsisVerticalIcon'] : [])].sort();
 
     return [
@@ -63,8 +79,8 @@ export default definePlayground({
       '',
       `<Alert${formatProps(['variant'])} className="max-w-md">`,
       ...(icon ? [`  <${iconName} />`] : []),
-      `  <AlertTitle>${TITLE}</AlertTitle>`,
-      `  <AlertDescription>${DESCRIPTION}</AlertDescription>`,
+      ...(title ? [`  <AlertTitle>${TITLE}</AlertTitle>`] : []),
+      ...(description ? [`  <AlertDescription>${DESCRIPTION}</AlertDescription>`] : []),
       ...(action
         ? [
             '  <AlertAction>',

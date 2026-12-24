@@ -29,6 +29,12 @@ export default definePlayground({
       type: 'boolean',
       defaultValue: true,
     },
+    /* DialogFooter의 showCloseButton (DialogContent의 showCloseButton과 이름이 같아 구분) */
+    footerCloseButton: {
+      type: 'boolean',
+      defaultValue: false,
+      disabled: { when: (values) => values.footer !== true },
+    },
 
     /* content: 다이얼로그 안에 넣는 예시 구성 (제목은 접근성을 위해 필수이므로 항상 표시) */
     description: {
@@ -49,7 +55,7 @@ export default definePlayground({
     },
   },
 
-  render: ({ defaultOpen, modal, showCloseButton, description, footer, cancel }) => (
+  render: ({ defaultOpen, modal, showCloseButton, footerCloseButton, description, footer, cancel }) => (
     /* defaultOpen은 처음 렌더링될 때만 적용되므로 key로 다시 생성 */
     <Dialog key={String(defaultOpen)} defaultOpen={defaultOpen} modal={modal}>
       <DialogTrigger asChild>
@@ -61,7 +67,7 @@ export default definePlayground({
           {description && <DialogDescription>{DESCRIPTION}</DialogDescription>}
         </DialogHeader>
         {footer && (
-          <DialogFooter>
+          <DialogFooter showCloseButton={footerCloseButton}>
             {cancel && (
               <DialogClose asChild>
                 <Button variant="outline">취소</Button>
@@ -74,7 +80,7 @@ export default definePlayground({
     </Dialog>
   ),
 
-  code: ({ showCloseButton, description, footer, cancel }, formatProps) => {
+  code: ({ showCloseButton, footerCloseButton, description, footer, cancel }, formatProps) => {
     const hasCancel = footer && cancel;
     const components = [
       'Dialog',
@@ -106,7 +112,7 @@ export default definePlayground({
       '    </DialogHeader>',
       ...(footer
         ? [
-            '    <DialogFooter>',
+            `    <DialogFooter${footerCloseButton ? ' showCloseButton' : ''}>`,
             ...(hasCancel
               ? [
                   '      <DialogClose asChild>',

@@ -42,7 +42,12 @@ export default definePlayground({
       defaultValue: true,
     },
 
-    /* content: 시트 본문 예시 */
+    /* content: 시트 안에 넣는 예시 구성 (제목은 접근성을 위해 필수이므로 항상 표시) */
+    description: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'content',
+    },
     form: {
       type: 'boolean',
       defaultValue: true,
@@ -53,18 +58,28 @@ export default definePlayground({
       defaultValue: true,
       group: 'content',
     },
+    close: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'content',
+      disabled: { when: (values) => values.footer !== true },
+    },
   },
 
-  render: ({ side, showCloseButton, defaultOpen, modal, form, footer }) => (
+  render: ({ side, showCloseButton, defaultOpen, modal, description, form, footer, close }) => (
     /* defaultOpen은 처음 렌더링할 때만 적용되므로 바뀌면 다시 생성 */
     <Sheet key={String(defaultOpen)} defaultOpen={defaultOpen} modal={modal}>
       <SheetTrigger asChild>
         <Button variant="outline">시트 열기</Button>
       </SheetTrigger>
-      <SheetContent side={side} showCloseButton={showCloseButton}>
+      <SheetContent
+        side={side}
+        showCloseButton={showCloseButton}
+        {...(description ? {} : { 'aria-describedby': undefined })}
+      >
         <SheetHeader>
           <SheetTitle>{TITLE}</SheetTitle>
-          <SheetDescription>{DESCRIPTION}</SheetDescription>
+          {description && <SheetDescription>{DESCRIPTION}</SheetDescription>}
         </SheetHeader>
         {form && (
           <div className="grid gap-4 px-4">
@@ -79,21 +94,23 @@ export default definePlayground({
         {footer && (
           <SheetFooter>
             <Button onClick={() => {}}>변경사항 저장</Button>
-            <SheetClose asChild>
-              <Button variant="outline">닫기</Button>
-            </SheetClose>
+            {close && (
+              <SheetClose asChild>
+                <Button variant="outline">닫기</Button>
+              </SheetClose>
+            )}
           </SheetFooter>
         )}
       </SheetContent>
     </Sheet>
   ),
 
-  code: ({ showCloseButton, form, footer }, formatProps) => {
+  code: ({ showCloseButton, description, form, footer, close }, formatProps) => {
     const sheetImports = [
       'Sheet',
-      ...(footer ? ['SheetClose'] : []),
+      ...(footer && close ? ['SheetClose'] : []),
       'SheetContent',
-      'SheetDescription',
+      ...(description ? ['SheetDescription'] : []),
       ...(footer ? ['SheetFooter'] : []),
       'SheetHeader',
       'SheetTitle',
@@ -114,11 +131,11 @@ export default definePlayground({
       '  <SheetTrigger asChild>',
       '    <Button variant="outline">시트 열기</Button>',
       '  </SheetTrigger>',
-      /* showCloseButton은 기본값이 true이므로 끈 경우에만 표시 */
-      `  <SheetContent${formatProps(['side'])}${showCloseButton ? '' : ' showCloseButton={false}'}>`,
+      /* showCloseButton은 기본값이 true이므로 끈 경우에만 표시, 설명이 없으면 aria-describedby={undefined}로 경고 방지 */
+      `  <SheetContent${formatProps(['side'])}${showCloseButton ? '' : ' showCloseButton={false}'}${description ? '' : ' aria-describedby={undefined}'}>`,
       '    <SheetHeader>',
       `      <SheetTitle>${TITLE}</SheetTitle>`,
-      `      <SheetDescription>${DESCRIPTION}</SheetDescription>`,
+      ...(description ? [`      <SheetDescription>${DESCRIPTION}</SheetDescription>`] : []),
       '    </SheetHeader>',
       ...(form
         ? [
@@ -136,9 +153,9 @@ export default definePlayground({
         ? [
             '    <SheetFooter>',
             '      <Button onClick={() => {}}>변경사항 저장</Button>',
-            '      <SheetClose asChild>',
-            '        <Button variant="outline">닫기</Button>',
-            '      </SheetClose>',
+            ...(close
+              ? ['      <SheetClose asChild>', '        <Button variant="outline">닫기</Button>', '      </SheetClose>']
+              : []),
             '    </SheetFooter>',
           ]
         : []),

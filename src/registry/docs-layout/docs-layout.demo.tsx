@@ -88,17 +88,25 @@ export default definePlayground({
       options: ['xl', 'lg', 'md'],
       defaultValue: 'xl',
     },
+
+    /* 사이드바의 처음 열림 상태 (모바일에서는 항상 닫힌 상태로 시작) */
+    defaultOpen: { type: 'boolean', defaultValue: true },
+
+    /* content: 스크롤 동작을 확인하기 위한 예시 내용 (컴포넌트의 prop 아님) */
     longContent: {
       type: 'boolean',
       defaultValue: false,
+      group: 'content',
     },
     longSidebar: {
       type: 'boolean',
       defaultValue: false,
+      group: 'content',
     },
   },
-  render: ({ tocBreakpoint, longContent, longSidebar }) => (
-    <DocsLayout>
+  render: ({ tocBreakpoint, longContent, defaultOpen, longSidebar }) => (
+    /* defaultOpen은 처음 렌더링될 때만 적용되므로 key로 다시 생성 */
+    <DocsLayout key={String(defaultOpen)} defaultOpen={defaultOpen}>
       <LayoutHeader className="flex items-center border-b bg-background p-2">
         <SidebarTrigger />
         <span className="flex-1 text-center">Header</span>
@@ -120,7 +128,7 @@ export default definePlayground({
       </LayoutBody>
     </DocsLayout>
   ),
-  code: ({ tocBreakpoint, longContent, longSidebar }) => `import { type ReactNode, useState } from 'react';
+  code: ({ tocBreakpoint, longContent, longSidebar }, formatProps) => `import { type ReactNode, useState } from 'react';
 import { cn } from 'cn';
 import { Link, useLocation } from 'react-router';
 import { DotIcon } from 'lucide-react';
@@ -168,7 +176,7 @@ export const DocsPageLayout = ({ children }: { children?: ReactNode }) => {
   const [activeSection, setActiveSection] = useState(TOC_ITEMS[0]);
 
   return (
-    <DocsLayout>
+    <DocsLayout${formatProps(['defaultOpen'])}>
       <LayoutHeader className="flex items-center border-b bg-background p-2">
         {/* 사이드바 열기/닫기 (모바일에서는 시트로 열림) */}
         <SidebarTrigger />

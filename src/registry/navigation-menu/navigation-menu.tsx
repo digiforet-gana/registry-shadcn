@@ -37,7 +37,12 @@ function NavigationMenuList({ className, ...props }: React.ComponentProps<typeof
 
 function NavigationMenuItem({ className, ...props }: React.ComponentProps<typeof NavigationMenuPrimitive.Item>) {
   return (
-    <NavigationMenuPrimitive.Item data-slot="navigation-menu-item" className={cn('relative', className)} {...props} />
+    <NavigationMenuPrimitive.Item
+      data-slot="navigation-menu-item"
+      /* custom: relative를 viewport를 끈 경우에만 적용 (항상 적용하면 NavigationMenuIndicator가 첫 번째 메뉴 아래에만 표시됨) */
+      className={cn('group-data-[viewport=false]/navigation-menu:relative', className)}
+      {...props}
+    />
   );
 }
 

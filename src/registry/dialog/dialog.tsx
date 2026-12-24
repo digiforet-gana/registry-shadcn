@@ -59,7 +59,8 @@ function DialogContent({
           <DialogPrimitive.Close data-slot="dialog-close" asChild>
             <Button variant="ghost" className="absolute top-2 right-2" size="icon-sm">
               <XIcon />
-              <span className="sr-only">Close</span>
+              {/* custom: 원본의 Close 문구를 한글로 변경 */}
+              <span className="sr-only">닫기</span>
             </Button>
           </DialogPrimitive.Close>
         )}
@@ -92,7 +93,8 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close asChild>
-          <Button variant="outline">Close</Button>
+          {/* custom: 원본의 Close 문구를 한글로 변경 */}
+          <Button variant="outline">닫기</Button>
         </DialogPrimitive.Close>
       )}
     </div>

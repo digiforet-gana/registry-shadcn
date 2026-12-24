@@ -26,13 +26,14 @@ const PROFILES = [
 type Side = 'top' | 'right' | 'bottom' | 'left';
 type Align = 'start' | 'center' | 'end';
 
-/* items 탭: 예시로 넣는 메뉴 구성 요소 표시 여부 */
+/* example 탭: 예시로 넣는 메뉴 구성 요소 표시 여부 */
 interface ItemOptions {
   shortcut: boolean;
   submenu: boolean;
   checkbox: boolean;
   radio: boolean;
   label: boolean;
+  separator: boolean;
 }
 
 interface MenubarPreviewProps extends ItemOptions {
@@ -40,7 +41,10 @@ interface MenubarPreviewProps extends ItemOptions {
   align: Align;
   sideOffset: number;
   alignOffset: number;
-  loop: boolean;
+  defaultValue: boolean;
+  variant: 'default' | 'destructive';
+  inset: boolean;
+  disabled: boolean;
 }
 
 /* 체크 / 라디오 항목의 선택 상태를 관리하기 위한 미리보기 컴포넌트 */
@@ -49,12 +53,16 @@ const MenubarPreview = ({
   align,
   sideOffset,
   alignOffset,
-  loop,
+  defaultValue,
+  variant,
+  inset,
+  disabled,
   shortcut,
   submenu,
   checkbox,
   radio,
   label,
+  separator,
 }: MenubarPreviewProps) => {
   const [showBookmarks, setShowBookmarks] = useState(false);
   const [showFullUrls, setShowFullUrls] = useState(true);
@@ -64,14 +72,16 @@ const MenubarPreview = ({
   const contentProps = { side, align, sideOffset, alignOffset };
 
   return (
-    <Menubar loop={loop}>
-      <MenubarMenu>
+    <Menubar defaultValue={defaultValue ? 'file' : undefined}>
+      <MenubarMenu value="file">
         <MenubarTrigger>파일</MenubarTrigger>
         <MenubarContent {...contentProps}>
           <MenubarItem onSelect={() => {}}>새 탭 {keys('⌘T')}</MenubarItem>
           <MenubarItem onSelect={() => {}}>새 창 {keys('⌘N')}</MenubarItem>
-          <MenubarItem disabled>새 시크릿 창</MenubarItem>
-          <MenubarSeparator />
+          <MenubarItem disabled={disabled} onSelect={() => {}}>
+            새 시크릿 창
+          </MenubarItem>
+          {separator && <MenubarSeparator />}
           {submenu && (
             <>
               <MenubarSub>
@@ -82,12 +92,12 @@ const MenubarPreview = ({
                   <MenubarItem onSelect={() => {}}>메모</MenubarItem>
                 </MenubarSubContent>
               </MenubarSub>
-              <MenubarSeparator />
+              {separator && <MenubarSeparator />}
             </>
           )}
           <MenubarItem onSelect={() => {}}>인쇄... {keys('⌘P')}</MenubarItem>
-          <MenubarSeparator />
-          <MenubarItem variant="destructive" onSelect={() => {}}>
+          {separator && <MenubarSeparator />}
+          <MenubarItem variant={variant} onSelect={() => {}}>
             창 닫기 {keys('⇧⌘W')}
           </MenubarItem>
         </MenubarContent>
@@ -97,7 +107,7 @@ const MenubarPreview = ({
         <MenubarContent {...contentProps}>
           <MenubarItem onSelect={() => {}}>실행 취소 {keys('⌘Z')}</MenubarItem>
           <MenubarItem onSelect={() => {}}>다시 실행 {keys('⇧⌘Z')}</MenubarItem>
-          <MenubarSeparator />
+          {separator && <MenubarSeparator />}
           <MenubarItem onSelect={() => {}}>잘라내기</MenubarItem>
           <MenubarItem onSelect={() => {}}>복사</MenubarItem>
           <MenubarItem onSelect={() => {}}>붙여넣기</MenubarItem>
@@ -114,14 +124,14 @@ const MenubarPreview = ({
               <MenubarCheckboxItem checked={showFullUrls} onCheckedChange={setShowFullUrls}>
                 전체 URL 항상 표시
               </MenubarCheckboxItem>
-              <MenubarSeparator />
+              {separator && <MenubarSeparator />}
             </>
           )}
           {/* 체크 항목과 글자 위치를 맞추기 위해 inset (체크 항목이 없으면 불필요) */}
-          <MenubarItem inset={checkbox} onSelect={() => {}}>
+          <MenubarItem inset={checkbox && inset} onSelect={() => {}}>
             새로고침 {keys('⌘R')}
           </MenubarItem>
-          <MenubarItem inset={checkbox} disabled>
+          <MenubarItem inset={checkbox && inset} disabled={disabled} onSelect={() => {}}>
             강력 새로고침 {keys('⇧⌘R')}
           </MenubarItem>
         </MenubarContent>
@@ -132,7 +142,7 @@ const MenubarPreview = ({
           {radio && (
             <>
               {/* 라디오 항목과 글자 위치를 맞추기 위해 inset */}
-              {label && <MenubarLabel inset>프로필 전환</MenubarLabel>}
+              {label && <MenubarLabel inset={inset}>프로필 전환</MenubarLabel>}
               <MenubarRadioGroup value={profile} onValueChange={setProfile}>
                 {PROFILES.map((item) => (
                   <MenubarRadioItem key={item.value} value={item.value}>
@@ -140,13 +150,13 @@ const MenubarPreview = ({
                   </MenubarRadioItem>
                 ))}
               </MenubarRadioGroup>
-              <MenubarSeparator />
+              {separator && <MenubarSeparator />}
             </>
           )}
-          <MenubarItem inset={radio} onSelect={() => {}}>
+          <MenubarItem inset={radio && inset} onSelect={() => {}}>
             편집...
           </MenubarItem>
-          <MenubarItem inset={radio} onSelect={() => {}}>
+          <MenubarItem inset={radio && inset} onSelect={() => {}}>
             프로필 추가...
           </MenubarItem>
         </MenubarContent>
@@ -170,6 +180,7 @@ export default definePlayground({
       type: 'select',
       options: ['0', '4', '8', '16'],
       defaultValue: '8',
+      unit: 'px',
     },
     align: {
       type: 'select',
@@ -180,10 +191,30 @@ export default definePlayground({
       type: 'select',
       options: ['-8', '-4', '0', '4', '8'],
       defaultValue: '-4',
+      unit: 'px',
     },
-    loop: {
+
+    /* 처음 열려 있는 메뉴 (켜면 파일 메뉴, MenubarMenu의 value로 지정) */
+    defaultValue: {
       type: 'boolean',
-      defaultValue: true,
+      defaultValue: false,
+    },
+    /* 창 닫기 항목에 적용 (MenubarItem의 variant) */
+    variant: {
+      type: 'select',
+      options: ['default', 'destructive'],
+      defaultValue: 'default',
+    },
+    /* 체크 / 라디오 항목과 글자 위치를 맞추는 들여쓰기 (MenubarItem / MenubarLabel의 inset) */
+    inset: {
+      type: 'boolean',
+      defaultValue: false,
+      disabled: { when: (values) => values.checkbox !== true && values.radio !== true },
+    },
+    /* 새 시크릿 창, 강력 새로고침 항목만 비활성화 (MenubarItem의 disabled) */
+    disabled: {
+      type: 'boolean',
+      defaultValue: false,
     },
 
     /* items: 예시로 넣는 메뉴 구성 요소 */
@@ -213,13 +244,40 @@ export default definePlayground({
       group: 'items',
       disabled: { when: (values) => values.radio !== true },
     },
+    separator: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'items',
+    },
   },
 
   render: ({ sideOffset, alignOffset, ...props }) => (
-    <MenubarPreview sideOffset={Number(sideOffset)} alignOffset={Number(alignOffset)} {...props} />
+    /* defaultValue는 처음 렌더링될 때만 적용되므로 key로 다시 생성 */
+    <MenubarPreview
+      key={String(props.defaultValue)}
+      sideOffset={Number(sideOffset)}
+      alignOffset={Number(alignOffset)}
+      {...props}
+    />
   ),
 
-  code: ({ sideOffset, alignOffset, shortcut, submenu, checkbox, radio, label }, formatProps) => {
+  code: (
+    {
+      sideOffset,
+      alignOffset,
+      defaultValue,
+      variant,
+      inset,
+      disabled,
+      shortcut,
+      submenu,
+      checkbox,
+      radio,
+      label,
+      separator,
+    },
+    formatProps,
+  ) => {
     /* sideOffset / alignOffset은 숫자이므로 중괄호로 표시 (기본값이면 생략) */
     const offsetAttrs = `${sideOffset === '8' ? '' : ` sideOffset={${sideOffset}}`}${alignOffset === '-4' ? '' : ` alignOffset={${alignOffset}}`}`;
     const contentAttrs = `${formatProps(['side', 'align'])}${offsetAttrs}`;
@@ -246,7 +304,7 @@ export default definePlayground({
       ...(showLabel ? ['MenubarLabel'] : []),
       'MenubarMenu',
       ...(radio ? ['MenubarRadioGroup', 'MenubarRadioItem'] : []),
-      'MenubarSeparator',
+      ...(separator ? ['MenubarSeparator'] : []),
       ...(shortcut ? ['MenubarShortcut'] : []),
       ...(submenu ? ['MenubarSub', 'MenubarSubContent', 'MenubarSubTrigger'] : []),
       'MenubarTrigger',
@@ -263,14 +321,14 @@ export default definePlayground({
     ];
 
     const jsx = [
-      `<Menubar${formatProps(['loop'])}>`,
-      '  <MenubarMenu>',
+      `<Menubar${defaultValue ? ' defaultValue="file"' : ''}>`,
+      `  <MenubarMenu${defaultValue ? ' value="file"' : ''}>`,
       '    <MenubarTrigger>파일</MenubarTrigger>',
       `    <MenubarContent${contentAttrs}>`,
       ...item('새 탭', '⌘T'),
       ...item('새 창', '⌘N'),
-      '      <MenubarItem disabled>새 시크릿 창</MenubarItem>',
-      '      <MenubarSeparator />',
+      `      <MenubarItem${disabled ? ' disabled' : ' onSelect={() => {}}'}>새 시크릿 창</MenubarItem>`,
+      ...(separator ? ['      <MenubarSeparator />'] : []),
       ...(submenu
         ? [
             '      <MenubarSub>',
@@ -281,12 +339,12 @@ export default definePlayground({
             '          <MenubarItem onSelect={() => {}}>메모</MenubarItem>',
             '        </MenubarSubContent>',
             '      </MenubarSub>',
-            '      <MenubarSeparator />',
+            ...(separator ? ['      <MenubarSeparator />'] : []),
           ]
         : []),
       ...item('인쇄...', '⌘P'),
-      '      <MenubarSeparator />',
-      ...item('창 닫기', '⇧⌘W', ' variant="destructive"'),
+      ...(separator ? ['      <MenubarSeparator />'] : []),
+      ...item('창 닫기', '⇧⌘W', variant === 'default' ? '' : ` variant="${variant}"`),
       '    </MenubarContent>',
       '  </MenubarMenu>',
       '  <MenubarMenu>',
@@ -294,7 +352,7 @@ export default definePlayground({
       `    <MenubarContent${contentAttrs}>`,
       ...item('실행 취소', '⌘Z'),
       ...item('다시 실행', '⇧⌘Z'),
-      '      <MenubarSeparator />',
+      ...(separator ? ['      <MenubarSeparator />'] : []),
       '      <MenubarItem onSelect={() => {}}>잘라내기</MenubarItem>',
       '      <MenubarItem onSelect={() => {}}>복사</MenubarItem>',
       '      <MenubarItem onSelect={() => {}}>붙여넣기</MenubarItem>',
@@ -311,18 +369,18 @@ export default definePlayground({
             '      <MenubarCheckboxItem checked={showFullUrls} onCheckedChange={setShowFullUrls}>',
             '        전체 URL 항상 표시',
             '      </MenubarCheckboxItem>',
-            '      <MenubarSeparator />',
+            ...(separator ? ['      <MenubarSeparator />'] : []),
           ]
         : []),
       /* 체크 항목이 있을 때만 글자 위치를 맞추기 위해 inset */
-      ...item('새로고침', '⌘R', checkbox ? ' inset' : ''),
-      ...item('강력 새로고침', '⇧⌘R', checkbox ? ' inset disabled' : ' disabled'),
+      ...item('새로고침', '⌘R', checkbox && inset ? ' inset' : ''),
+      ...item('강력 새로고침', '⇧⌘R', `${checkbox && inset ? ' inset' : ''}${disabled ? ' disabled' : ''}`),
       '    </MenubarContent>',
       '  </MenubarMenu>',
       '  <MenubarMenu>',
       '    <MenubarTrigger>프로필</MenubarTrigger>',
       `    <MenubarContent${contentAttrs}>`,
-      ...(showLabel ? ['      <MenubarLabel inset>프로필 전환</MenubarLabel>'] : []),
+      ...(showLabel ? [`      <MenubarLabel${inset ? ' inset' : ''}>프로필 전환</MenubarLabel>`] : []),
       ...(radio
         ? [
             '      <MenubarRadioGroup value={profile} onValueChange={setProfile}>',
@@ -332,12 +390,12 @@ export default definePlayground({
             '          </MenubarRadioItem>',
             '        ))}',
             '      </MenubarRadioGroup>',
-            '      <MenubarSeparator />',
+            ...(separator ? ['      <MenubarSeparator />'] : []),
           ]
         : []),
       /* 라디오 항목이 있을 때만 글자 위치를 맞추기 위해 inset */
-      `      <MenubarItem${radio ? ' inset' : ''} onSelect={() => {}}>편집...</MenubarItem>`,
-      `      <MenubarItem${radio ? ' inset' : ''} onSelect={() => {}}>프로필 추가...</MenubarItem>`,
+      `      <MenubarItem${radio && inset ? ' inset' : ''} onSelect={() => {}}>편집...</MenubarItem>`,
+      `      <MenubarItem${radio && inset ? ' inset' : ''} onSelect={() => {}}>프로필 추가...</MenubarItem>`,
       '    </MenubarContent>',
       '  </MenubarMenu>',
       '</Menubar>',

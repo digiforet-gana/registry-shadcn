@@ -328,7 +328,8 @@ function SidebarSeparator({ className, ...props }: React.ComponentProps<typeof S
     <Separator
       data-slot="sidebar-separator"
       data-sidebar="separator"
-      className={cn('mx-2 w-auto bg-sidebar-border', className)}
+      /* custom: 원본의 w-auto를 data-horizontal:w-auto로 변경 (Separator의 data-horizontal:w-full이 우선 적용되어 좌우 여백만큼 사이드바 밖으로 넘치므로) */
+      className={cn('mx-2 bg-sidebar-border data-horizontal:w-auto', className)}
       {...props}
     />
   );

@@ -8,7 +8,7 @@ const TAGS = Array.from({ length: 50 }).map((_, i, a) => `v1.2.0-beta.${a.length
 /* 가로 예시: 카드 목록 */
 const CARDS = Array.from({ length: 10 }).map((_, i) => `항목 ${i + 1}`);
 
-/* content 탭의 컨트롤은 세로 목록 예시에만 적용 */
+/* example 탭의 컨트롤은 세로 목록 예시에만 적용 */
 const isHorizontal = (values: Record<string, unknown>) => values.orientation === 'horizontal';
 
 /* 사이트 플레이그라운드 전용 파일 (registry.json에 등록하지 않으므로 배포되지 않음) */
@@ -30,6 +30,7 @@ export default definePlayground({
       type: 'select',
       options: ['0', '300', '600', '1000'],
       defaultValue: '600',
+      unit: 'ms',
     },
 
     /* content: 세로 목록 예시의 구성 요소 */

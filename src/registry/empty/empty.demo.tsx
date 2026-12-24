@@ -19,8 +19,13 @@ export default definePlayground({
       disabled: { when: (values) => values.media !== true },
     },
 
-    /* content: 빈 상태 안에 넣는 예시 구성 (제목은 항상 표시) */
+    /* content: 빈 상태 안에 넣는 예시 구성 */
     media: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'content',
+    },
+    title: {
       type: 'boolean',
       defaultValue: true,
       group: 'content',
@@ -42,18 +47,20 @@ export default definePlayground({
     },
   },
 
-  render: ({ mediaVariant, media, description, actions, link }) => (
+  render: ({ mediaVariant, media, title, description, actions, link }) => (
     /* 빈 영역의 범위가 보이도록 점선 테두리 표시 (className 예시) */
     <Empty className="border">
-      <EmptyHeader>
-        {media && (
-          <EmptyMedia variant={mediaVariant}>
-            <FolderCodeIcon />
-          </EmptyMedia>
-        )}
-        <EmptyTitle>{TITLE}</EmptyTitle>
-        {description && <EmptyDescription>{DESCRIPTION}</EmptyDescription>}
-      </EmptyHeader>
+      {(media || title || description) && (
+        <EmptyHeader>
+          {media && (
+            <EmptyMedia variant={mediaVariant}>
+              <FolderCodeIcon />
+            </EmptyMedia>
+          )}
+          {title && <EmptyTitle>{TITLE}</EmptyTitle>}
+          {description && <EmptyDescription>{DESCRIPTION}</EmptyDescription>}
+        </EmptyHeader>
+      )}
       {actions && (
         <EmptyContent>
           <div className="flex gap-2">
@@ -74,15 +81,16 @@ export default definePlayground({
     </Empty>
   ),
 
-  code: ({ mediaVariant, media, description, actions, link }) => {
+  code: ({ mediaVariant, media, title, description, actions, link }) => {
+    const hasHeader = media || title || description;
     const icons = [...(link ? ['ArrowUpRightIcon'] : []), ...(media ? ['FolderCodeIcon'] : [])];
     const components = [
       'Empty',
       ...(actions ? ['EmptyContent'] : []),
       ...(description ? ['EmptyDescription'] : []),
-      'EmptyHeader',
+      ...(hasHeader ? ['EmptyHeader'] : []),
       ...(media ? ['EmptyMedia'] : []),
-      'EmptyTitle',
+      ...(title ? ['EmptyTitle'] : []),
     ];
 
     return [
@@ -91,7 +99,7 @@ export default definePlayground({
       `import { ${components.join(', ')} } from '@/components/ui/empty';`,
       '',
       '<Empty className="border">',
-      '  <EmptyHeader>',
+      ...(hasHeader ? ['  <EmptyHeader>'] : []),
       /* EmptyMedia의 variant 기본값은 default */
       ...(media
         ? [
@@ -100,9 +108,9 @@ export default definePlayground({
             '    </EmptyMedia>',
           ]
         : []),
-      `    <EmptyTitle>${TITLE}</EmptyTitle>`,
+      ...(title ? [`    <EmptyTitle>${TITLE}</EmptyTitle>`] : []),
       ...(description ? [`    <EmptyDescription>${DESCRIPTION}</EmptyDescription>`] : []),
-      '  </EmptyHeader>',
+      ...(hasHeader ? ['  </EmptyHeader>'] : []),
       ...(actions
         ? [
             '  <EmptyContent>',

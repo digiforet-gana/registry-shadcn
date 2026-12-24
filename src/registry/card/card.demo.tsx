@@ -23,33 +23,43 @@ export default definePlayground({
       defaultValue: true,
       group: 'image',
     },
+    /* content: 제목 / 설명 (CardTitle, CardDescription) */
+    title: { type: 'boolean', defaultValue: true, group: 'content' },
+    description: { type: 'boolean', defaultValue: true, group: 'content' },
     /* action: 헤더 우측 동작 버튼 (CardAction) */
     action: {
       type: 'boolean',
       defaultValue: true,
       group: 'action',
     },
+    /* 본문 영역 (CardContent) */
+    content: { type: 'boolean', defaultValue: true, group: 'content' },
     /* footer: 하단 영역 (CardFooter) */
     footer: { type: 'boolean', defaultValue: true, group: 'footer' },
   },
 
-  render: ({ size, image, action, footer }) => (
+  render: ({ size, image, title, description, action, content, footer }) => (
     <Card size={size} className="w-full max-w-sm">
       {image && <img src={IMAGE_SRC} alt="커버 이미지" className="aspect-video w-full object-cover" />}
-      <CardHeader>
-        <CardTitle>카드 제목</CardTitle>
-        <CardDescription>카드 설명</CardDescription>
-        {action && (
-          <CardAction>
-            <Button variant="ghost" size="icon-sm" aria-label="더보기" onClick={() => {}}>
-              <EllipsisVerticalIcon />
-            </Button>
-          </CardAction>
-        )}
-      </CardHeader>
-      <CardContent>
-        <p>카드 내용</p>
-      </CardContent>
+      {/* 헤더 안에 넣을 내용이 하나도 없으면 빈 여백이 남지 않도록 헤더도 생략 */}
+      {(title || description || action) && (
+        <CardHeader>
+          {title && <CardTitle>카드 제목</CardTitle>}
+          {description && <CardDescription>카드 설명</CardDescription>}
+          {action && (
+            <CardAction>
+              <Button variant="ghost" size="icon-sm" aria-label="더보기" onClick={() => {}}>
+                <EllipsisVerticalIcon />
+              </Button>
+            </CardAction>
+          )}
+        </CardHeader>
+      )}
+      {content && (
+        <CardContent>
+          <p>카드 내용</p>
+        </CardContent>
+      )}
       {footer && (
         <CardFooter>
           <p>카드 푸터</p>
@@ -58,15 +68,16 @@ export default definePlayground({
     </Card>
   ),
 
-  code: ({ image, action, footer }, formatProps) => {
+  code: ({ image, title, description, action, content, footer }, formatProps) => {
+    const hasHeader = title || description || action;
     const components = [
       'Card',
       ...(action ? ['CardAction'] : []),
-      'CardContent',
-      'CardDescription',
+      ...(content ? ['CardContent'] : []),
+      ...(description ? ['CardDescription'] : []),
       ...(footer ? ['CardFooter'] : []),
-      'CardHeader',
-      'CardTitle',
+      ...(hasHeader ? ['CardHeader'] : []),
+      ...(title ? ['CardTitle'] : []),
     ];
 
     return [
@@ -77,9 +88,9 @@ export default definePlayground({
       '',
       `<Card${formatProps(['size'])} className="w-full max-w-sm">`,
       ...(image ? [`  <img src="${IMAGE_SRC}" alt="커버 이미지" className="aspect-video w-full object-cover" />`] : []),
-      '  <CardHeader>',
-      '    <CardTitle>카드 제목</CardTitle>',
-      '    <CardDescription>카드 설명</CardDescription>',
+      ...(hasHeader ? ['  <CardHeader>'] : []),
+      ...(title ? ['    <CardTitle>카드 제목</CardTitle>'] : []),
+      ...(description ? ['    <CardDescription>카드 설명</CardDescription>'] : []),
       ...(action
         ? [
             '    <CardAction>',
@@ -89,10 +100,8 @@ export default definePlayground({
             '    </CardAction>',
           ]
         : []),
-      '  </CardHeader>',
-      '  <CardContent>',
-      '    <p>카드 내용</p>',
-      '  </CardContent>',
+      ...(hasHeader ? ['  </CardHeader>'] : []),
+      ...(content ? ['  <CardContent>', '    <p>카드 내용</p>', '  </CardContent>'] : []),
       ...(footer ? ['  <CardFooter>', '    <p>카드 푸터</p>', '  </CardFooter>'] : []),
       '</Card>',
     ].join('\n');

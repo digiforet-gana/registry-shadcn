@@ -66,17 +66,25 @@ export default definePlayground({
       defaultValue: 'offcanvas',
     },
     sticky: { type: 'boolean', defaultValue: true },
+
+    /* 사이드바의 처음 열림 상태 (모바일에서는 항상 닫힌 상태로 시작) */
+    defaultOpen: { type: 'boolean', defaultValue: true },
+
+    /* content: 스크롤 동작을 확인하기 위한 예시 내용 (컴포넌트의 prop 아님) */
     longContent: {
       type: 'boolean',
       defaultValue: false,
+      group: 'content',
     },
     longSidebar: {
       type: 'boolean',
       defaultValue: false,
+      group: 'content',
     },
   },
-  render: ({ variant, collapsible, sticky, longContent, longSidebar }) => (
-    <SidebarLayout>
+  render: ({ variant, collapsible, sticky, longContent, defaultOpen, longSidebar }) => (
+    /* defaultOpen은 처음 렌더링될 때만 적용되므로 key로 다시 생성 */
+    <SidebarLayout key={String(defaultOpen)} defaultOpen={defaultOpen}>
       <LayoutSidebar variant={variant} collapsible={collapsible}>
         <DemoSidebarMenu long={longSidebar} />
       </LayoutSidebar>
@@ -125,7 +133,7 @@ export const PageLayout = ({ children }: { children?: ReactNode }) => {
   const { pathname } = useLocation();
 
   return (
-    <SidebarLayout>
+    <SidebarLayout${formatProps(['defaultOpen'])}>
       <LayoutSidebar${formatProps(['variant', 'collapsible'])}>
         {/* SidebarMenuButton의 tooltip 사용 시 필요 */}
         <TooltipProvider>

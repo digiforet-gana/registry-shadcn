@@ -22,10 +22,6 @@ export default definePlayground({
       options: ['none', 'vertical', 'horizontal'],
       defaultValue: 'none',
     },
-    loop: {
-      type: 'boolean',
-      defaultValue: true,
-    },
     /* 처음 선택되어 있는 항목 (켜면 DEFAULT_VALUE, 끄면 선택 없음) */
     defaultValue: {
       type: 'boolean',
@@ -50,13 +46,12 @@ export default definePlayground({
     },
   },
 
-  render: ({ orientation, loop, defaultValue, disabled, 'aria-invalid': ariaInvalid, disabledItem, label }) => (
+  render: ({ orientation, defaultValue, disabled, 'aria-invalid': ariaInvalid, disabledItem, label }) => (
     /* defaultValue는 처음 렌더링될 때만 적용되므로 값이 바뀌면 key로 다시 마운트 */
     <RadioGroup
       key={String(defaultValue)}
       defaultValue={defaultValue ? DEFAULT_VALUE : undefined}
       orientation={orientation === 'none' ? undefined : orientation}
-      loop={loop}
       disabled={disabled}
       className={orientation === 'horizontal' ? 'flex w-fit gap-4' : 'w-fit'}
     >
@@ -109,7 +104,7 @@ export default definePlayground({
       '',
       ...formatDataArray('options', options),
       '',
-      `<RadioGroup${defaultValue ? ` defaultValue="${DEFAULT_VALUE}"` : ''}${formatProps(['orientation', 'loop', 'disabled'])} className="${isHorizontal ? 'flex w-fit gap-4' : 'w-fit'}">`,
+      `<RadioGroup${defaultValue ? ` defaultValue="${DEFAULT_VALUE}"` : ''}${formatProps(['orientation', 'disabled'])} className="${isHorizontal ? 'flex w-fit gap-4' : 'w-fit'}">`,
       ...items,
       '</RadioGroup>',
     ].join('\n');

@@ -9,6 +9,7 @@ import {
   FieldGroup,
   FieldLabel,
   FieldLegend,
+  FieldSeparator,
   FieldSet,
   FieldTitle,
 } from './field';
@@ -17,6 +18,7 @@ const LABEL = '사용자 이름';
 const DESCRIPTION = '계정에서 사용할 고유한 사용자 이름을 정하세요.';
 const ERROR = '이미 사용 중인 사용자 이름입니다.';
 const LEGEND = '프로필';
+const SEPARATOR_TEXT = '알림';
 const CHOICE_TITLE = '뉴스레터 구독';
 const CHOICE_DESCRIPTION = '새 기능과 업데이트 소식을 이메일로 받습니다.';
 
@@ -62,9 +64,33 @@ export default definePlayground({
       defaultValue: true,
       group: 'content',
     },
+    /* 필드 사이 구분선 (FieldSeparator, 선택 카드 위에 표시) */
+    separator: {
+      type: 'boolean',
+      defaultValue: false,
+      group: 'content',
+      disabled: { when: (values) => values.choice !== true },
+    },
+    /* 구분선 가운데 글자 (FieldSeparator의 children, 끄면 선만 표시) */
+    separatorText: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'content',
+      disabled: { when: (values) => values.choice !== true || values.separator !== true },
+    },
   },
 
-  render: ({ orientation, invalid, disabled, legendVariant, legend, description, choice }) => {
+  render: ({
+    orientation,
+    invalid,
+    disabled,
+    legendVariant,
+    legend,
+    description,
+    choice,
+    separator,
+    separatorText,
+  }) => {
     const fieldLabel = <FieldLabel htmlFor="field-username">{LABEL}</FieldLabel>;
     const input = <Input id="field-username" placeholder="shadcn" aria-invalid={invalid} disabled={disabled} />;
     const extras = (
@@ -93,6 +119,7 @@ export default definePlayground({
             </>
           )}
         </Field>
+        {choice && separator && <FieldSeparator>{separatorText && SEPARATOR_TEXT}</FieldSeparator>}
         {/* 선택 카드: FieldLabel 안에 Field를 넣으면 카드 형태, 제목은 FieldTitle로 표시 */}
         {choice && (
           <FieldLabel htmlFor="field-newsletter">
@@ -119,7 +146,7 @@ export default definePlayground({
     );
   },
 
-  code: ({ orientation, invalid, disabled, legend, description, choice }, formatProps) => {
+  code: ({ orientation, invalid, disabled, legend, description, choice, separator, separatorText }, formatProps) => {
     const isVertical = orientation === 'vertical';
     const components = [
       'Field',
@@ -128,7 +155,9 @@ export default definePlayground({
       ...(invalid ? ['FieldError'] : []),
       'FieldGroup',
       'FieldLabel',
-      ...(legend ? ['FieldLegend', 'FieldSet'] : []),
+      ...(legend ? ['FieldLegend'] : []),
+      ...(choice && separator ? ['FieldSeparator'] : []),
+      ...(legend ? ['FieldSet'] : []),
       ...(choice ? ['FieldTitle'] : []),
     ];
     const fieldAttrs = `${formatProps(['orientation'])}${invalid ? ' data-invalid' : ''}${disabled ? ' data-disabled' : ''}`;
@@ -151,6 +180,9 @@ export default definePlayground({
       `  <Field${fieldAttrs}>`,
       ...body,
       '  </Field>',
+      ...(choice && separator
+        ? [separatorText ? `  <FieldSeparator>${SEPARATOR_TEXT}</FieldSeparator>` : '  <FieldSeparator />']
+        : []),
       ...(choice
         ? [
             '  <FieldLabel htmlFor="newsletter">',

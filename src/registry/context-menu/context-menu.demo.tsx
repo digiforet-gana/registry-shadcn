@@ -17,15 +17,17 @@ import {
   ContextMenuTrigger,
 } from './context-menu';
 
-type Item = { label: string; shortcut: string; icon?: LucideIcon; iconName?: string; disabled?: boolean };
+type Item = { label: string; shortcut: string; icon?: LucideIcon; iconName?: string };
 
 /* inset 확인용으로 아이콘이 있는 항목과 없는 항목(인쇄...)을 섞어서 구성 */
 const ITEMS: Item[] = [
   { label: '뒤로', shortcut: '⌘[', icon: ArrowLeftIcon, iconName: 'ArrowLeftIcon' },
-  { label: '앞으로', shortcut: '⌘]', icon: ArrowRightIcon, iconName: 'ArrowRightIcon', disabled: true },
+  { label: '앞으로', shortcut: '⌘]', icon: ArrowRightIcon, iconName: 'ArrowRightIcon' },
   { label: '새로고침', shortcut: '⌘R', icon: RotateCwIcon, iconName: 'RotateCwIcon' },
   { label: '인쇄...', shortcut: '⌘P' },
 ];
+/* disabledItem을 켰을 때 비활성화할 항목 */
+const DISABLED_ITEM = '앞으로';
 const SUB_ITEMS = ['페이지 저장...', '바로가기 만들기...', '창 이름 지정...'];
 /* 라디오 그룹 항목 (value는 영어, 화면 문구는 한국어) */
 const PEOPLE = [
@@ -36,34 +38,40 @@ const PEOPLE = [
 type PreviewProps = {
   modal: boolean;
   disabled: boolean;
+  disabledItem: boolean;
   side: 'top' | 'right' | 'bottom' | 'left';
   align: 'start' | 'center' | 'end';
   sideOffset: string;
   alignOffset: string;
-  loop: boolean;
+  variant: 'default' | 'destructive';
   inset: boolean;
   icon: boolean;
   shortcut: boolean;
   submenu: boolean;
   checkbox: boolean;
   radio: boolean;
+  label: boolean;
+  separator: boolean;
 };
 
 /* 체크 / 라디오 항목의 선택 상태를 관리하기 위한 미리보기 컴포넌트 */
 const ContextMenuPreview = ({
   modal,
   disabled,
+  disabledItem,
   side,
   align,
   sideOffset,
   alignOffset,
-  loop,
+  variant,
   inset,
   icon,
   shortcut,
   submenu,
   checkbox,
   radio,
+  label,
+  separator,
 }: PreviewProps) => {
   const [showBookmarks, setShowBookmarks] = useState(true);
   const [showFullUrls, setShowFullUrls] = useState(false);
@@ -84,12 +92,16 @@ const ContextMenuPreview = ({
         align={align}
         sideOffset={Number(sideOffset)}
         alignOffset={Number(alignOffset)}
-        loop={loop}
         className="w-52"
       >
         {ITEMS.map((item) => (
           /* 아이콘이 없는 항목만 inset으로 들여써서 아이콘 있는 항목과 글자 위치를 맞춤 */
-          <ContextMenuItem key={item.label} inset={!item.icon && useInset} disabled={item.disabled} onSelect={() => {}}>
+          <ContextMenuItem
+            key={item.label}
+            inset={!item.icon && useInset}
+            disabled={disabledItem && item.label === DISABLED_ITEM}
+            onSelect={() => {}}
+          >
             {icon && item.icon && <item.icon />}
             {item.label}
             {shortcut && <ContextMenuShortcut>{item.shortcut}</ContextMenuShortcut>}
@@ -104,8 +116,8 @@ const ContextMenuPreview = ({
                   {item}
                 </ContextMenuItem>
               ))}
-              <ContextMenuSeparator />
-              <ContextMenuItem variant="destructive" onSelect={() => {}}>
+              {separator && <ContextMenuSeparator />}
+              <ContextMenuItem variant={variant} onSelect={() => {}}>
                 삭제
               </ContextMenuItem>
             </ContextMenuSubContent>
@@ -113,7 +125,7 @@ const ContextMenuPreview = ({
         )}
         {checkbox && (
           <>
-            <ContextMenuSeparator />
+            {separator && <ContextMenuSeparator />}
             <ContextMenuCheckboxItem inset={useInset} checked={showBookmarks} onCheckedChange={setShowBookmarks}>
               북마크 표시
             </ContextMenuCheckboxItem>
@@ -124,9 +136,9 @@ const ContextMenuPreview = ({
         )}
         {radio && (
           <>
-            <ContextMenuSeparator />
+            {separator && <ContextMenuSeparator />}
             <ContextMenuRadioGroup value={person} onValueChange={setPerson}>
-              <ContextMenuLabel inset={useInset}>사용자</ContextMenuLabel>
+              {label && <ContextMenuLabel inset={useInset}>사용자</ContextMenuLabel>}
               {PEOPLE.map((item) => (
                 <ContextMenuRadioItem key={item.value} inset={useInset} value={item.value}>
                   {item.label}
@@ -155,6 +167,7 @@ export default definePlayground({
       type: 'select',
       options: ['0', '2', '8', '16'],
       defaultValue: '2',
+      unit: 'px',
     },
     align: {
       type: 'select',
@@ -165,12 +178,19 @@ export default definePlayground({
       type: 'select',
       options: ['0', '-4', '-8', '-16'],
       defaultValue: '0',
+      unit: 'px',
     },
     modal: {
       type: 'boolean',
       defaultValue: true,
     },
-    loop: { type: 'boolean', defaultValue: false },
+    /* 하위 메뉴의 삭제 항목에 적용 (ContextMenuItem의 variant) */
+    variant: {
+      type: 'select',
+      options: ['default', 'destructive'],
+      defaultValue: 'default',
+      disabled: { when: (values) => values.submenu !== true },
+    },
     inset: {
       type: 'boolean',
       defaultValue: false,
@@ -181,6 +201,11 @@ export default definePlayground({
     disabled: {
       type: 'boolean',
       defaultValue: false,
+    },
+    disabledItem: {
+      type: 'boolean',
+      defaultValue: false,
+      disabled: { when: (values) => values.disabled === true },
     },
 
     /* item: 메뉴 항목 안에 넣는 예시 구성 (ContextMenuItem) */
@@ -211,30 +236,62 @@ export default definePlayground({
       defaultValue: true,
       group: 'menu',
     },
+    label: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'menu',
+      disabled: { when: (values) => values.radio !== true },
+    },
+    /* 하위 메뉴 / 체크 / 라디오 항목 앞에 넣으므로 셋 다 없으면 의미가 없음 */
+    separator: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'menu',
+      disabled: {
+        when: (values) => values.submenu !== true && values.checkbox !== true && values.radio !== true,
+      },
+    },
   },
 
   render: (props) => <ContextMenuPreview {...props} />,
 
-  code: ({ sideOffset, alignOffset, inset, icon, shortcut, submenu, checkbox, radio }, formatProps) => {
+  code: (
+    {
+      sideOffset,
+      alignOffset,
+      variant,
+      disabledItem,
+      inset,
+      icon,
+      shortcut,
+      submenu,
+      checkbox,
+      radio,
+      label,
+      separator,
+    },
+    formatProps,
+  ) => {
     const useInset = icon && inset;
     const insetProp = useInset ? ' inset' : '';
     /* sideOffset / alignOffset은 숫자 prop이므로 직접 출력 (기본값 2 / 0) */
     const offsetProps = `${sideOffset === '2' ? '' : ` sideOffset={${sideOffset}}`}${alignOffset === '0' ? '' : ` alignOffset={${alignOffset}}`}`;
-    const contentProps = `${formatProps(['side', 'align'])}${offsetProps}${formatProps(['loop'])}`;
+    const contentProps = `${formatProps(['side', 'align'])}${offsetProps}`;
     const hasState = checkbox || radio;
     const components = [
       'ContextMenu',
       ...(checkbox ? ['ContextMenuCheckboxItem'] : []),
       'ContextMenuContent',
       'ContextMenuItem',
-      ...(radio ? ['ContextMenuLabel', 'ContextMenuRadioGroup', 'ContextMenuRadioItem'] : []),
-      ...(submenu || hasState ? ['ContextMenuSeparator'] : []),
+      ...(radio && label ? ['ContextMenuLabel'] : []),
+      ...(radio ? ['ContextMenuRadioGroup', 'ContextMenuRadioItem'] : []),
+      ...(separator && (submenu || hasState) ? ['ContextMenuSeparator'] : []),
       ...(shortcut ? ['ContextMenuShortcut'] : []),
       ...(submenu ? ['ContextMenuSub', 'ContextMenuSubContent', 'ContextMenuSubTrigger'] : []),
       'ContextMenuTrigger',
     ];
     const icons = icon ? ITEMS.flatMap((item) => (item.iconName ? [item.iconName] : [])).sort() : [];
-    /* 아이콘이 있는 항목은 아이콘 컴포넌트를 데이터로 지정 */
+    /* 아이콘이 있는 항목은 아이콘 컴포넌트를 데이터로 지정, 일부 항목 비활성화는 데이터의 disabled로 지정 */
     const data = [
       ...formatDataArray(
         'items',
@@ -242,7 +299,7 @@ export default definePlayground({
           label: item.label,
           icon: icon && item.iconName ? raw(item.iconName) : undefined,
           shortcut: shortcut ? item.shortcut : undefined,
-          disabled: item.disabled,
+          disabled: disabledItem && item.label === DISABLED_ITEM ? true : undefined,
         })),
       ),
       ...(submenu ? ['', `const subItems = [${SUB_ITEMS.map((item) => `'${item}'`).join(', ')}];`] : []),
@@ -256,7 +313,7 @@ export default definePlayground({
       `  <ContextMenuContent${contentProps} className="w-52">`,
       '    {items.map((item) => (',
       /* 아이콘이 없는 항목만 inset 지정 */
-      `      <ContextMenuItem key={item.label}${useInset ? ' inset={!item.icon}' : ''} disabled={item.disabled} onSelect={() => {}}>`,
+      `      <ContextMenuItem key={item.label}${useInset ? ' inset={!item.icon}' : ''}${disabledItem ? ' disabled={item.disabled}' : ''} onSelect={() => {}}>`,
       ...(icon ? ['        {item.icon && <item.icon />}'] : []),
       '        {item.label}',
       ...(shortcut ? ['        <ContextMenuShortcut>{item.shortcut}</ContextMenuShortcut>'] : []),
@@ -273,8 +330,9 @@ export default definePlayground({
             '            {item}',
             '          </ContextMenuItem>',
             '        ))}',
-            '        <ContextMenuSeparator />',
-            '        <ContextMenuItem variant="destructive" onSelect={() => {}}>삭제</ContextMenuItem>',
+            ...(separator ? ['        <ContextMenuSeparator />'] : []),
+            /* 기본값(default)이 아닐 때만 표시 */
+            `        <ContextMenuItem${variant === 'default' ? '' : ` variant="${variant}"`} onSelect={() => {}}>삭제</ContextMenuItem>`,
             '      </ContextMenuSubContent>',
             '    </ContextMenuSub>',
           ]
@@ -282,7 +340,7 @@ export default definePlayground({
       /* 체크 항목 예시 (여러 개 동시 선택) */
       ...(checkbox
         ? [
-            '    <ContextMenuSeparator />',
+            ...(separator ? ['    <ContextMenuSeparator />'] : []),
             `    <ContextMenuCheckboxItem${insetProp} checked={showBookmarks} onCheckedChange={setShowBookmarks}>`,
             '      북마크 표시',
             '    </ContextMenuCheckboxItem>',
@@ -294,9 +352,9 @@ export default definePlayground({
       /* 라디오 항목 예시 (그룹 안에서 하나만 선택) */
       ...(radio
         ? [
-            '    <ContextMenuSeparator />',
+            ...(separator ? ['    <ContextMenuSeparator />'] : []),
             '    <ContextMenuRadioGroup value={person} onValueChange={setPerson}>',
-            `      <ContextMenuLabel${insetProp}>사용자</ContextMenuLabel>`,
+            ...(label ? [`      <ContextMenuLabel${insetProp}>사용자</ContextMenuLabel>`] : []),
             '      {people.map((item) => (',
             `        <ContextMenuRadioItem key={item.value}${insetProp} value={item.value}>`,
             '          {item.label}',

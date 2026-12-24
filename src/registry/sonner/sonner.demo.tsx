@@ -12,6 +12,7 @@ const SonnerPreview = ({
   type,
   description,
   action,
+  cancel,
   position,
   closeButton,
   richColors,
@@ -25,6 +26,7 @@ const SonnerPreview = ({
   type: 'default' | 'success' | 'info' | 'warning' | 'error' | 'loading';
   description: boolean;
   action: boolean;
+  cancel: boolean;
   position: ToasterProps['position'];
   closeButton: boolean;
   richColors: boolean;
@@ -43,6 +45,7 @@ const SonnerPreview = ({
           <EllipsisVerticalIcon />
         </Button>
       ) : undefined,
+      cancel: cancel ? { label: '취소', onClick: () => {} } : undefined,
     };
     if (type === 'default') toast(MESSAGE, options);
     else toast[type](MESSAGE, options);
@@ -83,11 +86,13 @@ export default definePlayground({
       type: 'select',
       options: ['16', '24', '48'],
       defaultValue: '24',
+      unit: 'px',
     },
     gap: {
       type: 'select',
       options: ['8', '14', '24'],
       defaultValue: '14',
+      unit: 'px',
     },
     visibleToasts: {
       type: 'select',
@@ -98,6 +103,7 @@ export default definePlayground({
       type: 'select',
       options: ['2000', '4000', '10000'],
       defaultValue: '4000',
+      unit: 'ms',
     },
     expand: {
       type: 'boolean',
@@ -130,13 +136,18 @@ export default definePlayground({
       defaultValue: true,
       group: 'toast',
     },
+    cancel: {
+      type: 'boolean',
+      defaultValue: false,
+      group: 'toast',
+    },
   },
 
   render: (props) => <SonnerPreview {...props} />,
 
-  code: ({ type, description, action, duration, visibleToasts, gap, offset }, formatProps) => {
+  code: ({ type, description, action, cancel, duration, visibleToasts, gap, offset }, formatProps) => {
     const call = type === 'default' ? 'toast' : `toast.${type}`;
-    /* 옵션(description / action)이 없으면 제목만 전달 */
+    /* 옵션(description / action / cancel)이 없으면 제목만 전달 */
     const options = [
       ...(description ? [`    description: '${DESCRIPTION}',`] : []),
       ...(action
@@ -148,6 +159,7 @@ export default definePlayground({
             '    ),',
           ]
         : []),
+      ...(cancel ? [`    cancel: { label: '취소', onClick: () => {} },`] : []),
     ];
     const toastCall =
       options.length > 0 ? [`  ${call}('${MESSAGE}', {`, ...options, '  });'] : [`  ${call}('${MESSAGE}');`];

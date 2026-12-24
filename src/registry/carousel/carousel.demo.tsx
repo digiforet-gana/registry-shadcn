@@ -17,11 +17,14 @@ export default definePlayground({
       type: 'select',
       options: ['default', 'outline', 'secondary', 'ghost', 'destructive', 'link'],
       defaultValue: 'outline',
+      /* 이전 / 다음 버튼의 prop이므로 버튼이 하나도 없으면 의미가 없음 */
+      disabled: { when: (values) => values.previous !== true && values.next !== true },
     },
     size: {
       type: 'select',
       options: ['icon-xs', 'icon-sm', 'icon', 'icon-lg'],
       defaultValue: 'icon-sm',
+      disabled: { when: (values) => values.previous !== true && values.next !== true },
     },
     orientation: {
       type: 'select',
@@ -52,13 +55,31 @@ export default definePlayground({
       options: ['0', '1', '2', '3', '4'],
       defaultValue: '0',
     },
+    /* 이동 애니메이션 속도 (ms가 아니라 embla 기준값, 클수록 느림) */
+    duration: {
+      type: 'select',
+      options: ['20', '25', '40', '60'],
+      defaultValue: '25',
+      unit: '상대값',
+    },
     loop: {
       type: 'boolean',
       defaultValue: false,
     },
+    watchDrag: {
+      type: 'boolean',
+      defaultValue: true,
+    },
     dragFree: {
       type: 'boolean',
       defaultValue: false,
+      disabled: { when: (values) => values.watchDrag !== true },
+    },
+    skipSnaps: {
+      type: 'boolean',
+      defaultValue: false,
+      /* dragFree는 슬라이드 단위로 멈추지 않으므로 함께 쓰면 차이가 없음 */
+      disabled: { when: (values) => values.watchDrag !== true || values.dragFree === true },
     },
 
     /* slides: 한 번에 보이는 슬라이드 수 예시 (prop이 아니라 CarouselItem의 basis 클래스로 조절) */
@@ -67,6 +88,17 @@ export default definePlayground({
       options: ['1', '2', '3'],
       defaultValue: '1',
       group: 'slides',
+    },
+    /* buttons: 이전 / 다음 버튼 (CarouselPrevious, CarouselNext), 끄면 드래그로만 이동 */
+    previous: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'buttons',
+    },
+    next: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'buttons',
     },
   },
 
@@ -78,9 +110,14 @@ export default definePlayground({
     containScroll,
     slidesToScroll,
     startIndex,
+    duration,
+    watchDrag,
     dragFree,
+    skipSnaps,
     variant,
     size,
+    previous,
+    next,
   }) => {
     const isVertical = orientation === 'vertical';
     const opts = {
@@ -89,11 +126,14 @@ export default definePlayground({
       containScroll: containScroll === 'false' ? (false as const) : containScroll,
       slidesToScroll: slidesToScroll === 'auto' ? slidesToScroll : Number(slidesToScroll),
       startIndex: Number(startIndex),
+      duration: Number(duration),
+      watchDrag,
       dragFree,
+      skipSnaps,
     };
 
     return (
-      <div className={isVertical ? 'py-14' : 'px-14'}>
+      <div className={previous || next ? (isVertical ? 'py-14' : 'px-14') : undefined}>
         {/* 옵션을 바꾸면 처음 상태(startIndex 등)부터 다시 보이도록 key로 다시 생성 */}
         <Carousel
           key={`${orientation}-${JSON.stringify(opts)}`}
@@ -112,14 +152,31 @@ export default definePlayground({
               </CarouselItem>
             ))}
           </CarouselContent>
-          <CarouselPrevious variant={variant} size={size} />
-          <CarouselNext variant={variant} size={size} />
+          {previous && <CarouselPrevious variant={variant} size={size} />}
+          {next && <CarouselNext variant={variant} size={size} />}
         </Carousel>
       </div>
     );
   },
 
-  code: ({ orientation, perView, loop, align, containScroll, slidesToScroll, startIndex, dragFree }, formatProps) => {
+  code: (
+    {
+      orientation,
+      perView,
+      loop,
+      align,
+      containScroll,
+      slidesToScroll,
+      startIndex,
+      duration,
+      watchDrag,
+      dragFree,
+      skipSnaps,
+      previous,
+      next,
+    },
+    formatProps,
+  ) => {
     const isVertical = orientation === 'vertical';
     const basis = BASIS[perView];
     /* opts는 embla 기본값과 다른 옵션만 표시 */
@@ -130,18 +187,29 @@ export default definePlayground({
         : [`containScroll: ${containScroll === 'false' ? 'false' : `'${containScroll}'`}`]),
       ...(slidesToScroll === '1' ? [] : [`slidesToScroll: ${slidesToScroll === 'auto' ? `'auto'` : slidesToScroll}`]),
       ...(startIndex === '0' ? [] : [`startIndex: ${startIndex}`]),
-      ...(dragFree ? ['dragFree: true'] : []),
+      ...(duration === '25' ? [] : [`duration: ${duration}`]),
+      ...(watchDrag ? [] : ['watchDrag: false']),
+      ...(watchDrag && dragFree ? ['dragFree: true'] : []),
+      ...(watchDrag && !dragFree && skipSnaps ? ['skipSnaps: true'] : []),
       ...(loop ? ['loop: true'] : []),
     ];
     const optsProp = opts.length > 0 ? ` opts={{ ${opts.join(', ')} }}` : '';
     const buttonProps = formatProps(['variant', 'size']);
+    const components = [
+      'Carousel',
+      'CarouselContent',
+      'CarouselItem',
+      ...(next ? ['CarouselNext'] : []),
+      ...(previous ? ['CarouselPrevious'] : []),
+    ];
+    /* 이전 / 다음 버튼이 캐러셀 바깥에 위치하므로 버튼이 있으면 넘기는 방향으로 여백 확보 */
+    const wrapperAttr = previous || next ? ` className="${isVertical ? 'py-14' : 'px-14'}"` : '';
 
     return [
       `import { Card, CardContent } from '@/components/ui/card';`,
-      `import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';`,
+      `import { ${components.join(', ')} } from '@/components/ui/carousel';`,
       '',
-      /* 이전 / 다음 버튼이 캐러셀 바깥에 위치하므로 넘기는 방향으로 여백 확보 */
-      `<div className="${isVertical ? 'py-14' : 'px-14'}">`,
+      `<div${wrapperAttr}>`,
       `  <Carousel${formatProps(['orientation'])}${optsProp} className="w-full max-w-xs">`,
       `    <CarouselContent${isVertical ? ' className="h-72"' : ''}>`,
       '      {Array.from({ length: 5 }).map((_, index) => (',
@@ -154,8 +222,8 @@ export default definePlayground({
       '        </CarouselItem>',
       '      ))}',
       '    </CarouselContent>',
-      `    <CarouselPrevious${buttonProps} />`,
-      `    <CarouselNext${buttonProps} />`,
+      ...(previous ? [`    <CarouselPrevious${buttonProps} />`] : []),
+      ...(next ? [`    <CarouselNext${buttonProps} />`] : []),
       '  </Carousel>',
       '</div>',
     ].join('\n');

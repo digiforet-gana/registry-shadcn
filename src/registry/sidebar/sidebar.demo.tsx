@@ -21,17 +21,20 @@ import {
   SidebarGroupContent,
   SidebarGroupLabel,
   SidebarHeader,
+  SidebarInput,
   SidebarInset,
   SidebarMenu,
   SidebarMenuAction,
   SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSkeleton,
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
   SidebarProvider,
   SidebarRail,
+  SidebarSeparator,
   SidebarTrigger,
 } from './sidebar';
 
@@ -56,7 +59,7 @@ const ITEMS: Item[] = [
   { title: '설정', icon: SettingsIcon, iconName: 'SettingsIcon', items: ['일반', '팀', '결제'] },
 ];
 
-/* menu 탭에서 끈 예시의 데이터 필드는 제외 */
+/* example 탭에서 끈 예시의 데이터 필드는 제외 */
 const getItems = ({ submenu, badge, action }: { submenu: boolean; badge: boolean; action: boolean }) =>
   ITEMS.map((item) => ({
     ...item,
@@ -107,6 +110,24 @@ export default definePlayground({
       disabled: { when: (values) => values.submenu !== true },
     },
 
+    /* 현재 선택된 메뉴 강조 (SidebarMenuButton / SidebarMenuSubButton의 isActive) */
+    isActive: {
+      type: 'boolean',
+      defaultValue: false,
+    },
+    /* 더보기 버튼을 메뉴에 마우스를 올렸을 때만 표시 (SidebarMenuAction의 showOnHover) */
+    showOnHover: {
+      type: 'boolean',
+      defaultValue: false,
+      disabled: { when: (values) => values.action !== true },
+    },
+    /* 로딩 표시에 아이콘 자리 포함 (SidebarMenuSkeleton의 showIcon) */
+    showIcon: {
+      type: 'boolean',
+      defaultValue: false,
+      disabled: { when: (values) => values.skeleton !== true },
+    },
+
     /* menu: 메뉴 항목 예시 (icon 모드로 접히면 배지 / 더보기 / + 버튼 / 하위메뉴는 자동으로 숨겨짐) */
     submenu: {
       type: 'boolean',
@@ -123,17 +144,49 @@ export default definePlayground({
       defaultValue: true,
       group: 'menu',
     },
-    groupAction: {
+    /* 메뉴를 불러오는 동안 표시하는 로딩 항목 (SidebarMenuSkeleton) */
+    skeleton: {
+      type: 'boolean',
+      defaultValue: false,
+      group: 'menu',
+    },
+    groupLabel: {
       type: 'boolean',
       defaultValue: true,
       group: 'menu',
     },
+    /* 그룹 제목 오른쪽에 놓이는 버튼이므로 제목이 있을 때만 표시 */
+    groupAction: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'menu',
+      disabled: { when: (values) => values.groupLabel !== true },
+    },
 
-    /* layout: 사이드바 하단 / 가장자리 예시 */
+    /* layout: 사이드바 상단 / 하단 / 가장자리 예시 */
+    header: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'layout',
+    },
+    /* 헤더 안 검색창 (SidebarInput) */
+    input: {
+      type: 'boolean',
+      defaultValue: false,
+      group: 'layout',
+      disabled: { when: (values) => values.header !== true },
+    },
     footer: {
       type: 'boolean',
       defaultValue: true,
       group: 'layout',
+    },
+    /* 푸터 위 구분선 (SidebarSeparator) */
+    separator: {
+      type: 'boolean',
+      defaultValue: false,
+      group: 'layout',
+      disabled: { when: (values) => values.footer !== true },
     },
     rail: {
       type: 'boolean',
@@ -150,11 +203,19 @@ export default definePlayground({
     menuVariant,
     menuSize,
     subMenuSize,
+    isActive,
+    showOnHover,
+    showIcon,
     submenu,
     badge,
     action,
+    skeleton,
+    groupLabel,
     groupAction,
+    header,
+    input,
     footer,
+    separator,
     rail,
   }) => {
     const items = getItems({ submenu, badge, action });
@@ -164,7 +225,7 @@ export default definePlayground({
        * Sidebar는 화면 기준(position: fixed, 높이 100svh)으로 배치되므로,
        * 데모에서는 transform으로 기준을 이 박스로 바꾸고 높이를 박스에 맞춤
        */
-      <div className="h-96 w-full overflow-hidden rounded-lg border" style={{ transform: 'translateZ(0)' }}>
+      <div className="h-112 w-full overflow-hidden rounded-lg border" style={{ transform: 'translateZ(0)' }}>
         <TooltipProvider>
           <SidebarProvider
             key={`${side}-${variant}-${collapsible}-${defaultOpen}`}
@@ -172,13 +233,22 @@ export default definePlayground({
             className="h-full min-h-0"
           >
             <Sidebar side={side} variant={variant} collapsible={collapsible} className="h-full">
-              <SidebarHeader>
-                <span className="px-2 text-sm font-semibold group-data-[collapsible=icon]:hidden">Acme Inc.</span>
-              </SidebarHeader>
+              {header && (
+                <SidebarHeader>
+                  <span className="px-2 text-sm font-semibold group-data-[collapsible=icon]:hidden">Acme Inc.</span>
+                  {input && (
+                    <SidebarInput
+                      placeholder="메뉴 검색"
+                      aria-label="메뉴 검색"
+                      className="group-data-[collapsible=icon]:hidden"
+                    />
+                  )}
+                </SidebarHeader>
+              )}
               <SidebarContent>
                 <SidebarGroup>
-                  <SidebarGroupLabel>애플리케이션</SidebarGroupLabel>
-                  {groupAction && (
+                  {groupLabel && <SidebarGroupLabel>애플리케이션</SidebarGroupLabel>}
+                  {groupLabel && groupAction && (
                     <SidebarGroupAction title="메뉴 추가" onClick={() => {}}>
                       <PlusIcon />
                       <span className="sr-only">메뉴 추가</span>
@@ -205,7 +275,7 @@ export default definePlayground({
                                       <SidebarMenuSubButton
                                         href="#"
                                         size={subMenuSize}
-                                        isActive={subIndex === 0}
+                                        isActive={isActive && subIndex === 0}
                                         onClick={(event) => event.preventDefault()}
                                       >
                                         <span>{subItem}</span>
@@ -225,7 +295,7 @@ export default definePlayground({
                             <SidebarMenuButton
                               variant={menuVariant}
                               size={menuSize}
-                              isActive={index === 0}
+                              isActive={isActive && index === 0}
                               tooltip={item.title}
                               onClick={() => {}}
                             >
@@ -234,7 +304,7 @@ export default definePlayground({
                             </SidebarMenuButton>
                             {item.badge && <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>}
                             {item.action && (
-                              <SidebarMenuAction onClick={() => {}}>
+                              <SidebarMenuAction showOnHover={showOnHover} onClick={() => {}}>
                                 <MoreHorizontalIcon />
                                 <span className="sr-only">더보기</span>
                               </SidebarMenuAction>
@@ -242,10 +312,17 @@ export default definePlayground({
                           </SidebarMenuItem>
                         ),
                       )}
+                      {skeleton &&
+                        Array.from({ length: 2 }, (_, index) => (
+                          <SidebarMenuItem key={index}>
+                            <SidebarMenuSkeleton showIcon={showIcon} />
+                          </SidebarMenuItem>
+                        ))}
                     </SidebarMenu>
                   </SidebarGroupContent>
                 </SidebarGroup>
               </SidebarContent>
+              {footer && separator && <SidebarSeparator />}
               {footer && (
                 <SidebarFooter>
                   <SidebarMenu>
@@ -275,7 +352,30 @@ export default definePlayground({
     );
   },
 
-  code: ({ menuVariant, menuSize, subMenuSize, submenu, badge, action, groupAction, footer, rail }, formatProps) => {
+  code: (
+    {
+      menuVariant,
+      menuSize,
+      subMenuSize,
+      isActive,
+      showOnHover,
+      showIcon,
+      submenu,
+      badge,
+      action,
+      skeleton,
+      groupLabel,
+      groupAction,
+      header,
+      input,
+      footer,
+      separator,
+      rail,
+    },
+    formatProps,
+  ) => {
+    const hasGroupAction = groupLabel && groupAction;
+    const hasInput = header && input;
     /* SidebarMenuButton의 variant, size는 컨트롤 이름이 다르므로 직접 표시 (기본값이면 생략) */
     const menuProps = [
       menuVariant === 'default' ? '' : ` variant="${menuVariant}"`,
@@ -287,7 +387,7 @@ export default definePlayground({
       ...ITEMS.map((item) => item.iconName),
       ...(submenu ? ['ChevronRightIcon'] : []),
       ...(action ? ['MoreHorizontalIcon'] : []),
-      ...(groupAction ? ['PlusIcon'] : []),
+      ...(hasGroupAction ? ['PlusIcon'] : []),
       ...(footer ? ['UserIcon'] : []),
     ].sort();
     const sidebarImports = [
@@ -295,19 +395,22 @@ export default definePlayground({
       'SidebarContent',
       ...(footer ? ['SidebarFooter'] : []),
       'SidebarGroup',
-      ...(groupAction ? ['SidebarGroupAction'] : []),
+      ...(hasGroupAction ? ['SidebarGroupAction'] : []),
       'SidebarGroupContent',
-      'SidebarGroupLabel',
-      'SidebarHeader',
+      ...(groupLabel ? ['SidebarGroupLabel'] : []),
+      ...(header ? ['SidebarHeader'] : []),
+      ...(hasInput ? ['SidebarInput'] : []),
       'SidebarInset',
       'SidebarMenu',
       ...(action ? ['SidebarMenuAction'] : []),
       ...(badge ? ['SidebarMenuBadge'] : []),
       'SidebarMenuButton',
       'SidebarMenuItem',
+      ...(skeleton ? ['SidebarMenuSkeleton'] : []),
       ...(submenu ? ['SidebarMenuSub', 'SidebarMenuSubButton', 'SidebarMenuSubItem'] : []),
       'SidebarProvider',
       ...(rail ? ['SidebarRail'] : []),
+      ...(footer && separator ? ['SidebarSeparator'] : []),
       'SidebarTrigger',
     ];
 
@@ -322,10 +425,10 @@ export default definePlayground({
     const plainItem = [
       '<SidebarMenuItem key={item.title}>',
       '  {/*',
-      '   * isActive: 현재 선택된 메뉴 표시',
+      ...(isActive ? ['   * isActive: 현재 선택된 메뉴 표시'] : []),
       '   * tooltip: icon 모드로 접혔을 때 마우스를 올리면 메뉴 이름 표시',
       '   */}',
-      `  <SidebarMenuButton${menuProps} isActive={index === 0} tooltip={item.title} onClick={() => {}}>`,
+      `  <SidebarMenuButton${menuProps}${isActive ? ' isActive={index === 0}' : ''} tooltip={item.title} onClick={() => {}}>`,
       '    <item.icon />',
       '    <span>{item.title}</span>',
       '  </SidebarMenuButton>',
@@ -334,7 +437,7 @@ export default definePlayground({
       ...(action
         ? [
             '  {item.action && (',
-            '    <SidebarMenuAction onClick={() => {}}>',
+            `    <SidebarMenuAction${showOnHover ? ' showOnHover' : ''} onClick={() => {}}>`,
             '      <MoreHorizontalIcon />',
             '      <span className="sr-only">더보기</span>',
             '    </SidebarMenuAction>',
@@ -347,7 +450,7 @@ export default definePlayground({
     /* 하위메뉴가 있으면 Collapsible 항목과 일반 항목으로 나눠 표시 */
     const menuItems = submenu
       ? [
-          '{items.map((item, index) =>',
+          `{items.map(${isActive ? '(item, index)' : '(item)'} =>`,
           '  item.items ? (',
           '    // 하위메뉴: Collapsible로 감싸 메뉴 버튼 클릭 시 접고 펼침 (icon 모드로 접히면 하위메뉴는 자동으로 숨겨짐)',
           '    <Collapsible key={item.title} defaultOpen className="group/collapsible" asChild>',
@@ -361,13 +464,13 @@ export default definePlayground({
           '        </CollapsibleTrigger>',
           '        <CollapsibleContent>',
           '          <SidebarMenuSub>',
-          '            {item.items.map((subItem, subIndex) => (',
+          `            {item.items.map(${isActive ? '(subItem, subIndex)' : '(subItem)'} => (`,
           '              <SidebarMenuSubItem key={subItem}>',
           '                <SidebarMenuSubButton',
           '                  href="#"',
           /* SidebarMenuSubButton의 size도 컨트롤 이름이 다르므로 직접 표시 (기본값 md면 생략) */
           ...(subMenuSize === 'md' ? [] : [`                  size="${subMenuSize}"`]),
-          '                  isActive={subIndex === 0}',
+          ...(isActive ? ['                  isActive={subIndex === 0}'] : []),
           '                  onClick={(event) => event.preventDefault()}',
           '                >',
           '                  <span>{subItem}</span>',
@@ -383,7 +486,7 @@ export default definePlayground({
           '  ),',
           ')}',
         ]
-      : ['{items.map((item, index) => (', ...indent(plainItem, 2), '))}'];
+      : [`{items.map(${isActive ? '(item, index)' : '(item)'} => (`, ...indent(plainItem, 2), '))}'];
 
     return [
       `import { ${icons.join(', ')} } from 'lucide-react';`,
@@ -413,18 +516,27 @@ export default definePlayground({
       ' * 이처럼 정해진 크기의 박스 안에 넣을 때는 transform으로 기준을 이 박스로 바꾸고 높이를 박스에 맞춤',
       ' * (앱 전체 레이아웃으로 쓸 때는 바깥 div와 h-full, min-h-0 className을 제거)',
       ' */',
-      `<div className="h-96 w-full overflow-hidden rounded-lg border" style={{ transform: 'translateZ(0)' }}>`,
+      `<div className="h-112 w-full overflow-hidden rounded-lg border" style={{ transform: 'translateZ(0)' }}>`,
       '  {/* SidebarMenuButton의 tooltip을 쓰려면 TooltipProvider 필요 */}',
       '  <TooltipProvider>',
       `    <SidebarProvider${formatProps(['defaultOpen'])} className="h-full min-h-0">`,
       `      <Sidebar${formatProps(['side', 'variant', 'collapsible'])} className="h-full">`,
-      '        <SidebarHeader>',
-      '          <span className="px-2 text-sm font-semibold group-data-[collapsible=icon]:hidden">Acme Inc.</span>',
-      '        </SidebarHeader>',
+      ...(header
+        ? [
+            '        <SidebarHeader>',
+            '          <span className="px-2 text-sm font-semibold group-data-[collapsible=icon]:hidden">Acme Inc.</span>',
+            ...(hasInput
+              ? [
+                  '          <SidebarInput placeholder="메뉴 검색" aria-label="메뉴 검색" className="group-data-[collapsible=icon]:hidden" />',
+                ]
+              : []),
+            '        </SidebarHeader>',
+          ]
+        : []),
       '        <SidebarContent>',
       '          <SidebarGroup>',
-      '            <SidebarGroupLabel>애플리케이션</SidebarGroupLabel>',
-      ...(groupAction
+      ...(groupLabel ? ['            <SidebarGroupLabel>애플리케이션</SidebarGroupLabel>'] : []),
+      ...(hasGroupAction
         ? [
             '            {/* 그룹 제목 오른쪽 버튼 (icon 모드로 접히면 자동으로 숨겨짐) */}',
             '            <SidebarGroupAction title="메뉴 추가" onClick={() => {}}>',
@@ -436,12 +548,23 @@ export default definePlayground({
       '            <SidebarGroupContent>',
       '              <SidebarMenu>',
       ...indent(menuItems, 16),
+      ...(skeleton
+        ? [
+            '                {/* 메뉴를 불러오는 동안 표시하는 로딩 항목 */}',
+            '                {Array.from({ length: 2 }, (_, index) => (',
+            '                  <SidebarMenuItem key={index}>',
+            `                    <SidebarMenuSkeleton${showIcon ? ' showIcon' : ''} />`,
+            '                  </SidebarMenuItem>',
+            '                ))}',
+          ]
+        : []),
       '              </SidebarMenu>',
       '            </SidebarGroupContent>',
       '          </SidebarGroup>',
       '        </SidebarContent>',
       ...(footer
         ? [
+            ...(separator ? ['        <SidebarSeparator />'] : []),
             '        {/* 하단 사용자 정보 */}',
             '        <SidebarFooter>',
             '          <SidebarMenu>',

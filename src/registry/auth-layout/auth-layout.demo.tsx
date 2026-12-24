@@ -12,9 +12,12 @@ export default definePlayground({
       options: ['none', 'left', 'right'],
       defaultValue: 'none',
     },
+
+    /* content: 스크롤 동작을 확인하기 위한 예시 내용 (컴포넌트의 prop 아님) */
     longContent: {
       type: 'boolean',
       defaultValue: false,
+      group: 'content',
     },
   },
   render: ({ aside, longContent }) => {

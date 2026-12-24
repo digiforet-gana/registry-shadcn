@@ -61,6 +61,7 @@ export default definePlayground({
       type: 'select',
       options: ['0', '4', '8', '16'],
       defaultValue: '0',
+      unit: 'px',
       disabled: { when: (values) => values.position !== 'popper' },
     },
     align: {
@@ -73,6 +74,7 @@ export default definePlayground({
       type: 'select',
       options: ['0', '4', '8', '16'],
       defaultValue: '0',
+      unit: 'px',
       disabled: { when: (values) => values.position !== 'popper' },
     },
     /* 처음 선택되어 있는 항목 (켜면 DEFAULT_VALUE, 끄면 placeholder 표시) */
@@ -80,6 +82,7 @@ export default definePlayground({
       type: 'boolean',
       defaultValue: false,
     },
+    defaultOpen: { type: 'boolean', defaultValue: false },
     disabled: { type: 'boolean', defaultValue: false },
     disabledItem: {
       type: 'boolean',
@@ -97,6 +100,12 @@ export default definePlayground({
       defaultValue: true,
       group: 'group',
     },
+    label: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'group',
+      disabled: { when: (values) => values.group !== true },
+    },
     separator: {
       type: 'boolean',
       defaultValue: true,
@@ -113,10 +122,12 @@ export default definePlayground({
     sideOffset,
     alignOffset,
     defaultValue,
+    defaultOpen,
     disabled,
     'aria-invalid': ariaInvalid,
     disabledItem,
     group,
+    label,
     separator,
   }) => {
     const renderItems = (items: typeof FRUITS) =>
@@ -127,8 +138,13 @@ export default definePlayground({
       ));
 
     return (
-      /* defaultValue는 처음 렌더링될 때만 적용되므로 값이 바뀌면 key로 다시 마운트 */
-      <Select key={String(defaultValue)} defaultValue={defaultValue ? DEFAULT_VALUE : undefined} disabled={disabled}>
+      /* defaultValue / defaultOpen은 처음 렌더링될 때만 적용되므로 값이 바뀌면 key로 다시 마운트 */
+      <Select
+        key={`${defaultValue}-${defaultOpen}`}
+        defaultValue={defaultValue ? DEFAULT_VALUE : undefined}
+        defaultOpen={defaultOpen}
+        disabled={disabled}
+      >
         <SelectTrigger size={size} aria-invalid={ariaInvalid} className="w-48">
           <SelectValue placeholder={PLACEHOLDER} />
         </SelectTrigger>
@@ -144,7 +160,7 @@ export default definePlayground({
                 <Fragment key={item.label}>
                   {separator && index > 0 && <SelectSeparator />}
                   <SelectGroup>
-                    <SelectLabel>{item.label}</SelectLabel>
+                    {label && <SelectLabel>{item.label}</SelectLabel>}
                     {renderItems(item.items)}
                   </SelectGroup>
                 </Fragment>
@@ -155,7 +171,7 @@ export default definePlayground({
     );
   },
 
-  code: ({ position, sideOffset, alignOffset, defaultValue, disabledItem, group, separator }, formatProps) => {
+  code: ({ position, sideOffset, alignOffset, defaultValue, disabledItem, group, label, separator }, formatProps) => {
     /* 일부 항목 비활성화는 항목 데이터의 disabled로 지정 */
     const withDisabled = (items: typeof FRUITS) =>
       items.map((item) => ({
@@ -192,7 +208,7 @@ export default definePlayground({
     ];
     const groupLines = [
       '<SelectGroup>',
-      '  <SelectLabel>{group.label}</SelectLabel>',
+      ...(label ? ['  <SelectLabel>{group.label}</SelectLabel>'] : []),
       ...itemLines.map((line) => `  ${line.replace('{items.map', '{group.items.map')}`),
       '</SelectGroup>',
     ];
@@ -218,7 +234,7 @@ export default definePlayground({
       'SelectContent',
       ...(group ? ['SelectGroup'] : []),
       'SelectItem',
-      ...(group ? ['SelectLabel'] : []),
+      ...(group && label ? ['SelectLabel'] : []),
       ...(group && separator ? ['SelectSeparator'] : []),
       'SelectTrigger',
       'SelectValue',
@@ -232,7 +248,7 @@ export default definePlayground({
       '',
       ...data,
       '',
-      `<Select${defaultValue ? ` defaultValue="${DEFAULT_VALUE}"` : ''}${formatProps(['disabled'])}>`,
+      `<Select${defaultValue ? ` defaultValue="${DEFAULT_VALUE}"` : ''}${formatProps(['defaultOpen', 'disabled'])}>`,
       `  <SelectTrigger${formatProps(['size', 'aria-invalid'])} className="w-48">`,
       `    <SelectValue placeholder="${PLACEHOLDER}" />`,
       '  </SelectTrigger>',

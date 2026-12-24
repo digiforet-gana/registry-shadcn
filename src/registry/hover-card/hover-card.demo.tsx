@@ -18,6 +18,7 @@ export default definePlayground({
       type: 'select',
       options: ['0', '4', '8', '16'],
       defaultValue: '4',
+      unit: 'px',
     },
     align: {
       type: 'select',
@@ -28,16 +29,19 @@ export default definePlayground({
       type: 'select',
       options: ['0', '4', '8', '16'],
       defaultValue: '0',
+      unit: 'px',
     },
     openDelay: {
       type: 'select',
       options: ['0', '300', '700'],
       defaultValue: '700',
+      unit: 'ms',
     },
     closeDelay: {
       type: 'select',
       options: ['0', '300', '700'],
       defaultValue: '300',
+      unit: 'ms',
     },
     defaultOpen: { type: 'boolean', defaultValue: false },
 

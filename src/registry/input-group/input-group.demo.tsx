@@ -18,6 +18,16 @@ export default definePlayground({
   importPath: '@/components/ui/input-group',
   controls: {
     /* basic: InputGroup 패밀리의 props */
+    /* 앞뒤 요소의 위치 (InputGroupAddon의 align, 앞쪽은 -start / 뒤쪽은 -end), textarea는 항상 block */
+    addonAlign: {
+      type: 'select',
+      options: ['inline', 'block'],
+      defaultValue: 'inline',
+      disabled: {
+        when: (values) =>
+          values.control === 'textarea' || (values.icon !== true && values.text !== true && values.button !== true),
+      },
+    },
     buttonVariant: {
       type: 'select',
       options: ['default', 'outline', 'secondary', 'ghost', 'destructive', 'link'],
@@ -58,25 +68,36 @@ export default definePlayground({
     },
   },
 
-  render: ({ control, buttonVariant, buttonSize, disabled, 'aria-invalid': ariaInvalid, icon, text, button }) => {
+  render: ({
+    control,
+    addonAlign,
+    buttonVariant,
+    buttonSize,
+    disabled,
+    'aria-invalid': ariaInvalid,
+    icon,
+    text,
+    button,
+  }) => {
     const isTextarea = control === 'textarea';
+    const align = isTextarea ? 'block' : addonAlign;
     const isIconButton = buttonSize.startsWith('icon');
     const Control = isTextarea ? InputGroupTextarea : InputGroupInput;
-    /* textarea면 아래 줄(block-end)에서 텍스트는 왼쪽, 버튼은 오른쪽 끝에 배치 */
-    const buttonClassName = isTextarea ? 'ml-auto' : undefined;
+    /* 아래 줄(block-end)에 배치하면 텍스트는 왼쪽, 버튼은 오른쪽 끝에 배치 */
+    const buttonClassName = align === 'block' ? 'ml-auto' : undefined;
 
     return (
       <InputGroup className="max-w-sm">
         <Control placeholder={PLACEHOLDER} disabled={disabled} aria-invalid={ariaInvalid || undefined} />
-        {/* 앞쪽 아이콘 (input이면 inline-start, textarea면 block-start) */}
+        {/* 앞쪽 아이콘 (inline이면 왼쪽, block이면 위쪽) */}
         {icon && (
-          <InputGroupAddon align={isTextarea ? 'block-start' : 'inline-start'}>
+          <InputGroupAddon align={`${align}-start`}>
             <SearchIcon />
           </InputGroupAddon>
         )}
-        {/* 뒤쪽 텍스트 + 버튼 (input이면 inline-end, textarea면 block-end) */}
+        {/* 뒤쪽 텍스트 + 버튼 (inline이면 오른쪽, block이면 아래쪽) */}
         {(text || button) && (
-          <InputGroupAddon align={isTextarea ? 'block-end' : 'inline-end'}>
+          <InputGroupAddon align={`${align}-end`}>
             {text && <InputGroupText>{RESULT_TEXT}</InputGroupText>}
             {/* icon 계열 size는 아이콘만 표시하고, 텍스트는 접근성을 위한 aria-label로 사용 */}
             {button &&
@@ -85,6 +106,7 @@ export default definePlayground({
                   variant={buttonVariant}
                   size={buttonSize}
                   className={buttonClassName}
+                  disabled={disabled}
                   aria-label="검색"
                   onClick={() => {}}
                 >
@@ -95,6 +117,7 @@ export default definePlayground({
                   variant={buttonVariant}
                   size={buttonSize}
                   className={buttonClassName}
+                  disabled={disabled}
                   onClick={() => {}}
                 >
                   검색
@@ -106,13 +129,24 @@ export default definePlayground({
     );
   },
 
-  code: ({ control, buttonVariant, buttonSize, disabled, 'aria-invalid': ariaInvalid, icon, text, button }) => {
+  code: ({
+    control,
+    addonAlign,
+    buttonVariant,
+    buttonSize,
+    disabled,
+    'aria-invalid': ariaInvalid,
+    icon,
+    text,
+    button,
+  }) => {
     const isTextarea = control === 'textarea';
+    const align = isTextarea ? 'block' : addonAlign;
     const isIconButton = buttonSize.startsWith('icon');
     const controlName = isTextarea ? 'InputGroupTextarea' : 'InputGroupInput';
     const icons = [...(button && isIconButton ? ['ArrowRightIcon'] : []), ...(icon ? ['SearchIcon'] : [])];
     /* InputGroupButton의 variant 기본값은 ghost, size 기본값은 xs */
-    const buttonProps = `${buttonVariant === 'ghost' ? '' : ` variant="${buttonVariant}"`}${buttonSize === 'xs' ? '' : ` size="${buttonSize}"`}${isTextarea ? ' className="ml-auto"' : ''}`;
+    const buttonProps = `${buttonVariant === 'ghost' ? '' : ` variant="${buttonVariant}"`}${buttonSize === 'xs' ? '' : ` size="${buttonSize}"`}${align === 'block' ? ' className="ml-auto"' : ''}${disabled ? ' disabled' : ''}`;
     const hasEnd = text || button;
     const components = [
       'InputGroup',
@@ -138,16 +172,10 @@ export default definePlayground({
       '',
       '<InputGroup className="max-w-sm">',
       `  <${controlName} placeholder="${PLACEHOLDER}"${disabled ? ' disabled' : ''}${ariaInvalid ? ' aria-invalid' : ''} />`,
-      ...(icon
-        ? [
-            `  <InputGroupAddon align="${isTextarea ? 'block-start' : 'inline-start'}">`,
-            '    <SearchIcon />',
-            '  </InputGroupAddon>',
-          ]
-        : []),
+      ...(icon ? [`  <InputGroupAddon align="${align}-start">`, '    <SearchIcon />', '  </InputGroupAddon>'] : []),
       ...(hasEnd
         ? [
-            `  <InputGroupAddon align="${isTextarea ? 'block-end' : 'inline-end'}">`,
+            `  <InputGroupAddon align="${align}-end">`,
             ...(text ? [`    <InputGroupText>${RESULT_TEXT}</InputGroupText>`] : []),
             ...buttonLines.map((line) => `    ${line}`),
             '  </InputGroupAddon>',

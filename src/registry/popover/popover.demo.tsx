@@ -19,6 +19,7 @@ export default definePlayground({
       type: 'select',
       options: ['0', '4', '8', '16'],
       defaultValue: '4',
+      unit: 'px',
     },
     align: {
       type: 'select',
@@ -29,42 +30,59 @@ export default definePlayground({
       type: 'select',
       options: ['-8', '-4', '0', '4', '8'],
       defaultValue: '0',
+      unit: 'px',
     },
     defaultOpen: { type: 'boolean', defaultValue: false },
     modal: {
       type: 'boolean',
       defaultValue: false,
     },
+
+    /* content: 팝오버 안에 넣는 예시 구성 */
+    title: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'content',
+    },
+    description: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'content',
+    },
   },
 
   /* defaultOpen은 처음 한 번만 적용되므로 값이 바뀌면 다시 마운트 */
-  render: ({ side, align, sideOffset, alignOffset, modal, defaultOpen }) => (
+  render: ({ side, align, sideOffset, alignOffset, modal, defaultOpen, title, description }) => (
     <Popover key={String(defaultOpen)} modal={modal} defaultOpen={defaultOpen}>
       <PopoverTrigger asChild>
         <Button variant="outline">팝오버 열기</Button>
       </PopoverTrigger>
       <PopoverContent side={side} align={align} sideOffset={Number(sideOffset)} alignOffset={Number(alignOffset)}>
-        <PopoverHeader>
-          <PopoverTitle>{TITLE}</PopoverTitle>
-          <PopoverDescription>{DESCRIPTION}</PopoverDescription>
-        </PopoverHeader>
+        {(title || description) && (
+          <PopoverHeader>
+            {title && <PopoverTitle>{TITLE}</PopoverTitle>}
+            {description && <PopoverDescription>{DESCRIPTION}</PopoverDescription>}
+          </PopoverHeader>
+        )}
       </PopoverContent>
     </Popover>
   ),
 
-  code: ({ sideOffset, alignOffset }, formatProps) => {
+  code: ({ sideOffset, alignOffset, title, description }, formatProps) => {
     /* sideOffset / alignOffset은 숫자이므로 중괄호로 표시 (기본값이면 생략) */
     const sideOffsetAttr = sideOffset === '4' ? '' : ` sideOffset={${sideOffset}}`;
     const alignOffsetAttr = alignOffset === '0' ? '' : ` alignOffset={${alignOffset}}`;
+
+    const hasHeader = title || description;
 
     return [
       `import { Button } from '@/components/ui/button';`,
       `import {`,
       `  Popover,`,
       `  PopoverContent,`,
-      `  PopoverDescription,`,
-      `  PopoverHeader,`,
-      `  PopoverTitle,`,
+      ...(description ? ['  PopoverDescription,'] : []),
+      ...(hasHeader ? ['  PopoverHeader,'] : []),
+      ...(title ? ['  PopoverTitle,'] : []),
       `  PopoverTrigger,`,
       `} from '@/components/ui/popover';`,
       '',
@@ -73,10 +91,10 @@ export default definePlayground({
       '    <Button variant="outline">팝오버 열기</Button>',
       '  </PopoverTrigger>',
       `  <PopoverContent${formatProps(['side', 'align'])}${sideOffsetAttr}${alignOffsetAttr}>`,
-      '    <PopoverHeader>',
-      `      <PopoverTitle>${TITLE}</PopoverTitle>`,
-      `      <PopoverDescription>${DESCRIPTION}</PopoverDescription>`,
-      '    </PopoverHeader>',
+      ...(hasHeader ? ['    <PopoverHeader>'] : []),
+      ...(title ? [`      <PopoverTitle>${TITLE}</PopoverTitle>`] : []),
+      ...(description ? [`      <PopoverDescription>${DESCRIPTION}</PopoverDescription>`] : []),
+      ...(hasHeader ? ['    </PopoverHeader>'] : []),
       '  </PopoverContent>',
       '</Popover>',
     ].join('\n');

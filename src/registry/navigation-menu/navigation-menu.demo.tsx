@@ -3,6 +3,7 @@ import { definePlayground } from '@/lib/playground';
 import {
   NavigationMenu,
   NavigationMenuContent,
+  NavigationMenuIndicator,
   NavigationMenuItem,
   NavigationMenuLink,
   NavigationMenuList,
@@ -47,11 +48,13 @@ export default definePlayground({
       type: 'select',
       options: ['0', '200', '500'],
       defaultValue: '200',
+      unit: 'ms',
     },
     skipDelayDuration: {
       type: 'select',
       options: ['0', '300', '1000'],
       defaultValue: '300',
+      unit: 'ms',
     },
     viewport: {
       type: 'boolean',
@@ -61,14 +64,24 @@ export default definePlayground({
       type: 'boolean',
       defaultValue: false,
     },
+    /* 컴포넌트 메뉴만 비활성화 (NavigationMenuTrigger의 disabled) */
     disabled: {
       type: 'boolean',
       defaultValue: false,
     },
+
+    /* indicator: 열린 메뉴의 트리거 아래에 표시하는 화살표 (NavigationMenuIndicator) */
+    indicator: {
+      type: 'boolean',
+      defaultValue: false,
+      group: 'indicator',
+      /* viewport를 끄면 메뉴 내용이 항목 기준으로 배치되어 화살표 위치가 맞지 않음 */
+      disabled: { when: (values) => values.viewport !== true },
+    },
   },
 
   /* viewport는 처음 마운트할 때만 반영되므로 값이 바뀌면 다시 마운트 */
-  render: ({ viewport, delayDuration, skipDelayDuration, active, disabled }) => (
+  render: ({ viewport, delayDuration, skipDelayDuration, active, disabled, indicator }) => (
     <div className="flex h-80 items-start justify-center">
       <NavigationMenu
         key={String(viewport)}
@@ -104,12 +117,14 @@ export default definePlayground({
               </a>
             </NavigationMenuLink>
           </NavigationMenuItem>
+          {viewport && indicator && <NavigationMenuIndicator />}
         </NavigationMenuList>
       </NavigationMenu>
     </div>
   ),
 
-  code: ({ delayDuration, skipDelayDuration, active, disabled }, formatProps) => {
+  code: ({ viewport, delayDuration, skipDelayDuration, active, disabled, indicator }, formatProps) => {
+    const hasIndicator = viewport && indicator;
     /* delayDuration / skipDelayDuration은 숫자이므로 중괄호로 표시 (기본값 200 / 300) */
     const delayAttrs = `${delayDuration === '200' ? '' : ` delayDuration={${delayDuration}}`}${skipDelayDuration === '300' ? '' : ` skipDelayDuration={${skipDelayDuration}}`}`;
 
@@ -117,6 +132,7 @@ export default definePlayground({
       'import {',
       '  NavigationMenu,',
       '  NavigationMenuContent,',
+      ...(hasIndicator ? ['  NavigationMenuIndicator,'] : []),
       '  NavigationMenuItem,',
       '  NavigationMenuLink,',
       '  NavigationMenuList,',
@@ -173,6 +189,7 @@ export default definePlayground({
       '          <a href="#">문서</a>',
       '        </NavigationMenuLink>',
       '      </NavigationMenuItem>',
+      ...(hasIndicator ? ['      <NavigationMenuIndicator />'] : []),
       '    </NavigationMenuList>',
       '  </NavigationMenu>',
       '</div>',

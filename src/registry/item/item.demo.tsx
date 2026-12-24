@@ -7,13 +7,18 @@ import {
   ItemActions,
   ItemContent,
   ItemDescription,
+  ItemFooter,
   ItemGroup,
+  ItemHeader,
   ItemMedia,
   ItemSeparator,
   ItemTitle,
 } from './item';
 
 const IMAGE = 'https://github.com/shadcn.png';
+/* header / footer를 켰을 때 항목 위 / 아래에 표시할 문구 */
+const HEADER = '설정';
+const FOOTER = '마지막 수정: 어제';
 /* ItemGroup으로 묶어 보여줄 항목 목록 */
 const ITEMS = [
   { title: '계정 설정', description: '프로필 정보와 보안 설정을 관리합니다.' },
@@ -44,8 +49,13 @@ export default definePlayground({
       disabled: { when: (values) => values.media !== true },
     },
 
-    /* content: 항목 안에 넣는 예시 구성 (제목은 항상 표시) */
+    /* content: 항목 안에 넣는 예시 구성 */
     media: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'content',
+    },
+    title: {
       type: 'boolean',
       defaultValue: true,
       group: 'content',
@@ -58,6 +68,17 @@ export default definePlayground({
     actions: {
       type: 'boolean',
       defaultValue: true,
+      group: 'content',
+    },
+    /* 항목 위 / 아래에 한 줄을 모두 차지하는 영역 (ItemHeader / ItemFooter) */
+    header: {
+      type: 'boolean',
+      defaultValue: false,
+      group: 'content',
+    },
+    footer: {
+      type: 'boolean',
+      defaultValue: false,
       group: 'content',
     },
     link: {
@@ -74,19 +95,34 @@ export default definePlayground({
     },
   },
 
-  render: ({ variant, size, mediaVariant, media, description, actions, link, separator }) => {
+  render: ({
+    variant,
+    size,
+    mediaVariant,
+    media,
+    title: hasTitle,
+    description,
+    actions,
+    header,
+    footer,
+    link,
+    separator,
+  }) => {
     const renderContent = (title: string, itemDescription: string) => (
       <>
+        {header && <ItemHeader className="text-xs text-muted-foreground">{HEADER}</ItemHeader>}
         {/* image variant는 이미지, 나머지는 아이콘을 넣어 표시 */}
         {media && (
           <ItemMedia variant={mediaVariant}>
             {mediaVariant === 'image' ? <img src={IMAGE} alt="shadcn" /> : <BadgeCheckIcon />}
           </ItemMedia>
         )}
-        <ItemContent>
-          <ItemTitle>{title}</ItemTitle>
-          {description && <ItemDescription>{itemDescription}</ItemDescription>}
-        </ItemContent>
+        {(hasTitle || description) && (
+          <ItemContent>
+            {hasTitle && <ItemTitle>{title}</ItemTitle>}
+            {description && <ItemDescription>{itemDescription}</ItemDescription>}
+          </ItemContent>
+        )}
         {actions && (
           <ItemActions>
             {/* 링크 안에는 버튼을 넣을 수 없으므로 화살표 아이콘만 표시 */}
@@ -99,6 +135,7 @@ export default definePlayground({
             )}
           </ItemActions>
         )}
+        {footer && <ItemFooter className="text-xs text-muted-foreground">{FOOTER}</ItemFooter>}
       </>
     );
 
@@ -125,7 +162,19 @@ export default definePlayground({
     );
   },
 
-  code: ({ variant, size, mediaVariant, media, description, actions, link, separator }) => {
+  code: ({
+    variant,
+    size,
+    mediaVariant,
+    media,
+    title: hasTitle,
+    description,
+    actions,
+    header,
+    footer,
+    link,
+    separator,
+  }) => {
     /* 구분선이 없으면 Fragment 없이 Item에 key 지정 */
     const keyAttr = separator ? '' : ' key={item.title}';
     const attrs = `${keyAttr}${variant === 'default' ? '' : ` variant="${variant}"`}${size === 'default' ? '' : ` size="${size}"`}${link ? ' asChild' : ''}`;
@@ -149,13 +198,16 @@ export default definePlayground({
             '  </Button>',
             '</ItemActions>',
           ];
+    const hasContent = hasTitle || description;
     const body = [
+      ...(header ? [`<ItemHeader className="text-xs text-muted-foreground">${HEADER}</ItemHeader>`] : []),
       ...mediaLines,
-      '<ItemContent>',
-      '  <ItemTitle>{item.title}</ItemTitle>',
+      ...(hasContent ? ['<ItemContent>'] : []),
+      ...(hasTitle ? ['  <ItemTitle>{item.title}</ItemTitle>'] : []),
       ...(description ? ['  <ItemDescription>{item.description}</ItemDescription>'] : []),
-      '</ItemContent>',
+      ...(hasContent ? ['</ItemContent>'] : []),
       ...actionLines,
+      ...(footer ? [`<ItemFooter className="text-xs text-muted-foreground">${FOOTER}</ItemFooter>`] : []),
     ];
     const itemLines = [
       `<Item${attrs}>`,
@@ -169,12 +221,14 @@ export default definePlayground({
     const components = [
       'Item',
       ...(actions ? ['ItemActions'] : []),
-      'ItemContent',
+      ...(hasContent ? ['ItemContent'] : []),
       ...(description ? ['ItemDescription'] : []),
+      ...(footer ? ['ItemFooter'] : []),
       'ItemGroup',
+      ...(header ? ['ItemHeader'] : []),
       ...(media ? ['ItemMedia'] : []),
       ...(separator ? ['ItemSeparator'] : []),
-      'ItemTitle',
+      ...(hasTitle ? ['ItemTitle'] : []),
     ];
     const data = description ? ITEMS : ITEMS.map(({ title }) => ({ title }));
 

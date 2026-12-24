@@ -35,14 +35,27 @@ export default definePlayground({
       defaultValue: true,
       group: 'ellipsis',
     },
+    /* buttons: 이전 / 다음 버튼 (PaginationPrevious, PaginationNext) */
+    previous: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'buttons',
+    },
+    next: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'buttons',
+    },
   },
 
-  render: ({ size, ellipsis }) => (
+  render: ({ size, ellipsis, previous, next }) => (
     <Pagination>
       <PaginationContent>
-        <PaginationItem>
-          <PaginationPrevious href="#" text="이전" onClick={preventNavigation} />
-        </PaginationItem>
+        {previous && (
+          <PaginationItem>
+            <PaginationPrevious href="#" text="이전" onClick={preventNavigation} />
+          </PaginationItem>
+        )}
         {Array.from({ length: TOTAL_PAGES }, (_, index) => index + 1).map((page) => {
           /* 생략하지 않으면 모든 페이지, 생략하면 처음 / 마지막 / 현재 ±1 페이지만 번호로 표시 */
           if (!ellipsis || page === 1 || page === TOTAL_PAGES || Math.abs(page - CURRENT_PAGE) <= 1) {
@@ -65,14 +78,16 @@ export default definePlayground({
           }
           return null;
         })}
-        <PaginationItem>
-          <PaginationNext href="#" text="다음" onClick={preventNavigation} />
-        </PaginationItem>
+        {next && (
+          <PaginationItem>
+            <PaginationNext href="#" text="다음" onClick={preventNavigation} />
+          </PaginationItem>
+        )}
       </PaginationContent>
     </Pagination>
   ),
 
-  code: ({ ellipsis }, formatProps) => {
+  code: ({ ellipsis, previous, next }, formatProps) => {
     const sizeAttr = formatProps(['size']);
     const link = [
       '<PaginationItem key={page}>',
@@ -116,8 +131,8 @@ export default definePlayground({
       ...(ellipsis ? ['  PaginationEllipsis,'] : []),
       '  PaginationItem,',
       '  PaginationLink,',
-      '  PaginationNext,',
-      '  PaginationPrevious,',
+      ...(next ? ['  PaginationNext,'] : []),
+      ...(previous ? ['  PaginationPrevious,'] : []),
       `} from '@/components/ui/pagination';`,
       '',
       '/* 예시에서는 링크 이동 방지 (실제로는 href에 페이지 주소를 지정하거나 onClick에서 페이지 변경) */',
@@ -128,13 +143,21 @@ export default definePlayground({
       '',
       '<Pagination>',
       '  <PaginationContent>',
-      '    <PaginationItem>',
-      '      <PaginationPrevious href="#" text="이전" onClick={preventNavigation} />',
-      '    </PaginationItem>',
+      ...(previous
+        ? [
+            '    <PaginationItem>',
+            '      <PaginationPrevious href="#" text="이전" onClick={preventNavigation} />',
+            '    </PaginationItem>',
+          ]
+        : []),
       ...pages.map((line) => `    ${line}`),
-      '    <PaginationItem>',
-      '      <PaginationNext href="#" text="다음" onClick={preventNavigation} />',
-      '    </PaginationItem>',
+      ...(next
+        ? [
+            '    <PaginationItem>',
+            '      <PaginationNext href="#" text="다음" onClick={preventNavigation} />',
+            '    </PaginationItem>',
+          ]
+        : []),
       '  </PaginationContent>',
       '</Pagination>',
     ].join('\n');

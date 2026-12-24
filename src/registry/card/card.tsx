@@ -21,6 +21,8 @@ function CardHeader({ className, ...props }: React.ComponentProps<'div'>) {
       data-slot="card-header"
       className={cn(
         'group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-(--card-spacing) has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-(--card-spacing)',
+        /* custom: 제목과 설명 중 하나만 있으면 글자와 CardAction의 세로 가운데를 맞춤 (원본은 위쪽 정렬이라 버튼이 글자보다 내려감) */
+        'has-data-[slot=card-description]:not-has-data-[slot=card-title]:grid-rows-none has-data-[slot=card-description]:not-has-data-[slot=card-title]:items-center has-data-[slot=card-title]:not-has-data-[slot=card-description]:items-center',
         className,
       )}
       {...props}
@@ -46,7 +48,12 @@ function CardAction({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="card-action"
-      className={cn('col-start-2 row-span-2 row-start-1 self-start justify-self-end', className)}
+      className={cn(
+        'col-start-2 row-span-2 row-start-1 self-start justify-self-end',
+        /* custom: 제목과 설명 중 하나만 있으면 한 줄만 차지 (CardHeader의 세로 가운데 정렬과 함께 사용) */
+        'group-not-has-data-[slot=card-description]/card-header:row-span-1 group-not-has-data-[slot=card-title]/card-header:row-span-1',
+        className,
+      )}
       {...props}
     />
   );

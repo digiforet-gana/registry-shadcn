@@ -1,3 +1,4 @@
+import { MonitorIcon, SmartphoneIcon } from 'lucide-react';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, XAxis } from 'recharts';
 import { definePlayground } from '@/lib/playground';
 import {
@@ -22,6 +23,12 @@ const DATA = [
 const CONFIG = {
   desktop: { label: '데스크톱', color: 'var(--chart-1)' },
   mobile: { label: '모바일', color: 'var(--chart-2)' },
+} satisfies ChartConfig;
+
+/* 범례 / 툴팁에서 색상 표시 대신 보여줄 아이콘까지 지정한 설정 */
+const ICON_CONFIG = {
+  desktop: { ...CONFIG.desktop, icon: MonitorIcon },
+  mobile: { ...CONFIG.mobile, icon: SmartphoneIcon },
 } satisfies ChartConfig;
 
 const KEYS = ['desktop', 'mobile'] as const;
@@ -50,6 +57,13 @@ export default definePlayground({
       defaultValue: true,
       group: 'chart',
     },
+    /* config의 icon (범례 / 툴팁에서 색상 표시 대신 아이콘을 보여줌) */
+    icon: {
+      type: 'boolean',
+      defaultValue: false,
+      group: 'chart',
+      disabled: { when: (values) => values.tooltip !== true && values.legend !== true },
+    },
     /* tooltip: 마우스를 올리면 값을 보여주는 툴팁 (ChartTooltip + ChartTooltipContent) 표시 여부와 그 props */
     tooltip: {
       type: 'boolean',
@@ -62,7 +76,8 @@ export default definePlayground({
       defaultValue: 'dot',
       group: 'tooltip',
       disabled: {
-        when: (values) => values.tooltip !== true || values.hideIndicator === true,
+        /* config에 icon이 있으면 색상 표시 대신 아이콘이 나오므로 의미가 없음 */
+        when: (values) => values.tooltip !== true || values.hideIndicator === true || values.icon === true,
       },
     },
     cursor: {
@@ -81,7 +96,7 @@ export default definePlayground({
       type: 'boolean',
       defaultValue: false,
       group: 'tooltip',
-      disabled: { when: (values) => values.tooltip !== true },
+      disabled: { when: (values) => values.tooltip !== true || values.icon === true },
     },
     /* legend: 차트 아래 / 위 범례 (ChartLegend + ChartLegendContent) 표시 여부와 그 props */
     legend: {
@@ -96,9 +111,28 @@ export default definePlayground({
       group: 'legend',
       disabled: { when: (values) => values.legend !== true },
     },
+    hideIcon: {
+      type: 'boolean',
+      defaultValue: false,
+      group: 'legend',
+      disabled: { when: (values) => values.legend !== true || values.icon !== true },
+    },
   },
 
-  render: ({ type, curve, grid, tooltip, legend, cursor, indicator, hideLabel, hideIndicator, legendAlign }) => {
+  render: ({
+    type,
+    curve,
+    grid,
+    icon,
+    tooltip,
+    legend,
+    cursor,
+    indicator,
+    hideLabel,
+    hideIndicator,
+    legendAlign,
+    hideIcon,
+  }) => {
     /* 차트 종류와 상관없이 공통으로 들어가는 가로 격자선 / 축 / 툴팁(마우스를 올리면 값 표시) / 범례 */
     const common = (
       <>
@@ -110,12 +144,12 @@ export default definePlayground({
             content={<ChartTooltipContent indicator={indicator} hideLabel={hideLabel} hideIndicator={hideIndicator} />}
           />
         )}
-        {legend && <ChartLegend verticalAlign={legendAlign} content={<ChartLegendContent />} />}
+        {legend && <ChartLegend verticalAlign={legendAlign} content={<ChartLegendContent hideIcon={hideIcon} />} />}
       </>
     );
 
     return (
-      <ChartContainer config={CONFIG} className="min-h-50 w-full max-w-lg">
+      <ChartContainer config={icon ? ICON_CONFIG : CONFIG} className="min-h-50 w-full max-w-lg">
         {type === 'line' ? (
           <LineChart accessibilityLayer data={DATA}>
             {common}
@@ -150,7 +184,7 @@ export default definePlayground({
     );
   },
 
-  code: ({ type, curve, grid, tooltip, legend, cursor, legendAlign }, formatProps) => {
+  code: ({ type, curve, grid, icon, tooltip, legend, cursor, legendAlign }, formatProps) => {
     const chartName = { bar: 'BarChart', line: 'LineChart', area: 'AreaChart' }[type];
     const seriesName = { bar: 'Bar', line: 'Line', area: 'Area' }[type];
     const series = KEYS.map(
@@ -169,7 +203,11 @@ export default definePlayground({
       ...(tooltip ? ['ChartTooltip', 'ChartTooltipContent'] : []),
     ];
 
+    /* 아이콘은 범례나 툴팁이 있어야 보임 */
+    const hasIcon = icon && (tooltip || legend);
+
     return [
+      ...(hasIcon ? [`import { MonitorIcon, SmartphoneIcon } from 'lucide-react';`] : []),
       `import { ${rechartsImports.join(', ')} } from 'recharts';`,
       `import { ${chartImports.join(', ')} } from '@/components/ui/chart';`,
       '',
@@ -178,8 +216,8 @@ export default definePlayground({
       '];',
       '',
       'const chartConfig = {',
-      `  desktop: { label: '데스크톱', color: 'var(--chart-1)' },`,
-      `  mobile: { label: '모바일', color: 'var(--chart-2)' },`,
+      `  desktop: { label: '데스크톱', color: 'var(--chart-1)'${hasIcon ? ', icon: MonitorIcon' : ''} },`,
+      `  mobile: { label: '모바일', color: 'var(--chart-2)'${hasIcon ? ', icon: SmartphoneIcon' : ''} },`,
       '} satisfies ChartConfig;',
       '',
       '<ChartContainer config={chartConfig} className="min-h-50 w-full max-w-lg">',
@@ -197,7 +235,9 @@ export default definePlayground({
           ]
         : []),
       ...(legend
-        ? [`    <ChartLegend${legendAlign === 'top' ? ' verticalAlign="top"' : ''} content={<ChartLegendContent />} />`]
+        ? [
+            `    <ChartLegend${legendAlign === 'top' ? ' verticalAlign="top"' : ''} content={<ChartLegendContent${formatProps(['hideIcon'])} />} />`,
+          ]
         : []),
       ...series,
       `  </${chartName}>`,

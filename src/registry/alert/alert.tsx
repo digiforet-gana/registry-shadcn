@@ -49,7 +49,22 @@ function AlertDescription({ className, ...props }: React.ComponentProps<'div'>) 
 }
 
 function AlertAction({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div data-slot="alert-action" className={cn('absolute top-2 right-2', className)} {...props} />;
+  return (
+    <div
+      data-slot="alert-action"
+      className={cn(
+        'absolute top-2 right-2',
+        /*
+         * custom: 제목과 설명 중 하나만 있으면 버튼 중심을 첫 줄 글자 중심에 맞춤
+         * 원본(top-2)은 두 줄 기준이라 한 줄이면 버튼이 글자보다 아래로 내려감 (4.5 = 위 여백 2 + 한 줄 높이 5의 절반)
+         */
+        'group-not-has-data-[slot=alert-title]/alert:top-4.5 group-not-has-data-[slot=alert-title]/alert:-translate-y-1/2',
+        'group-not-has-data-[slot=alert-description]/alert:top-4.5 group-not-has-data-[slot=alert-description]/alert:-translate-y-1/2',
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 export { Alert, AlertTitle, AlertDescription, AlertAction };

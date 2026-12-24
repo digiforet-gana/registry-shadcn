@@ -30,6 +30,7 @@ export default definePlayground({
       type: 'select',
       options: ['0', '1', '2', '4'],
       defaultValue: '2',
+      unit: '×4px',
     },
     orientation: {
       type: 'select',
@@ -46,11 +47,13 @@ export default definePlayground({
       type: 'boolean',
       defaultValue: false,
     },
-    loop: {
-      type: 'boolean',
-      defaultValue: true,
-    },
     disabled: { type: 'boolean', defaultValue: false },
+    /* 마지막 항목만 비활성화 (ToggleGroupItem의 disabled) */
+    disabledItem: {
+      type: 'boolean',
+      defaultValue: false,
+      disabled: { when: (values) => values.disabled === true },
+    },
 
     /* icon: 항목 표시 방식 예시 */
     icon: {
@@ -60,19 +63,21 @@ export default definePlayground({
     },
   },
 
-  render: ({ type, defaultValue, variant, size, spacing, orientation, disabled, loop, icon }) => {
-    const items = ITEMS.map((item) =>
-      icon ? (
-        <ToggleGroupItem key={item.value} value={item.value} aria-label={item.label}>
+  render: ({ type, defaultValue, variant, size, spacing, orientation, disabled, disabledItem, icon }) => {
+    const items = ITEMS.map((item, index) => {
+      const itemDisabled = disabledItem && index === ITEMS.length - 1;
+
+      return icon ? (
+        <ToggleGroupItem key={item.value} value={item.value} aria-label={item.label} disabled={itemDisabled}>
           <item.icon />
         </ToggleGroupItem>
       ) : (
-        <ToggleGroupItem key={item.value} value={item.value}>
+        <ToggleGroupItem key={item.value} value={item.value} disabled={itemDisabled}>
           {item.label}
         </ToggleGroupItem>
-      ),
-    );
-    const props = { variant, size, spacing: Number(spacing), orientation, disabled, loop };
+      );
+    });
+    const props = { variant, size, spacing: Number(spacing), orientation, disabled };
     const value = defaultValue ? DEFAULT_VALUE : undefined;
 
     /* type에 따라 값 형태(string / string[])가 달라지고, defaultValue는 처음 렌더링될 때만 적용되므로 key로 다시 마운트 */
@@ -92,14 +97,16 @@ export default definePlayground({
     );
   },
 
-  code: ({ type, defaultValue, spacing, icon }, formatProps) => {
+  code: ({ type, defaultValue, spacing, disabledItem, icon }, formatProps) => {
     const icons = ITEMS.map((item) => item.iconName).join(', ');
-    /* 아이콘은 컴포넌트이므로 따옴표 없이 표시 */
-    const items = ITEMS.map((item) => ({
+    /* 아이콘은 컴포넌트이므로 따옴표 없이 표시, 마지막 항목 비활성화는 데이터의 disabled로 지정 */
+    const items = ITEMS.map((item, index) => ({
       value: item.value,
       label: item.label,
       icon: icon ? raw(item.iconName) : undefined,
+      disabled: disabledItem && index === ITEMS.length - 1 ? true : undefined,
     }));
+    const itemDisabledAttr = disabledItem ? ' disabled={item.disabled}' : '';
     /* spacing은 숫자 prop이므로 직접 출력 (기본값 2) */
     const spacingAttr = spacing === '2' ? '' : ` spacing={${spacing}}`;
     /* defaultValue는 type에 따라 문자열 / 배열로 직접 출력 */
@@ -115,16 +122,16 @@ export default definePlayground({
       '',
       ...formatDataArray('items', items),
       '',
-      `<ToggleGroup type="${type}"${defaultValueAttr}${formatProps(['variant', 'size'])}${spacingAttr}${formatProps(['orientation', 'disabled', 'loop'])}>`,
+      `<ToggleGroup type="${type}"${defaultValueAttr}${formatProps(['variant', 'size'])}${spacingAttr}${formatProps(['orientation', 'disabled'])}>`,
       '  {items.map((item) => (',
       ...(icon
         ? [
-            '    <ToggleGroupItem key={item.value} value={item.value} aria-label={item.label}>',
+            `    <ToggleGroupItem key={item.value} value={item.value} aria-label={item.label}${itemDisabledAttr}>`,
             '      <item.icon />',
             '    </ToggleGroupItem>',
           ]
         : [
-            '    <ToggleGroupItem key={item.value} value={item.value}>',
+            `    <ToggleGroupItem key={item.value} value={item.value}${itemDisabledAttr}>`,
             '      {item.label}',
             '    </ToggleGroupItem>',
           ]),

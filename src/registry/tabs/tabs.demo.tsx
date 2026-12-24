@@ -47,17 +47,9 @@ export default definePlayground({
     /* 처음 선택되어 있는 탭 (켜면 DEFAULT_VALUE, 끄면 선택된 탭 없음) */
     defaultValue: {
       type: 'boolean',
-      defaultValue: true,
+      defaultValue: false,
     },
-    activationMode: {
-      type: 'select',
-      options: ['automatic', 'manual'],
-      defaultValue: 'automatic',
-    },
-    loop: {
-      type: 'boolean',
-      defaultValue: true,
-    },
+    /* 마지막 탭만 비활성화 (TabsTrigger의 disabled) */
     disabled: { type: 'boolean', defaultValue: false },
 
     /* icon: 탭 제목 옆 아이콘 예시 */
@@ -75,16 +67,15 @@ export default definePlayground({
     },
   },
 
-  render: ({ variant, orientation, defaultValue, activationMode, loop, disabled, icon, 'data-icon': dataIcon }) => (
+  render: ({ variant, orientation, defaultValue, disabled, icon, 'data-icon': dataIcon }) => (
     /* defaultValue는 처음 렌더링될 때만 적용되므로 값이 바뀌면 key로 다시 마운트 */
     <Tabs
       key={String(defaultValue)}
       defaultValue={defaultValue ? DEFAULT_VALUE : undefined}
       orientation={orientation}
-      activationMode={activationMode}
       className="w-full max-w-sm"
     >
-      <TabsList variant={variant} loop={loop}>
+      <TabsList variant={variant}>
         {TABS.map((tab, index) => (
           <TabsTrigger key={tab.value} value={tab.value} disabled={disabled && index === TABS.length - 1}>
             {/* 아이콘은 data-icon으로 위치(텍스트 앞 / 뒤)에 맞게 여백 조정 */}
@@ -119,8 +110,8 @@ export default definePlayground({
       '',
       ...formatDataArray('tabs', tabs),
       '',
-      `<Tabs${defaultValue ? ` defaultValue="${DEFAULT_VALUE}"` : ''}${formatProps(['orientation', 'activationMode'])} className="w-full max-w-sm">`,
-      `  <TabsList${formatProps(['variant', 'loop'])}>`,
+      `<Tabs${defaultValue ? ` defaultValue="${DEFAULT_VALUE}"` : ''}${formatProps(['orientation'])} className="w-full max-w-sm">`,
+      `  <TabsList${formatProps(['variant'])}>`,
       '    {tabs.map((tab) => (',
       `      <TabsTrigger key={tab.value} value={tab.value}${disabled ? ' disabled={tab.disabled}' : ''}>`,
       /* 아이콘을 끄면 텍스트만, 켜면 data-icon에 따라 텍스트 앞 / 뒤에 배치 */

@@ -59,6 +59,8 @@ function AlertDialogHeader({ className, ...props }: React.ComponentProps<'div'>)
       data-slot="alert-dialog-header"
       className={cn(
         'grid grid-rows-[auto_1fr] place-items-center gap-1.5 text-center has-data-[slot=alert-dialog-media]:grid-rows-[auto_auto_1fr] has-data-[slot=alert-dialog-media]:gap-x-4 sm:group-data-[size=default]/alert-dialog-content:place-items-start sm:group-data-[size=default]/alert-dialog-content:text-left sm:group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-rows-[auto_1fr]',
+        /* custom: 설명이 없거나 짧으면 아이콘 열이 넓어져 제목이 멀어지므로, 아이콘 열은 내용 너비로 고정 */
+        'sm:group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-cols-[auto_1fr]',
         className,
       )}
       {...props}
@@ -85,6 +87,8 @@ function AlertDialogMedia({ className, ...props }: React.ComponentProps<'div'>) 
       data-slot="alert-dialog-media"
       className={cn(
         "mb-2 inline-flex size-10 items-center justify-center rounded-md bg-muted sm:group-data-[size=default]/alert-dialog-content:row-span-2 *:[svg:not([class*='size-'])]:size-6",
+        /* custom: 설명이 없으면 제목과 세로 가운데를 맞추기 위해 아래 여백 제거 */
+        'sm:group-data-[size=default]/alert-dialog-content:group-not-has-data-[slot=alert-dialog-description]/alert-dialog-content:mb-0',
         className,
       )}
       {...props}
@@ -98,6 +102,8 @@ function AlertDialogTitle({ className, ...props }: React.ComponentProps<typeof A
       data-slot="alert-dialog-title"
       className={cn(
         'font-heading text-base font-medium sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2',
+        /* custom: 설명이 없으면 제목을 아이콘의 세로 가운데에 배치 */
+        'sm:group-data-[size=default]/alert-dialog-content:group-not-has-data-[slot=alert-dialog-description]/alert-dialog-content:row-span-2 sm:group-data-[size=default]/alert-dialog-content:group-not-has-data-[slot=alert-dialog-description]/alert-dialog-content:self-center',
         className,
       )}
       {...props}

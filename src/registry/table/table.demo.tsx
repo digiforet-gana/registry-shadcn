@@ -16,10 +16,10 @@ const INVOICES = [
 const CAPTION = '최근 청구서 목록입니다.';
 const TOTAL = '₩2,250,000';
 
-type PreviewProps = { selectable: boolean; caption: boolean; footer: boolean };
+type PreviewProps = { header: boolean; selectable: boolean; caption: boolean; footer: boolean };
 
 /* 행 선택 상태를 관리하기 위한 미리보기 컴포넌트 */
-const TablePreview = ({ selectable, caption, footer }: PreviewProps) => {
+const TablePreview = ({ header, selectable, caption, footer }: PreviewProps) => {
   const [selected, setSelected] = useState<string[]>([]);
 
   const toggleRow = (invoice: string, checked: boolean) =>
@@ -28,15 +28,17 @@ const TablePreview = ({ selectable, caption, footer }: PreviewProps) => {
   return (
     <Table className="min-w-md">
       {caption && <TableCaption>{CAPTION}</TableCaption>}
-      <TableHeader>
-        <TableRow>
-          {selectable && <TableHead className="w-8" />}
-          <TableHead className="w-25">청구서</TableHead>
-          <TableHead>상태</TableHead>
-          <TableHead>결제 수단</TableHead>
-          <TableHead className="text-right">금액</TableHead>
-        </TableRow>
-      </TableHeader>
+      {header && (
+        <TableHeader>
+          <TableRow>
+            {selectable && <TableHead className="w-8" />}
+            <TableHead className="w-25">청구서</TableHead>
+            <TableHead>상태</TableHead>
+            <TableHead>결제 수단</TableHead>
+            <TableHead className="text-right">금액</TableHead>
+          </TableRow>
+        </TableHeader>
+      )}
       <TableBody>
         {INVOICES.map((invoice) => {
           const isSelected = selectable && selected.includes(invoice.invoice);
@@ -79,7 +81,12 @@ export default definePlayground({
   controls: {
     /* basic: Table 자체에는 별도 prop이 없음 (HTML table 속성과 className만 전달) */
 
-    /* content: 표 아래 설명 / 합계 행 예시 */
+    /* content: 열 제목 / 표 아래 설명 / 합계 행 예시 */
+    header: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'content',
+    },
     caption: {
       type: 'boolean',
       defaultValue: true,
@@ -100,29 +107,32 @@ export default definePlayground({
 
   render: (props) => <TablePreview {...props} />,
 
-  code: ({ selectable, caption, footer }) => {
+  code: ({ header, selectable, caption, footer }) => {
     const components = [
       'Table',
       'TableBody',
       ...(caption ? ['TableCaption'] : []),
       'TableCell',
       ...(footer ? ['TableFooter'] : []),
-      'TableHead',
-      'TableHeader',
+      ...(header ? ['TableHead', 'TableHeader'] : []),
       'TableRow',
     ];
     const table = [
       '<Table className="min-w-md">',
       ...(caption ? [`  <TableCaption>${CAPTION}</TableCaption>`] : []),
-      '  <TableHeader>',
-      '    <TableRow>',
-      ...(selectable ? ['      <TableHead className="w-8" />'] : []),
-      '      <TableHead className="w-25">청구서</TableHead>',
-      '      <TableHead>상태</TableHead>',
-      '      <TableHead>결제 수단</TableHead>',
-      '      <TableHead className="text-right">금액</TableHead>',
-      '    </TableRow>',
-      '  </TableHeader>',
+      ...(header
+        ? [
+            '  <TableHeader>',
+            '    <TableRow>',
+            ...(selectable ? ['      <TableHead className="w-8" />'] : []),
+            '      <TableHead className="w-25">청구서</TableHead>',
+            '      <TableHead>상태</TableHead>',
+            '      <TableHead>결제 수단</TableHead>',
+            '      <TableHead className="text-right">금액</TableHead>',
+            '    </TableRow>',
+            '  </TableHeader>',
+          ]
+        : []),
       '  <TableBody>',
       '    {invoices.map((invoice) => (',
       ...(selectable

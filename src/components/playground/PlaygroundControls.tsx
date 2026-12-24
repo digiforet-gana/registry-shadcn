@@ -6,11 +6,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
-  BASIC_GROUP,
   type PlaygroundControls as Controls,
   type PlaygroundControl,
   type PlaygroundValues,
-  getControlGroups,
+  getControlTabs,
   toTagValues,
 } from '@/lib/playground';
 
@@ -18,6 +17,11 @@ interface PlaygroundControlsProps {
   controls: Controls;
   values: PlaygroundValues;
   onChange: (key: string, value: string | boolean) => void;
+}
+
+interface ControlRowProps extends Pick<PlaygroundControlsProps, 'values' | 'onChange'> {
+  name: string;
+  control: PlaygroundControl;
 }
 
 interface ControlFieldProps {
@@ -151,98 +155,97 @@ const ControlField = ({ id, control, value, disabled, onChange }: ControlFieldPr
   return <Input id={id} value={value as string} disabled={disabled} onChange={(e) => onChange(e.target.value)} />;
 };
 
-/* 컨트롤 제목 (비활성 상태면 흐리게) */
-const ControlLabel = ({ id, name, disabled }: { id: string; name: string; disabled: boolean }) => (
+/* 컨트롤 제목 (비활성 상태면 흐리게, 단위가 있으면 괄호로 표시) */
+const ControlLabel = ({ id, name, unit, disabled }: { id: string; name: string; unit?: string; disabled: boolean }) => (
   <Label htmlFor={id} className={disabled ? 'text-muted-foreground' : undefined}>
     {name}
+    {unit && <span className="font-normal text-muted-foreground">({unit})</span>}
   </Label>
 );
 
-/* 탭 하나에 속한 컨트롤 목록 */
-const ControlList = ({ controls, values, onChange }: PlaygroundControlsProps) => {
+/* 컨트롤 하나 (제목 + 입력 요소) */
+const ControlRow = ({ name, control, values, onChange }: ControlRowProps) => {
+  const id = `control-${name}`;
+
+  /* 다른 컨트롤 값 때문에 적용되지 않으면 비활성화 (숨기지 않아 패널 배치가 바뀌지 않음) */
+  const disabled = control.disabled?.when(values) ?? false;
+  const label = <ControlLabel id={id} name={name} unit={control.unit} disabled={disabled} />;
+
+  /* 스위치는 제목과 같은 줄에 표시 */
+  if (control.type === 'boolean') {
+    return (
+      <div className="flex items-center justify-between gap-2">
+        {label}
+        <Switch
+          id={id}
+          checked={values[name] as boolean}
+          disabled={disabled}
+          onCheckedChange={(checked) => onChange(name, checked)}
+        />
+      </div>
+    );
+  }
+
+  /* 그 외에는 제목 아래에 표시 (입력 요소 종류와 관계없이 제목과의 간격 동일) */
   return (
-    /* 항목 사이 구분선 (첫 / 마지막 항목은 바깥쪽 여백 제외) */
-    <div className="flex flex-col divide-y *:py-4 *:first:pt-0 *:last:pb-0">
-      {Object.entries(controls).map(([key, control]) => {
-        const id = `control-${key}`;
-
-        /* 다른 컨트롤 값 때문에 적용되지 않으면 비활성화 (숨기지 않아 패널 배치가 바뀌지 않음) */
-        const disabled = control.disabled?.when(values) ?? false;
-        const label = <ControlLabel id={id} name={key} disabled={disabled} />;
-
-        /* 스위치는 제목과 같은 줄에 표시 */
-        if (control.type === 'boolean') {
-          return (
-            <div key={key} className="flex items-center justify-between gap-2">
-              {label}
-              <Switch
-                id={id}
-                checked={values[key] as boolean}
-                disabled={disabled}
-                onCheckedChange={(checked) => onChange(key, checked)}
-              />
-            </div>
-          );
-        }
-
-        /* 그 외에는 제목 아래에 표시 (입력 요소 종류와 관계없이 제목과의 간격 동일) */
-        return (
-          <div key={key} className="flex flex-col gap-3">
-            {label}
-            <ControlField
-              id={id}
-              control={control}
-              value={values[key]}
-              disabled={disabled}
-              onChange={(value) => onChange(key, value)}
-            />
-          </div>
-        );
-      })}
+    <div className="flex flex-col gap-3">
+      {label}
+      <ControlField
+        id={id}
+        control={control}
+        value={values[name]}
+        disabled={disabled}
+        onChange={(value) => onChange(name, value)}
+      />
     </div>
   );
 };
 
+/* 탭 하나에 속한 컨트롤 목록 */
+const ControlList = ({ names, controls, values, onChange }: PlaygroundControlsProps & { names: string[] }) => (
+  /* 항목 사이 구분선 (첫 / 마지막 항목은 바깥쪽 여백 제외) */
+  <div className="flex flex-col divide-y *:py-4 *:first:pt-0 *:last:pb-0">
+    {names.map((name) => (
+      <ControlRow key={name} name={name} control={controls[name]} values={values} onChange={onChange} />
+    ))}
+  </div>
+);
+
 /*
- * Props 패널: 컨트롤의 group별로 탭을 나눠 표시 (컨트롤이 없거나 basic 하나뿐이어도 탭으로 표시)
- * basic은 컴포넌트 자체의 props, 그 외 탭은 Usage 예시를 구성하는 값
+ * Props 패널: basic(컴포넌트 자체의 props) / example(Usage 예시를 구성하는 값) 탭으로 나눠 표시
+ * 탭 배치가 바뀌지 않도록 항상 2개를 표시하고, 컨트롤이 없는 탭에는 안내 문구 표시
+ * 페이지를 옮기면 새로 마운트되므로 항상 basic 탭부터 표시
  */
 export const PlaygroundControls = ({ controls, values, onChange }: PlaygroundControlsProps) => {
-  const groups = getControlGroups(controls);
+  const tabs = getControlTabs(controls);
 
   return (
     /* 탭은 패널 가장자리까지 꽉 차게 표시하고, 여백은 탭 내용에만 적용 */
-    <Tabs defaultValue={BASIC_GROUP} className="gap-0">
+    <Tabs defaultValue="basic" className="gap-0">
       <TabsList variant="line" className="w-full gap-0 rounded-none border-b p-0 group-data-horizontal/tabs:h-10">
-        {groups.map((group) => (
+        {tabs.map((tab) => (
           /*
            * 선택 표시 밑줄을 탭 목록의 아래 구분선과 겹치도록 배치
            * 포커스 테두리는 표시하지 않음 (패널 가장자리에 붙어 있어 테두리가 잘려 보이므로)
            */
           <TabsTrigger
-            key={group}
-            value={group}
+            key={tab.name}
+            value={tab.name}
             className="h-full rounded-none border-0 group-data-horizontal/tabs:after:-bottom-px focus-visible:border-transparent focus-visible:ring-0 focus-visible:outline-none"
           >
-            {group}
+            {tab.name}
           </TabsTrigger>
         ))}
       </TabsList>
-      {groups.map((group) => {
-        const groupControls = Object.fromEntries(
-          Object.entries(controls).filter(([, control]) => (control.group ?? BASIC_GROUP) === group),
-        );
-
-        return (
-          <TabsContent key={group} value={group} className="p-4">
-            {Object.keys(groupControls).length > 0 ? (
-              <ControlList controls={groupControls} values={values} onChange={onChange} />
-            ) : (
-              <p className="text-sm text-muted-foreground">설정할 props가 없습니다.</p>
-            )}
-          </TabsContent>
-        );
-      })}
+      {tabs.map((tab) => (
+        <TabsContent key={tab.name} value={tab.name} className="p-4">
+          {tab.controlNames.length > 0 ? (
+            <ControlList names={tab.controlNames} controls={controls} values={values} onChange={onChange} />
+          ) : (
+            <p className="text-center text-sm text-muted-foreground">설정할 항목이 없습니다.</p>
+          )}
+        </TabsContent>
+      ))}
     </Tabs>
   );
 };

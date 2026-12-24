@@ -3,6 +3,7 @@ import { definePlayground } from '@/lib/playground';
 import { DatePicker } from './date-picker';
 
 type PreviewProps = {
+  defaultValue: boolean;
   placeholder: string;
   captionLayout: 'label' | 'dropdown';
   disablePast: boolean;
@@ -12,8 +13,8 @@ type PreviewProps = {
 };
 
 /* 선택한 날짜를 상태로 관리하는 미리보기 (Usage와 같은 구성) */
-const DatePickerPreview = ({ captionLayout, disablePast, ...props }: PreviewProps) => {
-  const [date, setDate] = useState<Date>();
+const DatePickerPreview = ({ defaultValue, captionLayout, disablePast, ...props }: PreviewProps) => {
+  const [date, setDate] = useState<Date | undefined>(() => (defaultValue ? new Date() : undefined));
 
   return (
     <DatePicker
@@ -36,6 +37,8 @@ export default definePlayground({
       defaultValue: 'label',
     },
     placeholder: { type: 'text', defaultValue: 'YYYY-MM-DD' },
+    /* 처음 선택되어 있는 날짜 (켜면 오늘, 끄면 placeholder 표시) */
+    defaultValue: { type: 'boolean', defaultValue: false },
     closeOnSelect: { type: 'boolean', defaultValue: true },
     disablePast: {
       type: 'boolean',
@@ -48,9 +51,10 @@ export default definePlayground({
     },
   },
 
-  render: (props) => <DatePickerPreview {...props} />,
+  /* 처음 날짜는 처음 렌더링될 때만 적용되므로 key로 다시 생성 */
+  render: (props) => <DatePickerPreview key={String(props.defaultValue)} {...props} />,
 
-  code: ({ captionLayout, disablePast }, formatProps) => {
+  code: ({ defaultValue, captionLayout, disablePast }, formatProps) => {
     const calendarOptions = [
       ...(captionLayout === 'dropdown' ? [`captionLayout: 'dropdown'`] : []),
       ...(disablePast ? ['disabled: { before: new Date() }'] : []),
@@ -71,7 +75,9 @@ export default definePlayground({
       `import { DatePicker } from '@/components/ui/date-picker';`,
       '',
       'export const DatePickerDemo = () => {',
-      '  const [date, setDate] = useState<Date>();',
+      defaultValue
+        ? '  const [date, setDate] = useState<Date | undefined>(new Date());'
+        : '  const [date, setDate] = useState<Date>();',
       '',
       '  return (',
       '    <DatePicker',

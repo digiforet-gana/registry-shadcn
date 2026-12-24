@@ -28,7 +28,7 @@ const ITEMS: Item[] = [
   { label: '설정', shortcut: '⌘S', icon: SettingsIcon, iconName: 'SettingsIcon' },
   { label: '단축키', shortcut: '⌘K' },
 ];
-/* disabled 컨트롤로 비활성화할 항목 */
+/* disabledItem을 켰을 때 비활성화할 항목 */
 const DISABLED_ITEM = '설정';
 const SUB_ITEMS = ['이메일', '메시지'];
 /* 라디오 그룹 항목 (value는 영어, 화면 문구는 한국어) */
@@ -47,14 +47,17 @@ interface DropdownMenuPreviewProps {
   align: Align;
   sideOffset: number;
   alignOffset: number;
-  loop: boolean;
+  variant: 'default' | 'destructive';
   inset: boolean;
   disabled: boolean;
+  disabledItem: boolean;
   icon: boolean;
   shortcut: boolean;
   submenu: boolean;
   checkbox: boolean;
   radio: boolean;
+  label: boolean;
+  separator: boolean;
 }
 
 /* 체크 / 라디오 항목의 선택 상태를 관리하기 위한 미리보기 컴포넌트 */
@@ -64,14 +67,17 @@ const DropdownMenuPreview = ({
   align,
   sideOffset,
   alignOffset,
-  loop,
+  variant,
   inset,
   disabled,
+  disabledItem,
   icon,
   shortcut,
   submenu,
   checkbox,
   radio,
+  label,
+  separator,
 }: DropdownMenuPreviewProps) => {
   const [showStatusBar, setShowStatusBar] = useState(true);
   const [showActivityBar, setShowActivityBar] = useState(false);
@@ -81,25 +87,18 @@ const DropdownMenuPreview = ({
 
   return (
     <DropdownMenu modal={modal}>
-      <DropdownMenuTrigger asChild>
+      <DropdownMenuTrigger asChild disabled={disabled}>
         <Button variant="outline">메뉴 열기</Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent
-        side={side}
-        align={align}
-        sideOffset={sideOffset}
-        alignOffset={alignOffset}
-        loop={loop}
-        className="w-56"
-      >
-        <DropdownMenuLabel inset={useInset}>내 계정</DropdownMenuLabel>
+      <DropdownMenuContent side={side} align={align} sideOffset={sideOffset} alignOffset={alignOffset} className="w-56">
+        {label && <DropdownMenuLabel inset={useInset}>내 계정</DropdownMenuLabel>}
         <DropdownMenuGroup>
           {ITEMS.map((item) => (
             /* 아이콘이 없는 항목만 inset으로 들여써서 아이콘 있는 항목과 글자 위치를 맞춤 */
             <DropdownMenuItem
               key={item.label}
               inset={!item.icon && useInset}
-              disabled={disabled && item.label === DISABLED_ITEM}
+              disabled={disabledItem && item.label === DISABLED_ITEM}
               onSelect={() => {}}
             >
               {icon && item.icon && <item.icon />}
@@ -110,7 +109,7 @@ const DropdownMenuPreview = ({
         </DropdownMenuGroup>
         {submenu && (
           <>
-            <DropdownMenuSeparator />
+            {separator && <DropdownMenuSeparator />}
             <DropdownMenuSub>
               <DropdownMenuSubTrigger inset={useInset}>사용자 초대</DropdownMenuSubTrigger>
               <DropdownMenuSubContent>
@@ -125,8 +124,8 @@ const DropdownMenuPreview = ({
         )}
         {checkbox && (
           <>
-            <DropdownMenuSeparator />
-            <DropdownMenuLabel inset={useInset}>보기</DropdownMenuLabel>
+            {separator && <DropdownMenuSeparator />}
+            {label && <DropdownMenuLabel inset={useInset}>보기</DropdownMenuLabel>}
             <DropdownMenuGroup>
               <DropdownMenuCheckboxItem inset={useInset} checked={showStatusBar} onCheckedChange={setShowStatusBar}>
                 상태 표시줄
@@ -139,8 +138,8 @@ const DropdownMenuPreview = ({
         )}
         {radio && (
           <>
-            <DropdownMenuSeparator />
-            <DropdownMenuLabel inset={useInset}>패널 위치</DropdownMenuLabel>
+            {separator && <DropdownMenuSeparator />}
+            {label && <DropdownMenuLabel inset={useInset}>패널 위치</DropdownMenuLabel>}
             <DropdownMenuRadioGroup value={position} onValueChange={setPosition}>
               {POSITIONS.map((item) => (
                 <DropdownMenuRadioItem key={item.value} inset={useInset} value={item.value}>
@@ -150,8 +149,8 @@ const DropdownMenuPreview = ({
             </DropdownMenuRadioGroup>
           </>
         )}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive" inset={useInset} onSelect={() => {}}>
+        {separator && <DropdownMenuSeparator />}
+        <DropdownMenuItem variant={variant} inset={useInset} onSelect={() => {}}>
           로그아웃
         </DropdownMenuItem>
       </DropdownMenuContent>
@@ -174,6 +173,7 @@ export default definePlayground({
       type: 'select',
       options: ['0', '4', '8', '16'],
       defaultValue: '4',
+      unit: 'px',
     },
     align: {
       type: 'select',
@@ -184,13 +184,19 @@ export default definePlayground({
       type: 'select',
       options: ['0', '4', '8', '16'],
       defaultValue: '0',
+      unit: 'px',
     },
     defaultOpen: { type: 'boolean', defaultValue: false },
     modal: {
       type: 'boolean',
       defaultValue: true,
     },
-    loop: { type: 'boolean', defaultValue: false },
+    /* 로그아웃 항목에 적용 (DropdownMenuItem의 variant) */
+    variant: {
+      type: 'select',
+      options: ['default', 'destructive'],
+      defaultValue: 'default',
+    },
     inset: {
       type: 'boolean',
       defaultValue: false,
@@ -199,6 +205,11 @@ export default definePlayground({
       },
     },
     disabled: { type: 'boolean', defaultValue: false },
+    disabledItem: {
+      type: 'boolean',
+      defaultValue: false,
+      disabled: { when: (values) => values.disabled === true },
+    },
 
     /* item: 메뉴 항목 안에 넣는 예시 구성 (DropdownMenuItem) */
     icon: {
@@ -228,6 +239,16 @@ export default definePlayground({
       defaultValue: true,
       group: 'menu',
     },
+    label: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'menu',
+    },
+    separator: {
+      type: 'boolean',
+      defaultValue: true,
+      group: 'menu',
+    },
   },
 
   render: ({ defaultOpen, sideOffset, alignOffset, ...props }) => (
@@ -240,7 +261,23 @@ export default definePlayground({
     />
   ),
 
-  code: ({ disabled, sideOffset, alignOffset, inset, icon, shortcut, submenu, checkbox, radio }, formatProps) => {
+  code: (
+    {
+      variant,
+      disabledItem,
+      sideOffset,
+      alignOffset,
+      inset,
+      icon,
+      shortcut,
+      submenu,
+      checkbox,
+      radio,
+      label,
+      separator,
+    },
+    formatProps,
+  ) => {
     const useInset = icon && inset;
     const insetProp = useInset ? ' inset' : '';
     const hasState = checkbox || radio;
@@ -250,7 +287,7 @@ export default definePlayground({
       label: item.label,
       icon: icon && item.iconName ? raw(item.iconName) : undefined,
       shortcut: shortcut ? item.shortcut : undefined,
-      disabled: disabled && item.label === DISABLED_ITEM ? true : undefined,
+      disabled: disabledItem && item.label === DISABLED_ITEM ? true : undefined,
     }));
     /* sideOffset / alignOffset은 숫자 prop이므로 직접 출력 (기본값 4 / 0) */
     const offsetAttrs = `${sideOffset === '4' ? '' : ` sideOffset={${sideOffset}}`}${alignOffset === '0' ? '' : ` alignOffset={${alignOffset}}`}`;
@@ -260,24 +297,24 @@ export default definePlayground({
       'DropdownMenuContent',
       'DropdownMenuGroup',
       'DropdownMenuItem',
-      'DropdownMenuLabel',
+      ...(label ? ['DropdownMenuLabel'] : []),
       ...(radio ? ['DropdownMenuRadioGroup', 'DropdownMenuRadioItem'] : []),
-      'DropdownMenuSeparator',
+      ...(separator ? ['DropdownMenuSeparator'] : []),
       ...(shortcut ? ['DropdownMenuShortcut'] : []),
       ...(submenu ? ['DropdownMenuSub', 'DropdownMenuSubContent', 'DropdownMenuSubTrigger'] : []),
       'DropdownMenuTrigger',
     ];
     const menu = [
       `<DropdownMenu${formatProps(['defaultOpen', 'modal'])}>`,
-      '  <DropdownMenuTrigger asChild>',
+      `  <DropdownMenuTrigger asChild${formatProps(['disabled'])}>`,
       '    <Button variant="outline">메뉴 열기</Button>',
       '  </DropdownMenuTrigger>',
-      `  <DropdownMenuContent${formatProps(['side', 'align'])}${offsetAttrs}${formatProps(['loop'])} className="w-56">`,
-      `    <DropdownMenuLabel${insetProp}>내 계정</DropdownMenuLabel>`,
+      `  <DropdownMenuContent${formatProps(['side', 'align'])}${offsetAttrs} className="w-56">`,
+      ...(label ? [`    <DropdownMenuLabel${insetProp}>내 계정</DropdownMenuLabel>`] : []),
       '    <DropdownMenuGroup>',
       '      {items.map((item) => (',
       /* 아이콘이 없는 항목만 inset 지정 */
-      `        <DropdownMenuItem key={item.label}${useInset ? ' inset={!item.icon}' : ''}${disabled ? ' disabled={item.disabled}' : ''} onSelect={() => {}}>`,
+      `        <DropdownMenuItem key={item.label}${useInset ? ' inset={!item.icon}' : ''}${disabledItem ? ' disabled={item.disabled}' : ''} onSelect={() => {}}>`,
       ...(icon ? ['          {item.icon && <item.icon />}'] : []),
       '          {item.label}',
       ...(shortcut ? ['          <DropdownMenuShortcut>{item.shortcut}</DropdownMenuShortcut>'] : []),
@@ -286,7 +323,7 @@ export default definePlayground({
       '    </DropdownMenuGroup>',
       ...(submenu
         ? [
-            '    <DropdownMenuSeparator />',
+            ...(separator ? ['    <DropdownMenuSeparator />'] : []),
             '    <DropdownMenuSub>',
             `      <DropdownMenuSubTrigger${insetProp}>사용자 초대</DropdownMenuSubTrigger>`,
             '      <DropdownMenuSubContent>',
@@ -301,8 +338,8 @@ export default definePlayground({
         : []),
       ...(checkbox
         ? [
-            '    <DropdownMenuSeparator />',
-            `    <DropdownMenuLabel${insetProp}>보기</DropdownMenuLabel>`,
+            ...(separator ? ['    <DropdownMenuSeparator />'] : []),
+            ...(label ? [`    <DropdownMenuLabel${insetProp}>보기</DropdownMenuLabel>`] : []),
             '    <DropdownMenuGroup>',
             `      <DropdownMenuCheckboxItem${insetProp} checked={showStatusBar} onCheckedChange={setShowStatusBar}>`,
             '        상태 표시줄',
@@ -315,8 +352,8 @@ export default definePlayground({
         : []),
       ...(radio
         ? [
-            '    <DropdownMenuSeparator />',
-            `    <DropdownMenuLabel${insetProp}>패널 위치</DropdownMenuLabel>`,
+            ...(separator ? ['    <DropdownMenuSeparator />'] : []),
+            ...(label ? [`    <DropdownMenuLabel${insetProp}>패널 위치</DropdownMenuLabel>`] : []),
             '    <DropdownMenuRadioGroup value={position} onValueChange={setPosition}>',
             '      {positions.map((item) => (',
             `        <DropdownMenuRadioItem key={item.value}${insetProp} value={item.value}>`,
@@ -326,8 +363,9 @@ export default definePlayground({
             '    </DropdownMenuRadioGroup>',
           ]
         : []),
-      '    <DropdownMenuSeparator />',
-      `    <DropdownMenuItem variant="destructive"${insetProp} onSelect={() => {}}>`,
+      ...(separator ? ['    <DropdownMenuSeparator />'] : []),
+      /* 기본값(default)이 아닐 때만 표시 */
+      `    <DropdownMenuItem${variant === 'default' ? '' : ` variant="${variant}"`}${insetProp} onSelect={() => {}}>`,
       '      로그아웃',
       '    </DropdownMenuItem>',
       '  </DropdownMenuContent>',

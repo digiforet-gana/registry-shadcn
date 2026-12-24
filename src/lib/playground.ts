@@ -9,10 +9,12 @@ type ControlMeta = {
    */
   disabled?: { when: (values: PlaygroundValues) => boolean };
   /*
-   * Props 패널의 탭 (기본 basic)
-   * basic: 컴포넌트 자체의 props / 그 외(icon 등): Usage 예시를 구성하는 값 (아이콘 표시 여부, 아이콘의 data-icon 등)
+   * Usage 예시를 구성하는 값(아이콘 표시 여부, 아이콘의 data-icon 등)에만 지정하며, Props 패널의 example 탭에 표시
+   * 지정하지 않으면 컴포넌트 자체의 props로 보고 basic 탭에 표시 (이름은 어떤 예시인지 구분하는 용도)
    */
   group?: string;
+  /* 값의 단위 (Props 패널의 제목 옆에 괄호로 표시, 예: 'ms' → duration (ms)) */
+  unit?: string;
 };
 
 /* Props 패널에 표시할 컨트롤 종류 */
@@ -59,12 +61,19 @@ export const definePlayground = <const T extends PlaygroundControls>(playground:
   code?: (values: ControlValues<T>, formatProps: FormatProps<Extract<keyof T, string>>) => string;
 }) => playground as unknown as Playground;
 
-export const BASIC_GROUP = 'basic';
+/*
+ * Props 패널의 탭 (항상 basic, example 2개)
+ * - basic : 컴포넌트 자체의 props
+ * - example : Usage 예시를 구성하는 값 (group을 지정한 컨트롤)
+ */
+export const getControlTabs = (controls: PlaygroundControls) => {
+  const names = Object.keys(controls);
 
-/* Props 패널의 탭 목록 (basic은 컨트롤이 없어도 항상 첫 번째, 나머지는 컨트롤에 처음 나온 순서) */
-export const getControlGroups = (controls: PlaygroundControls) => [
-  ...new Set([BASIC_GROUP, ...Object.values(controls).map((control) => control.group ?? BASIC_GROUP)]),
-];
+  return [
+    { name: 'basic', controlNames: names.filter((name) => !controls[name].group) },
+    { name: 'example', controlNames: names.filter((name) => controls[name].group) },
+  ];
+};
 
 /* tags 값(공백으로 이은 문자열)을 배열로 변환 */
 export const toTagValues = (value: string) => value.split(' ').filter(Boolean);

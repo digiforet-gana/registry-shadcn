@@ -85,6 +85,8 @@ function Calendar({
           props.showWeekNumber
             ? '[&:nth-child(2)[data-selected=true]_button]:rounded-l-(--cell-radius)'
             : '[&:first-child[data-selected=true]_button]:rounded-l-(--cell-radius)',
+          /* custom: hidden으로 숨긴 날짜는 버튼이 없어 칸 너비가 0으로 줄고 요일과 어긋나므로 최소 너비 지정 */
+          'min-w-(--cell-size)',
           defaultClassNames.day,
         ),
         range_start: cn(

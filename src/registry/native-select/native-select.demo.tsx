@@ -26,6 +26,8 @@ const GROUPS = [
 const OPTIONS = GROUPS.flatMap((group) => group.options);
 /* defaultValue를 켰을 때 처음 선택되어 있는 옵션 */
 const DEFAULT_VALUE = 'banana';
+/* disabledItem을 켰을 때 비활성화할 옵션 */
+const DISABLED_OPTION = 'orange';
 
 /*
  * 처음 선택값
@@ -50,6 +52,11 @@ export default definePlayground({
       defaultValue: false,
     },
     disabled: { type: 'boolean', defaultValue: false },
+    disabledItem: {
+      type: 'boolean',
+      defaultValue: false,
+      disabled: { when: (values) => values.disabled === true },
+    },
     'aria-invalid': {
       type: 'boolean',
       defaultValue: false,
@@ -63,7 +70,7 @@ export default definePlayground({
     },
   },
 
-  render: ({ size, defaultValue, disabled, 'aria-invalid': ariaInvalid, group }) => (
+  render: ({ size, defaultValue, disabled, disabledItem, 'aria-invalid': ariaInvalid, group }) => (
     <NativeSelect
       /* defaultValue는 처음 렌더링될 때만 적용되므로 값이 바뀌면 key로 다시 마운트 */
       key={String(defaultValue)}
@@ -80,21 +87,35 @@ export default definePlayground({
         ? GROUPS.map((item) => (
             <NativeSelectOptGroup key={item.label} label={item.label}>
               {item.options.map((option) => (
-                <NativeSelectOption key={option.value} value={option.value}>
+                <NativeSelectOption
+                  key={option.value}
+                  value={option.value}
+                  disabled={disabledItem && option.value === DISABLED_OPTION}
+                >
                   {option.label}
                 </NativeSelectOption>
               ))}
             </NativeSelectOptGroup>
           ))
         : OPTIONS.map((option) => (
-            <NativeSelectOption key={option.value} value={option.value}>
+            <NativeSelectOption
+              key={option.value}
+              value={option.value}
+              disabled={disabledItem && option.value === DISABLED_OPTION}
+            >
               {option.label}
             </NativeSelectOption>
           ))}
     </NativeSelect>
   ),
 
-  code: ({ defaultValue, 'aria-invalid': ariaInvalid, group }, formatProps) => {
+  code: ({ defaultValue, disabledItem, 'aria-invalid': ariaInvalid, group }, formatProps) => {
+    /* 일부 옵션 비활성화는 옵션 데이터의 disabled로 지정 */
+    const withDisabled = (options: typeof OPTIONS) =>
+      options.map((option) => ({
+        ...option,
+        disabled: disabledItem && option.value === DISABLED_OPTION ? true : undefined,
+      }));
     /* 그룹 데이터 (그룹마다 레이블과 옵션 배열), 그룹을 끄면 옵션 배열 하나 */
     const data = group
       ? [
@@ -103,7 +124,7 @@ export default definePlayground({
             '  {',
             `    label: '${item.label}',`,
             '    options: [',
-            ...formatDataArray('options', item.options)
+            ...formatDataArray('options', withDisabled(item.options))
               .slice(1, -1)
               .map((line) => `    ${line}`),
             '    ],',
@@ -111,10 +132,10 @@ export default definePlayground({
           ]),
           '];',
         ]
-      : formatDataArray('options', OPTIONS);
+      : formatDataArray('options', withDisabled(OPTIONS));
     const optionLines = [
       '{options.map((option) => (',
-      '  <NativeSelectOption key={option.value} value={option.value}>',
+      `  <NativeSelectOption key={option.value} value={option.value}${disabledItem ? ' disabled={option.disabled}' : ''}>`,
       '    {option.label}',
       '  </NativeSelectOption>',
       '))}',
